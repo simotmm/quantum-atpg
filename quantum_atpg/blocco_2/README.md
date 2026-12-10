@@ -138,6 +138,9 @@ Q(q)=\{x\in\{0,1\}^L:
        x_i=q_i\ \text{per ogni posizione }i\text{ con }q_i\ne-\}.
 $$
 
+Il simbolo `-` indica un ingresso don't care: in quella posizione il valore
+può essere 0 oppure 1 e non è fissato dal pattern.
+
 Il pattern è un test cube per il fault $f$ se ogni sua estensione rileva il
 fault:
 
