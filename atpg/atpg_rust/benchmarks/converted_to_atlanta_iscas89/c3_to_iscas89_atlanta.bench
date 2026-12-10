@@ -1,6 +1,0 @@
-INPUT(A)
-INPUT(B)
-
-OUTPUT(X)
-
-X=OR(A,B)

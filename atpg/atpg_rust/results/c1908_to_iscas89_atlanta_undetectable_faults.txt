@@ -1,3 +1,0 @@
-undetectable faults (2):
-N1163 /1
-N1167 /1
