@@ -1,63 +1,63 @@
-# ATPG quantistico: panoramica dei quattro blocchi
+# Quantum ATPG: overview of the four blocks
 
-Questa cartella raccoglie quattro blocchi di lavoro che studiano l'applicazione di Grover e dei quantum walk coined al test automatico dei circuiti (ATPG). Il flusso parte da circuiti ISCAS in formato `.bench`, analizza fault stuck-at e usa il **miter** tra circuito corretto e circuito guasto per individuare gli assegnamenti d'ingresso che rilevano ciascun fault.
+This folder contains four work blocks that study the application of Grover and coined quantum walks to automatic test pattern generation (ATPG). The workflow starts from ISCAS circuits in `.bench` format, analyzes stuck-at faults, and uses the **miter** between the fault-free and faulty circuits to identify input assignments that detect each fault.
 
-## I quattro blocchi
+## The four blocks
 
-### Blocco 1 — Pipeline ATPG e ricerca quantistica
+### Block 1 — ATPG pipeline and quantum search
 
-Legge il benchmark e la lista dei fault tramite il progetto Rust condiviso, seleziona un fault e riduce il circuito al cono osservabile. Esporta il miter reversibile e lo usa come oracolo per eseguire Grover e il quantum walk SKW. Gli assegnamenti misurati vengono verificati classicamente; l'enumerazione completa delle soluzioni è opzionale.
+Reads the benchmark and fault list through the shared Rust project, selects a fault, and reduces the circuit to its observable cone. It exports the reversible miter and uses it as an oracle for Grover and the SKW quantum walk. Measured assignments are verified classically; full solution enumeration is optional.
 
-Per dettagli e comandi: [README del Blocco 1](./blocco_1/README.md).
+For details and commands: [Block 1 README](./blocco_1/README.md).
 
-### Blocco 2 — Geometria dei test cube
+### Block 2 — Test-cube geometry
 
-Enumera gli assegnamenti che rilevano ciascun fault e li raggruppa in test cube massimali. Analizza dimensioni, adiacenze e geometria delle soluzioni sull'ipercubo, quindi confronta la previsione dell'equazione secolare con la simulazione numerica del walk SKW.
+Enumerates the assignments that detect each fault and groups them into maximal test cubes. It analyzes the size, adjacency, and geometry of solutions on the hypercube, then compares the secular-equation prediction with the numerical simulation of the SKW walk.
 
-Per dettagli e comandi: [README del Blocco 2](./blocco_2/README.md).
+For details and commands: [Block 2 README](./blocco_2/README.md).
 
-### Blocco 3 — Varianti di quantum walk
+### Block 3 — Quantum-walk variants
 
-Confronta tre varianti del walk SKW sui miter ATPG: lackadaisical (con loop), con moneta statica pesata tramite SCOAP e con moneta dipendente dalla posizione, guidata dai mismatch del miter. Le confronta con SKW e Grover e include WalkSAT come baseline classica.
+Compares three variants of the SKW walk on ATPG miters: lackadaisical (with a loop), with a static coin weighted using SCOAP, and with a position-dependent coin guided by miter mismatches. It compares them with SKW and Grover and includes WalkSAT as a classical baseline.
 
-Per dettagli e comandi: [README del Blocco 3](./blocco_3/README.md).
+For details and commands: [Block 3 README](./blocco_3/README.md).
 
-### Blocco 4 — Stima delle risorse
+### Block 4 — Resource estimation
 
-Stima le risorse per iterazione di Grover, SKW e delle tre varianti del Blocco 3: qubit, porte, T-count e profondità. Quando possibile compila i circuiti con Qiskit; oltre la soglia configurata usa una stima logica analitica. Confronta inoltre le probabilità a parità di budget T e valuta gli esiti definiti nel piano di lavoro.
+Estimates the resources per iteration for Grover, SKW, and the three variants from Block 3: qubits, gates, T-count, and depth. It compiles circuits with Qiskit when possible; above the configured threshold it uses an analytical logical estimate. It also compares probabilities at equal T budgets and evaluates the outcomes defined in the work plan.
 
-Per dettagli e comandi: [README del Blocco 4](./blocco_4/README.md).
+For details and commands: [Block 4 README](./blocco_4/README.md).
 
-## Come si collegano
+## How the blocks fit together
 
 ```text
-Circuito ISCAS (.bench)
+ISCAS circuit (.bench)
         |
         v
-Rust: parsing, lista fault, fault injection e miter sul cono
+Rust: parsing, fault list, fault injection, and cone miter
         |
-        +--> Blocco 1: oracolo reversibile, Grover e SKW
+        +--> Block 1: reversible oracle, Grover, and SKW
         |
-        +--> Blocco 2: soluzioni, test cube e geometria
+        +--> Block 2: solutions, test cubes, and geometry
         |
-        +--> Blocco 3: varianti di walk e baseline WalkSAT
+        +--> Block 3: walk variants and WalkSAT baseline
         |
-        +--> Blocco 4: circuiti, stima risorse e confronto a budget T uguale
+        +--> Block 4: circuits, resource estimation, and equal-T-budget comparison
 ```
 
-Il miter e il bridge Python verso Rust sono condivisi; i blocchi successivi riutilizzano inoltre, dove indicato nei rispettivi README, le analisi dei test cube e la dinamica SKW. I report generati sono salvati nelle cartelle `risultati/` dei singoli blocchi.
+The miter and the Python bridge to Rust are shared; where indicated in their respective READMEs, later blocks also reuse the test-cube analyses and SKW dynamics. Generated reports are saved in each block's `risultati/` folder.
 
-## Avvio rapido
+## Quick start
 
-Ogni blocco ha il proprio `requirements.txt` e le istruzioni complete nel relativo README. In generale, occorrono Python e Rust/Cargo; il progetto Rust condiviso è nella cartella sorella `atpg/atpg_rust`. Dalla cartella di un blocco, creare l'ambiente e installare le dipendenze con:
+Each block has its own `requirements.txt` and complete instructions in its README. In general, Python and Rust/Cargo are required; the shared Rust project is in the sibling folder `atpg/atpg_rust`. From a block's folder, create the environment and install its dependencies with:
 
 ```powershell
 py -m venv venv
 .\venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-I runner sono `run_pipeline.py`, `run_pipeline2.py`, `run_pipeline3.py` e `run_pipeline4.py` nelle rispettive cartelle. I Blocchi 2, 3 e 4 usano C17 e tutti i fault come configurazione predefinita; per il Blocco 1, consultare le opzioni e il comportamento interattivo descritti nel suo README.
+The runners are `run_pipeline.py`, `run_pipeline2.py`, `run_pipeline3.py`, and `run_pipeline4.py` in their respective folders. Blocks 2, 3, and 4 use C17 and all faults by default; for Block 1, see the options and interactive behavior described in its README.
 
-## Nota sull'interpretazione
+## Interpretation note
 
-Le simulazioni dei walk e di Grover sono simulazioni numeriche/classiche di ampiezze, non esecuzioni su hardware quantistico. Le stime e le compilazioni del Blocco 4 descrivono il modello documentato nel relativo README e non includono, rumore, routing hardware o correzione d'errore.
+The walk and Grover simulations are numerical/classical simulations of amplitudes, not executions on quantum hardware. The estimates and compilations in Block 4 describe the model documented in its README and do not include noise, hardware routing, or error correction.

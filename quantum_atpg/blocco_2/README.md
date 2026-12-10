@@ -1,65 +1,65 @@
-# Blocco 2: geometria dei test cube ATPG
+# Block 2: geometry of ATPG test cubes
 
-Questa cartella implementa il **Blocco 2** del piano di lavoro. Parte dalla pipeline ATPG del Blocco 1 e caratterizza la
-geometria degli assegnamenti che rilevano ciascun fault: cubi di test, adiacenze sull'ipercubo e confronto fra previsione secolare e dinamica del quantum walk SKW.
+This folder implements **Block 2** of the work plan. It builds on the ATPG pipeline from Block 1 and characterizes the
+geometry of assignments that detect each fault: test cubes, adjacency on the hypercube, and a comparison between the secular prediction and the SKW quantum-walk dynamics.
 
-Il flusso è:
+The workflow is:
 
 ```text
 netlist ISCAS (.bench)
-    -> fault selezionato (o tutti i fault)
-    -> miter da Rust ridotto al cono
-    -> enumerazione classica degli assegnamenti di rilevamento
-    -> cubi di test massimali e grafo di adiacenza
-    -> equazione secolare di rango K
-    -> simulazione numerica SKW sull'insieme reale delle soluzioni
-    -> report JSON per fault
+    -> selected fault (or all faults)
+    -> Rust miter reduced to the cone
+    -> classical enumeration of detecting assignments
+    -> maximal test cubes and adjacency graph
+    -> rank-K secular equation
+    -> numerical SKW simulation on the actual solution set
+    -> per-fault JSON report
 ```
 
-Per parsing della risposta e modello del miter, il runner riutilizza
-[`atpg_rust_bridge.py`](../blocco_1/atpg_rust_bridge.py) e [`miter_oracle.py`](../blocco_1/miter_oracle.py) del Blocco 1, senza duplicarli in questa cartella. La parte SKW del Blocco 2 non costruisce un circuito Qiskit con le ancilla del miter: simula direttamente il registro posizione-moneta, applicando l'insieme classico dei pattern rilevanti come predicato di marcatura direttamente nella simulazione.
+For response parsing and the miter model, the runner reuses
+[`atpg_rust_bridge.py`](../blocco_1/atpg_rust_bridge.py) and [`miter_oracle.py`](../blocco_1/miter_oracle.py) from Block 1 rather than duplicating them in this folder. The SKW part of Block 2 does not build a Qiskit circuit with the miter ancilla: it directly simulates the position-coin register, applying the classical set of relevant patterns as the marking predicate in the simulation.
 
-## 1. Notazione e ambito
+## 1. Notation and scope
 
-Per un fault $f$, il miter confronta il circuito corretto $C$ con il circuito
-guasto $C_f$. Il predicato di rilevazione è
+For a fault $f$, the miter compares the fault-free circuit $C$ with the
+faulty circuit $C_f$. The detection predicate is
 
 $$
 g_f(x)=\bigvee_{j=1}^{q}
        \left(C_j(x)\oplus C_{f,j}(x)\right).
 $$
 
-La pipeline Rust elimina gli ingressi primari fuori dal cono del fault. In
-questa cartella:
+The Rust pipeline removes primary inputs outside the fault cone. In
+this folder:
 
-- $L$ è il numero di ingressi primari del **cono ridotto**;
-- $N=2^L$ è il numero di vertici dello spazio di ricerca;
-- $S_f=\{x\in\{0,1\}^L:g_f(x)=1\}$ è l'insieme degli assegnamenti che rilevano
-  il fault;
-- $K=|S_f|$ è il numero di vertici marcati;
-- $c$ è il numero di ingressi don't care di un test cube.
+- $L$ is the number of primary inputs in the **reduced cone**;
+- $N=2^L$ is the number of vertices in the search space;
+- $S_f=\{x\in\{0,1\}^L:g_f(x)=1\}$ is the set of assignments that detect
+  the fault;
+- $K=|S_f|$ is the number of marked vertices;
+- $c$ is the number of don't-care inputs in a test cube.
 
-$L$ non va confuso con il numero di ingressi dell'intera netlist. Le stringhe
-di assegnamento e i pattern dei cubi seguono l'ordine degli ingressi in
-`miter.good.inputs`: il carattere in posizione zero corrisponde al primo
-ingresso del cono, che è anche il bit meno significativo nella
-rappresentazione intera usata dal bridge.
+$L$ should not be confused with the number of inputs in the full netlist. Assignment
+strings and cube patterns follow the input order in
+`miter.good.inputs`: the character at position zero corresponds to the first
+cone input, which is also the least significant bit in the
+integer representation used by the bridge.
 
-Il fault inserito nella CLI è numerato a partire da **1**; Rust riceve un
-indice a partire da **0**. Senza argomento `fault`, il runner tenta di
-analizzare tutti i fault del benchmark. Un fault che non raggiunge alcuna
-uscita primaria viene riportato come non osservabile; gli altri errori
-dell'esportazione non vengono ignorati.
+The fault entered in the CLI is numbered starting from **1**; Rust receives an
+index starting from **0**. If the `fault` argument is omitted, the runner attempts to
+analyze all faults in the benchmark. A fault that does not reach any
+primary output is reported as unobservable; other export errors
+are not ignored.
 
-## 2. Avvio e struttura
+## 2. Getting started and structure
 
-Apri PowerShell e spostati in `blocco_2`:
+Open PowerShell and change to `blocco_2`:
 
 ```powershell
 cd C:\Users\Studio\Desktop\tesi\quantum_atpg\blocco_2
 ```
 
-Prepara l'ambiente Python e verifica che Rust/Cargo sia disponibile:
+Prepare the Python environment and check that Rust/Cargo is available:
 
 ```powershell
 py -m venv venv
@@ -68,204 +68,204 @@ cd C:\Users\Studio\Desktop\tesi\atpg\atpg_rust
 cargo test
 ```
 
-Per eseguire la configurazione predefinita senza argomenti:
+To run the default configuration without arguments:
 
 ```powershell
 cd C:\Users\Studio\Desktop\tesi\quantum_atpg\blocco_2
 .\venv\Scripts\python.exe .\run_pipeline2.py
 ```
 
-Il runner seleziona C17 (`17`) e analizza tutti i fault. Usa i limiti
-predefiniti `--max-walk-inputs 12`, `--max-secular-solutions 64` e
-`--max-steps 1000`; il limite sui passi è un massimo, mentre l'orizzonte
-effettivo è normalmente determinato dalla previsione secolare. Il report viene
-scritto in
+The runner selects C17 (`17`) and analyzes all faults. It uses the default limits
+`--max-walk-inputs 12`, `--max-secular-solutions 64`, and
+`--max-steps 1000`; the step limit is a maximum, while the
+effective horizon is normally determined by the secular prediction. The report is
+written to
 `blocco_2\risultati\c17_to_iscas89_atlanta_all_blocco2.json`.
 
-Il bridge esegue `cargo run` e usa l'esportatore miter Rust. Per analizzare il
-fault 1 di C17:
+The bridge runs `cargo run` and uses the Rust miter exporter. To analyze
+fault 1 of C17:
 
 ```powershell
 cd C:\Users\Studio\Desktop\tesi\quantum_atpg\blocco_2
 .\venv\Scripts\python.exe .\run_pipeline2.py 17 1
 ```
 
-Il primo argomento, se fornito, puo' essere il numero di un benchmark ISCAS
-convertito o il percorso a un file `.bench`. Se viene omesso, viene usato C17.
-Omettendo il fault il runner tenta l'analisi di tutti i fault:
+The first argument, if provided, can be the number of a converted ISCAS
+benchmark or a path to a `.bench` file. If omitted, C17 is used.
+If the fault is omitted, the runner attempts to analyze all faults:
 
 ```powershell
 .\venv\Scripts\python.exe .\run_pipeline2.py 17
 .\venv\Scripts\python.exe .\run_pipeline2.py C:\dati\circuito.bench 4
 ```
 
-I principali file sono:
+The main files are:
 
-| File | Ruolo |
+| File | Role |
 |---|---|
-| [`run_pipeline2.py`](./run_pipeline2.py) | CLI, orchestration per fault e scrittura del report |
-| [`atpg_rust_bridge.py`](../blocco_1/atpg_rust_bridge.py) | chiamata a Rust, decodifica JSON e validazione del miter (riusato) |
-| [`miter_oracle.py`](../blocco_1/miter_oracle.py) | modello Booleano del miter e valutazione del predicato (riusato) |
-| [`test_cube_analysis.py`](./test_cube_analysis.py) | enumerazione dei cubi massimali e statistiche di adiacenza |
-| [`skw_analysis.py`](./skw_analysis.py) | spettro libero, equazione secolare e simulazione SKW |
-| [`tests/test_block2.py`](./tests/test_block2.py) | test unitari per cubi, walk e radici secolari |
+| [`run_pipeline2.py`](./run_pipeline2.py) | CLI, per-fault orchestration, and report writing |
+| [`atpg_rust_bridge.py`](../blocco_1/atpg_rust_bridge.py) | Rust invocation, JSON decoding, and miter validation (reused) |
+| [`miter_oracle.py`](../blocco_1/miter_oracle.py) | Boolean miter model and predicate evaluation (reused) |
+| [`test_cube_analysis.py`](./test_cube_analysis.py) | maximal-cube enumeration and adjacency statistics |
+| [`skw_analysis.py`](./skw_analysis.py) | free spectrum, secular equation, and SKW simulation |
+| [`tests/test_block2.py`](./tests/test_block2.py) | unit tests for cubes, walk, and secular roots |
 
-`run_pipeline2.py` aggiunge la cartella `blocco_1` al percorso di importazione e usa i moduli condivisi citati sopra. Non è necessario duplicare qui `grover.py` o il runner del Blocco 1, perchè questo blocco studia la geometria dei test cube e la dinamica SKW, non confronta le esecuzioni circuitali di Grover e SKW.
+`run_pipeline2.py` adds the `blocco_1` folder to the import path and uses the shared modules listed above. There is no need to duplicate `grover.py` or the Block 1 runner here, because this block studies test-cube geometry and SKW dynamics rather than comparing circuit executions of Grover and SKW.
 
-## 3. Passi della pipeline
+## 3. Pipeline steps
 
-Il punto di ingresso è
-[`run_pipeline`](./run_pipeline2.py), avviato da `main`.
+The entry point is
+[`run_pipeline`](./run_pipeline2.py), launched by `main`.
 
-1. **Risoluzione del benchmark.** `get_benchmark` accetta un percorso `.bench` oppure il numero di un benchmark presente nella cartella Rust `benchmarks/converted_to_atlanta_iscas89`.
-2. **Esportazione del fault miter.** `_load_fault` chiama
-   `load_miter_from_atpg_rust` con `enumerate_solutions=True`. Rust costruisce la lista dei fault, seleziona il fault richiesto, applica il fault injection, trova il cono che raggiunge le uscite osservabili e restituisce i circuiti `good` e `faulty` e gli ingressi del cono in JSON.
-3. **Enumerazione dei pattern.** In questo blocco l'enumerazione è
-   intenzionale: `solution_assignments` contiene tutti gli $x$ per cui
-   $g_f(x)=1$. Rust rifiuta l'enumerazione se il cono ha piu' di 20 ingressi. Questo limite è quello dell'esportatore Rust; non significa che simulare un walk con 20 ingressi sia pratico.
-4. **Estrazione dei cubi.** `enumerate_test_cubes` parte dagli assegnamenti rilevanti e combina iterativamente due cubi fratelli, identici tranne per un bit fissato, sostituendo quel bit con `-`. Alla fine conserva i cubi non ulteriormente generalizzabili: i **cubi massimali** (prime implicants) contenuti interamente in $S_f$.
-5. **Geometria.** `analyze_solution_geometry` costruisce il grafo indotto da $S_f$ sull'ipercubo e ricava gradi, archi, componenti connesse e vertici isolati. Calcola inoltre le sovrapposizioni e le adiacenze fra i cubi massimali.
-6. **Previsione secolare.** `secular_prediction` costruisce i blocchi di Fourier del walk libero, risolve numericamente l'equazione secolare associata all'insieme reale dei $K$ vertici marcati e ne ricava la prima fase positiva rilevante.
-7. **Simulazione SKW.** `simulate_skw` propaga le ampiezze nel tempo e misura a ogni iterazione la probabilita' totale di trovarsi in $S_f$. L'orizzonte comprende fino a due volte il numero di iterazioni previsto, con un minimo di 10 passi, ed è limitato da `--max-steps`.
-8. **Report.** Per ogni fault vengono salvati input, soluzioni, cubi, statistiche geometriche, radici secolari e risultati della simulazione in un JSON.
+1. **Benchmark resolution.** `get_benchmark` accepts a `.bench` path or the number of a benchmark in the Rust folder `benchmarks/converted_to_atlanta_iscas89`.
+2. **Fault-miter export.** `_load_fault` calls
+   `load_miter_from_atpg_rust` with `enumerate_solutions=True`. Rust builds the fault list, selects the requested fault, injects it, finds the cone reaching observable outputs, and returns the `good` and `faulty` circuits and cone inputs in JSON.
+3. **Pattern enumeration.** Enumeration is
+   intentional: `solution_assignments` contains every $x$ for which
+   $g_f(x)=1$. Rust rejects enumeration if the cone has more than 20 inputs. This is a limit of the Rust exporter; it does not mean that simulating a walk with 20 inputs is practical.
+4. **Cube extraction.** `enumerate_test_cubes` starts from the relevant assignments and iteratively combines sibling cubes, which are identical except for one fixed bit, replacing that bit with `-`. It retains cubes that cannot be generalized further: the **maximal cubes** (prime implicants) entirely contained in $S_f$.
+5. **Geometry.** `analyze_solution_geometry` builds the graph induced by $S_f$ on the hypercube and derives degrees, edges, connected components, and isolated vertices. It also calculates overlaps and adjacencies between maximal cubes.
+6. **Secular prediction.** `secular_prediction` builds the Fourier blocks of the free walk, numerically solves the secular equation associated with the actual set of $K$ marked vertices, and derives the first relevant positive phase.
+7. **SKW simulation.** `simulate_skw` propagates amplitudes over time and measures the total probability of being in $S_f$ at every iteration. The horizon extends up to twice the predicted number of iterations, with a minimum of 10 steps, and is limited by `--max-steps`.
+8. **Report.** For each fault, the inputs, solutions, cubes, geometric statistics, secular roots, and simulation results are saved to a JSON file.
 
-## 4. Test cube: definizione e corrispondenza col codice
+## 4. Test cube: definition and code mapping
 
-Un pattern parziale $q\in\{0,1,-\}^L$ definisce il cubo
+A partial pattern $q\in\{0,1,-\}^L$ defines the cube
 
 $$
 Q(q)=\{x\in\{0,1\}^L:
-       x_i=q_i\ \text{per ogni posizione }i\text{ con }q_i\ne-\}.
+       x_i=q_i\ \text{for every position }i\text{ where }q_i\ne-\}.
 $$
 
-Il simbolo `-` indica un ingresso don't care: in quella posizione il valore
-può essere 0 oppure 1 e non è fissato dal pattern.
+The symbol `-` indicates a don't-care input: at that position, the value
+can be either 0 or 1 and is not fixed by the pattern.
 
-Il pattern è un test cube per il fault $f$ se ogni sua estensione rileva il
+The pattern is a test cube for fault $f$ if every extension detects the
 fault:
 
 $$
 Q(q)\subseteq S_f.
 $$
 
-Se $c$ posizioni sono `-`, il cubo ha dimensione $c$ e contiene $2^c$
-assegnamenti:
+If $c$ positions are `-`, the cube has dimension $c$ and contains $2^c$
+assignments:
 
 $$
 c(q)=|\{i:q_i=-\}|,\qquad |Q(q)|=2^{c(q)}.
 $$
 
-Il codice rappresenta un cubo con una coppia intera `(value, fixed_mask)`.
-Un bit a 1 in `fixed_mask` è fissato; uno a 0 è don't care. Il cubo contiene $x$ quando
+The code represents a cube as the integer pair `(value, fixed_mask)`.
+A bit set to 1 in `fixed_mask` is fixed; a bit set to 0 is a don't-care. The cube contains $x$ when
 
 $$
 (x\mathbin{\&}\texttt{fixed\_mask})=\texttt{value}.
 $$
 
-L'algoritmo iterativo in `enumerate_test_cubes` è una forma di
-Quine--McCluskey: due pattern con la stessa maschera si combinano quando differiscono in esattamente un bit fissato. I cubi ottenuti vengono deduplicati a ogni livello. Un cubo che non è stato combinato nell'ultimo livello raggiungibile è massimale. Il runner verifica inoltre che l'unione dei cubi massimali copra tutti gli assegnamenti in $S_f$.
+The iterative algorithm in `enumerate_test_cubes` is a form of
+Quine--McCluskey: two patterns with the same mask are combined when they differ in exactly one fixed bit. The resulting cubes are deduplicated at every level. A cube that was not combined at the last reachable level is maximal. The runner also verifies that the union of maximal cubes covers all assignments in $S_f$.
 
-I cubi massimali **possono sovrapporsi**. Per questo la somma delle loro cardinalita' non è necessariamente $K$ e non deve essere interpretata come un conteggio di soluzioni senza duplicati. `solution_count` riporta $K$, mentre ogni elemento di `test_cubes` descrive un cubo, con pattern, dimensione, cardinalita' e nomi degli ingressi don't care.
+Maximal cubes **can overlap**. Therefore, the sum of their cardinalities is not necessarily $K$ and should not be interpreted as a count of unique solutions. `solution_count` reports $K$, while each element of `test_cubes` describes a cube with its pattern, dimension, cardinality, and names of don't-care inputs.
 
-## 5. Geometria e adiacenza reciproca
+## 5. Geometry and reciprocal adjacency
 
-Le soluzioni sono vertici dell'ipercubo booleano $Q_L$. Due vertici sono
-adiacenti se differiscono in un solo bit. Il grafo indotto dalle soluzioni è
+Solutions are vertices of the Boolean hypercube $Q_L$. Two vertices are
+adjacent if they differ in exactly one bit. The graph induced by the solutions is
 
 $$
 G_f=(S_f,E_f),\qquad
 E_f=\{\{x,y\}:x,y\in S_f,\ d_H(x,y)=1\},
 $$
 
-dove $d_H$ è la distanza di Hamming. L'arco è non orientato, quindi
-l'adiacenza è reciproca. Per ogni soluzione $x$, il grado è
+where $d_H$ is the Hamming distance. Edges are undirected, so
+adjacency is reciprocal. For each solution $x$, the degree is
 
 $$
 \deg_f(x)=|\{i\in\{0,\ldots,L-1\}:x\oplus 2^i\in S_f\}|.
 $$
 
-`geometry.solution_graph` riporta:
+`geometry.solution_graph` reports:
 
-- numero di vertici $K$ e archi non orientati;
-- numero di componenti connesse e di vertici isolati;
-- grado medio e distribuzione dei gradi.
+- number of vertices $K$ and undirected edges;
+- number of connected components and isolated vertices;
+- average degree and degree distribution.
 
-Per una coppia di cubi, il codice registra:
+For a pair of cubes, the code records:
 
-- una **sovrapposizione** se condividono almeno un assegnamento di $S_f$;
-- un'**adiacenza** se esiste un arco $\{x,y\}\in E_f$ con $x$ coperto dal
-  primo cubo e $y$ dal secondo, o viceversa.
+- an **overlap** if they share at least one assignment from $S_f$;
+- an **adjacency** if there is an edge $\{x,y\}\in E_f$ with $x$ covered by
+  the first cube and $y$ by the second, or vice versa.
 
-Le adiacenze fra cubi sono quindi ricavate dal grafo delle soluzioni, non
-dalla sola distanza fra le stringhe dei pattern. `dimension_distribution`
-conta i cubi massimali per valore di $c$; non è una partizione delle
-soluzioni.
+Cube adjacencies are therefore derived from the solution graph, not
+from the distance between pattern strings alone. `dimension_distribution`
+counts maximal cubes by value of $c$; it is not a partition of the
+solutions.
 
-## 6. Walk SKW: operatori e simulazione
+## 6. SKW walk: operators and simulation
 
-Il registro posizione ha $N=2^L$ vertici $x\in\{0,1\}^L$; il registro moneta
-ha $L$ direzioni $d\in\{0,\ldots,L-1\}$. Lo stato uniforme della moneta è
+The position register has $N=2^L$ vertices $x\in\{0,1\}^L$; the coin register
+has $L$ directions $d\in\{0,\ldots,L-1\}$. The uniform coin state is
 
 $$
 |s_C\rangle=\frac{1}{\sqrt L}\sum_{d=0}^{L-1}|d\rangle,
 $$
 
-e la moneta di Grover è
+and the Grover coin is
 
 $$
 G_C=2|s_C\rangle\langle s_C|-I_C.
 $$
 
-Agendo sulle ampiezze direzionali $\alpha_{d,x}$ di un vertice, questa moneta
-effettua un'inversione rispetto alla media locale:
+Acting on the directional amplitudes $\alpha_{d,x}$ at a vertex, this coin
+performs an inversion about the local mean:
 
 $$
 \alpha_{d,x}\longmapsto 2\bar\alpha_x-\alpha_{d,x},\qquad
 \bar\alpha_x=\frac1L\sum_d\alpha_{d,x}.
 $$
 
-Lo shift flip-flop sposta il vertice nella direzione indicata dalla moneta:
+The flip-flop shift moves the vertex in the direction indicated by the coin:
 
 $$
 S|d,x\rangle=|d,x\oplus e_d\rangle,\qquad S^2=I.
 $$
 
-Sia
+Let
 
 $$
 \Pi_f=\sum_{x\in S_f}|x\rangle\langle x|
 $$
 
-il proiettore sulle posizioni soluzione. La moneta marcata SKW applica $G_C$
-alle posizioni non marcate e $-I_C$ a quelle marcate:
+be the projector onto solution positions. The SKW marked coin applies $G_C$
+to unmarked positions and $-I_C$ to marked positions:
 
 $$
 C_f=G_C\otimes(I_P-\Pi_f)-I_C\otimes\Pi_f,\qquad
 U_f=S\,C_f.
 $$
 
-Definendo $|\mu_x\rangle=|s_C\rangle|x\rangle$ e il walk libero
-$U_0=S(G_C\otimes I_P)$, la stessa evoluzione si scrive
+Defining $|\mu_x\rangle=|s_C\rangle|x\rangle$ and the free walk
+$U_0=S(G_C\otimes I_P)$, the same evolution can be written as
 
 $$
 U_f=U_0\left(I-2\sum_{x\in S_f}|\mu_x\rangle\langle\mu_x|\right).
 $$
 
-La fase cambia solo sulla componente di moneta uniforme delle posizioni
-marcate; questa è la marcatura SKW, non una fase applicata indiscriminatamente
-a tutte le componenti di moneta.
+The phase changes only on the uniform-coin component of marked
+positions; this is the SKW marking, not a phase applied indiscriminately
+to all coin components.
 
-`simulate_skw` memorizza le ampiezze come array $\psi[x,d]$, inizializzato
-uniformemente:
+`simulate_skw` stores the amplitudes in an array $\psi[x,d]$, initialized
+uniformly:
 
 $$
 \psi_0[x,d]=\frac{1}{\sqrt{NL}}.
 $$
 
-Ogni iterazione esegue i due passaggi seguenti:
+Each iteration performs the following two steps:
 
-1. **Moneta marcata.** Se $x\notin S_f$, applica l'inversione locale rispetto
-   alla media. Se $x\in S_f$, cambia segno a tutte le direzioni:
+1. **Marked coin.** If $x\notin S_f$, apply the local inversion about
+   the mean. If $x\in S_f$, change the sign of all directions:
 
    $$
    \psi'[x,d]=
@@ -275,45 +275,45 @@ Ogni iterazione esegue i due passaggi seguenti:
    \end{cases}
    $$
 
-2. **Shift.** Per ogni direzione $d$, sposta l'ampiezza da $x$ a
+2. **Shift.** For each direction $d$, move the amplitude from $x$ to
    $x\oplus e_d$:
 
    $$
    \psi_{\mathrm{nuova}}[x\oplus e_d,d]=\psi'[x,d].
    $$
 
-La probabilita' di successo misurata alla iterazione $t$ è
+The success probability measured at iteration $t$ is
 
 $$
 P_f(t)=\sum_{x\in S_f}\sum_{d=0}^{L-1}|\psi_t[x,d]|^2.
 $$
 
-Il codice valuta $P_f(t)$ per $t=0,\ldots,T$ e riporta il massimo osservato
-nella finestra, non il massimo globale se la finestra è stata troncata.
-Questa è una simulazione numerica della dinamica posizione-moneta; non è
-una misura su hardware quantistico e non costruisce le ancilla del circuito
-reversibile del miter.
+The code evaluates $P_f(t)$ for $t=0,\ldots,T$ and reports the maximum observed
+within the window, not the global maximum if the window was truncated.
+This is a numerical simulation of position-coin dynamics; it is not
+a measurement on quantum hardware and does not construct the ancilla of the
+reversible miter circuit.
 
-## 7. Equazione secolare e previsione
+## 7. Secular equation and prediction
 
-### 7.1 Caso di una riflessione di rango uno
+### 7.1 Single rank-one reflection
 
-Sia il walk libero diagonalizzato come
+Let the free walk be diagonalized as
 
 $$
 U_0=\sum_j e^{i\varphi_j}|v_j\rangle\langle v_j|
 $$
 
-e sia $|\mu\rangle$ uno stato marcato normalizzato, con pesi spettrali
-$w_j=|\langle v_j|\mu\rangle|^2$. Per
-$U=U_0(I-2|\mu\rangle\langle\mu|)$, la condizione secolare è
+and let $|\mu\rangle$ be a normalized marked state with spectral weights
+$w_j=|\langle v_j|\mu\rangle|^2$. For
+$U=U_0(I-2|\mu\rangle\langle\mu|)$, the secular condition is
 
 $$
 \sum_j w_j\cot\left(\frac{\omega-\varphi_j}{2}\right)=0,
 \qquad e^{i\omega}\notin\operatorname{spec}(U_0).
 $$
 
-Quando la fase di ricerca è piccola, il testo usa l'approssimazione
+When the search phase is small, the text uses the approximation
 
 $$
 \omega\simeq2\sqrt{\frac{w_0}{\Lambda}},\qquad
@@ -321,7 +321,7 @@ $$
        \frac{w_j}{\sin^2(\varphi_j/2)}.
 $$
 
-Per $w_0=K/N$, il tempo e la probabilita' di successo al primo ordine sono
+For $w_0=K/N$, the first-order time and success probability are
 
 $$
 t^\star\simeq\frac{\pi}{2\omega}
@@ -330,11 +330,11 @@ t^\star\simeq\frac{\pi}{2\omega}
 p^\star\simeq\frac1\Lambda.
 $$
 
-Sono stime spettrali: in particolare $p^\star\simeq1/\Lambda$ non è una formula esatta per un insieme arbitrario di soluzioni.
+These are spectral estimates: in particular, $p^\star\simeq1/\Lambda$ is not an exact formula for an arbitrary set of solutions.
 
-### 7.2 Insieme reale di $K$ soluzioni
+### 7.2 Actual set of $K$ solutions
 
-Con piu' posizioni marcate, la riflessione SKW agisce sul sottospazio generato da tutti gli stati $|\mu_x\rangle$, non su un solo vettore. Ponendo
+With multiple marked positions, the SKW reflection acts on the subspace spanned by all states $|\mu_x\rangle$, not on a single vector. Let
 
 $$
 V=\big[|\mu_{x_1}\rangle\ \cdots\ |\mu_{x_K}\rangle\big],
@@ -342,8 +342,8 @@ V=\big[|\mu_{x_1}\rangle\ \cdots\ |\mu_{x_K}\rangle\big],
 U_f=U_0(I-2VV^\dagger),
 $$
 
-la condizione secolare diventa matriciale. Se $P_j$ è il proiettore
-sull'autospazio di $U_0$ con fase $\varphi_j$, si definisce
+then the secular condition becomes matrix-valued. If $P_j$ is the projector
+onto the eigenspace of $U_0$ with phase $\varphi_j$, define
 
 $$
 M_{ab}(\omega)=
@@ -351,17 +351,17 @@ M_{ab}(\omega)=
        \langle\mu_{x_a}|P_j|\mu_{x_b}\rangle.
 $$
 
-Per una fase che non appartiene allo spettro libero, le radici rilevanti
-soddisfano
+For a phase that is not in the free spectrum, the relevant roots
+satisfy
 
 $$
 \det M(\omega)=0.
 $$
 
-Questa è l'estensione di rango $K$ usata nel codice per non sostituire
-l'insieme reale delle soluzioni con una soluzione isolata o con un singolo
-cubo. Per $K=1$ si riduce alla somma scalare precedente. La matrice è
-costruita usando i blocchi di Fourier dell'ipercubo:
+This is the rank-$K$ extension used in the code to avoid replacing
+the actual solution set with an isolated solution or a single
+cube. For $K=1$, it reduces to the previous scalar sum. The matrix is
+constructed using the Fourier blocks of the hypercube:
 
 $$
 |\chi_k\rangle=\frac1{\sqrt N}
@@ -370,19 +370,19 @@ U_{0,k}=D_kG_C,\qquad
 (D_k)_{dd}=(-1)^{k_d}.
 $$
 
-Gli autovettori dei blocchi forniscono le fasi $\varphi_j$ e gli elementi
-$\langle\mu_{x_a}|P_j|\mu_{x_b}\rangle$. Il codice valuta gli autovalori della matrice hermitiana $M(\omega)$ negli intervalli delimitati dalle fasi del walk libero e cerca gli zeri con bisezione. `roots` nel JSON riporta le fasi trovate e la sovrapposizione del vettore di radice con la combinazione
-uniforme delle soluzioni; il tempo viene stimato dalla prima fase positiva con sovrapposizione non nulla.
+The block eigenvectors provide the phases $\varphi_j$ and the elements
+$\langle\mu_{x_a}|P_j|\mu_{x_b}\rangle$. The code evaluates the eigenvalues of the Hermitian matrix $M(\omega)$ in intervals bounded by the free-walk phases and finds the zeros by bisection. `roots` in the JSON reports the phases found and the overlap of the root vector with the uniform
+combination of solutions; the time is estimated from the first positive phase with nonzero overlap.
 
-La conversione della fase in numero intero di iterazioni è:
+The conversion from phase to an integer number of iterations is:
 
 $$
 t_{\mathrm{pred}}=
 \operatorname{round}\left(\frac{\pi}{2\omega_{\min}}\right).
 $$
 
-Per confrontare la stima di piccola fase con la dinamica simulata, il codice
-riporta anche
+To compare the small-phase estimate with the simulated dynamics, the code
+also reports
 
 $$
 \Lambda_{\mathrm{eff}}=\frac{4K}{N\omega_{\min}^2},
@@ -390,16 +390,16 @@ $$
 p_{\mathrm{pred}}\simeq\frac{1}{\Lambda_{\mathrm{eff}}}.
 $$
 
-Questa $\Lambda_{\mathrm{eff}}$ è ricavata dalla relazione al primo ordine
-fra $\omega$, $K/N$ e $\Lambda$; per insiemi grandi o geometrie irregolari
-puo' descrivere male il massimo effettivo. Il confronto con
-$P_f(t_{\mathrm{pred}})$ e con il massimo numerico è proprio la verifica
-richiesta dal Blocco 2, non una garanzia che la stima sia precisa.
+This $\Lambda_{\mathrm{eff}}$ is derived from the first-order relation
+between $\omega$, $K/N$, and $\Lambda$; for large sets or irregular geometries
+it may poorly describe the actual maximum. Comparing it with
+$P_f(t_{\mathrm{pred}})$ and the numerical maximum is precisely the check
+required by Block 2, not a guarantee that the estimate is accurate.
 
-### 7.3 Cubi come caso geometrico di riferimento
+### 7.3 Cubes as a reference geometric case
 
-Se l'insieme marcato è un singolo sottocubo di dimensione $c$, allora
-$K=2^c$. Come riferimento spettrale
+If the marked set is a single subcube of dimension $c$, then
+$K=2^c$. As a spectral reference,
 
 $$
 \Lambda_c=
@@ -409,7 +409,7 @@ $$
 \qquad c<L.
 $$
 
-Da questa approssimazione seguono
+This approximation gives
 
 $$
 t^\star\simeq\frac{\pi}{4}
@@ -418,24 +418,24 @@ t^\star\simeq\frac{\pi}{4}
 p^\star\simeq\frac1{\Lambda_c}.
 $$
 
-Il Blocco 2 non sostituisce pero' l'insieme reale con questa formula per un solo cubo: cubi diversi possono sovrapporsi e i loro vertici possono essere adiacenti. La matrice secolare di rango $K$ e la simulazione usano l'unione effettiva degli assegnamenti rilevanti.
+Block 2 does not, however, replace the actual set with this single-cube formula: different cubes can overlap, and their vertices can be adjacent. The rank-$K$ secular matrix and the simulation use the actual union of relevant assignments.
 
-## 8. Corrispondenza fra formule e codice
+## 8. Mapping between formulas and code
 
-| Quantita' o passaggio | Implementazione |
+| Quantity or step | Implementation |
 |---|---|
-| $g_f(x)$ e assegnamenti rilevanti $S_f$ | miter JSON Rust; decodifica in [`atpg_rust_bridge.py`](../blocco_1/atpg_rust_bridge.py) |
+| $g_f(x)$ and relevant assignments $S_f$ | Rust miter JSON; decoding in [`atpg_rust_bridge.py`](../blocco_1/atpg_rust_bridge.py) |
 | $K=|S_f|$, $N=2^L$ | `analyze_fault` in [`run_pipeline2.py`](./run_pipeline2.py) |
-| $Q(q)\subseteq S_f$ e $c=|\{i:q_i=-\}|$ | [`enumerate_test_cubes`](./test_cube_analysis.py) |
-| $G_f=(S_f,E_f)$ e $d_H(x,y)=1$ | [`analyze_solution_geometry`](./test_cube_analysis.py) |
-| $G_C=2|s_C\rangle\langle s_C|-I$ e $S|d,x\rangle=|d,x\oplus e_d\rangle$ | [`simulate_skw`](./skw_analysis.py) |
-| $U_f=U_0(I-2VV^\dagger)$ e $\det M(\omega)=0$ | [`secular_prediction`](./skw_analysis.py) |
-| $P_f(t)=\sum_{x\in S_f,d}|\psi_t[x,d]|^2$ | `simulate_skw` e `analyze_skw` in [`skw_analysis.py`](./skw_analysis.py) |
-| Elaborazione per fault e JSON finale | [`run_pipeline`](./run_pipeline2.py) e `main` |
+| $Q(q)\subseteq S_f$ and $c=|\{i:q_i=-\}|$ | [`enumerate_test_cubes`](./test_cube_analysis.py) |
+| $G_f=(S_f,E_f)$ and $d_H(x,y)=1$ | [`analyze_solution_geometry`](./test_cube_analysis.py) |
+| $G_C=2|s_C\rangle\langle s_C|-I$ and $S|d,x\rangle=|d,x\oplus e_d\rangle$ | [`simulate_skw`](./skw_analysis.py) |
+| $U_f=U_0(I-2VV^\dagger)$ and $\det M(\omega)=0$ | [`secular_prediction`](./skw_analysis.py) |
+| $P_f(t)=\sum_{x\in S_f,d}|\psi_t[x,d]|^2$ | `simulate_skw` and `analyze_skw` in [`skw_analysis.py`](./skw_analysis.py) |
+| Per-fault processing and final JSON | [`run_pipeline`](./run_pipeline2.py) and `main` |
 
-## 9. CLI, limiti e interpretazione dei risultati
+## 9. CLI, limits, and interpretation of results
 
-La CLI espone tre limiti numerici e il percorso di output:
+The CLI exposes three numerical limits and the output path:
 
 ```powershell
 .\venv\Scripts\python.exe .\run_pipeline2.py 17 1 `
@@ -445,52 +445,52 @@ La CLI espone tre limiti numerici e il percorso di output:
   --output .\risultati\c17_fault1.json
 ```
 
-| Opzione | Default | Effetto |
+| Option | Default | Effect |
 |---|---:|---|
-| `benchmark` | `17` (C17) | Numero del circuito o percorso `.bench`; se omesso usa C17 |
-| `fault` | tutti | Fault da analizzare, numerato da 1; se omesso analizza tutti i fault |
-| `--max-walk-inputs` | 12 | Sopra $L$ il runner conserva cubi e geometria, ma non esegue la simulazione SKW |
-| `--max-secular-solutions` | 64 | Sopra $K$ non costruisce/diagonalizza la matrice secolare densa; la simulazione puo' comunque essere eseguita |
-| `--max-steps` | 1000 | Limita i passi simulati; il massimo riportato è solo quello nella finestra effettivamente calcolata |
-| `--output` | automatico | File JSON, per default in `blocco_2/risultati/` |
+| `benchmark` | `17` (C17) | Circuit number or `.bench` path; defaults to C17 if omitted |
+| `fault` | all | Fault to analyze, numbered from 1; if omitted, all faults are analyzed |
+| `--max-walk-inputs` | 12 | Above $L$, the runner retains cubes and geometry but does not run the SKW simulation |
+| `--max-secular-solutions` | 64 | Above $K$, it does not build/diagonalize the dense secular matrix; the simulation can still run |
+| `--max-steps` | 1000 | Limits simulated steps; the reported maximum is only for the window actually computed |
+| `--output` | automatic | JSON file, defaulting to `blocco_2/risultati/` |
 
-L'enumerazione Rust è esponenziale e limitata a 20 ingressi nel cono. La
-simulazione SKW memorizza $L2^L$ ampiezze complesse; il default 12 è una
-protezione pratica e puo' essere cambiato, tenendo conto della memoria.
-L'equazione secolare è risolta con una matrice densa $K\times K$, da cui il
-limite configurabile su $K$. Un limite raggiunto viene scritto nello stato
-del report, non sostituito da una stima silenziosa.
+Rust enumeration is exponential and limited to 20 inputs in the cone. The
+SKW simulation stores $L2^L$ complex amplitudes; the default of 12 is a
+practical safeguard and can be changed with memory requirements in mind.
+The secular equation is solved using a dense $K\times K$ matrix, hence the
+configurable limit on $K$. A reached limit is recorded in the
+report status rather than silently replaced with an estimate.
 
-Il JSON predefinito contiene `format_version`, benchmark, conteggio dei fault e un elemento per ogni fault:
+The default JSON contains `format_version`, the benchmark, fault count, and one entry for each fault:
 
-- `fault`, `fault_number`, `status` e `miter_seconds`;
-- `n_variables`, `n_positions`, `solution_count` e
+- `fault`, `fault_number`, `status`, and `miter_seconds`;
+- `n_variables`, `n_positions`, `solution_count`, and
   `solution_assignments`;
-- `test_cubes`, con `pattern`, `dimension`, `size` e `dont_care_inputs`;
-- `geometry.solution_graph` e `geometry.test_cubes`;
-- `skw.secular_prediction`, con `roots`, fase, iterazioni e stima di
-  probabilita';
-- `skw.simulation`, con orizzonte, iterazione migliore nella finestra,
-  probabilita' massima osservata e probabilita' al tempo previsto.
+- `test_cubes`, with `pattern`, `dimension`, `size`, and `dont_care_inputs`;
+- `geometry.solution_graph` and `geometry.test_cubes`;
+- `skw.secular_prediction`, with `roots`, phase, iterations, and estimated
+  probability;
+- `skw.simulation`, with horizon, best iteration in the window,
+  maximum observed probability, and probability at the predicted time.
 
-Al termine, il runner stampa a schermo un riepilogo con benchmark, conteggio dei fault riportati/analizzati/non osservabili, percorso del JSON e una riga per fault. La tabella mostra stato, $K$, numero di cubi, stato secolare, iterazione della probabilita' massima osservata e valore di $P_{\max}$; per i fault non analizzati mostra lo stato e lascia non applicabili le altre colonne.
+At the end, the runner prints a summary with the benchmark, counts of reported/analyzed/unobservable faults, JSON path, and one line per fault. The table shows status, $K$, number of cubes, secular status, iteration of the maximum observed probability, and $P_{\max}$; for unanalyzed faults, it shows the status and marks the other columns as not applicable.
 
-Per $K=0$ non ci sono cubi e la probabilita' di successo simulata è zero.
-Per $K=N$ tutte le posizioni sono marcate e il caso è restituito
-direttamente. Se il fault non raggiunge uscite primarie, lo stato è
+For $K=0$, there are no cubes and the simulated success probability is zero.
+For $K=N$, all positions are marked and the case is returned
+directly. If the fault does not reach primary outputs, the status is
 `not_observable_at_primary_outputs`.
 
-Il JSON è un risultato di analisi classica della geometria e di simulazione
-numerica della dinamica SKW; non è una misura hardware. La simulazione non
-misura il costo in porte o ancilla del miter reversibile. Le varianti con
-monete guidate sono implementate separatamente nel **Blocco 3**; la stima delle risorse resta nel **Blocco 4**.
+The JSON contains the results of classical geometry analysis and numerical
+simulation of SKW dynamics; it is not a hardware measurement. The simulation does not
+measure the gate or ancilla cost of the reversible miter. Guided-coin
+variants are implemented separately in **Block 3**; resource estimation is covered in **Block 4**.
 
-## 10. Test
+## 10. Tests
 
-Dalla cartella `blocco_2`:
+From the `blocco_2` folder:
 
 ```powershell
 .\venv\Scripts\python.exe -m unittest discover -s .\tests -v
 ```
 
-I test verificano la copertura e la dimensione dei cubi, le adiacenze reciproche, i casi $K=0$ e $K=N$, la dinamica SKW e la corrispondenza fra radici secolari e spettro esplicito su ipercubi piccoli.
+The tests verify cube coverage and size, reciprocal adjacencies, the $K=0$ and $K=N$ cases, SKW dynamics, and correspondence between secular roots and the explicit spectrum on small hypercubes.
