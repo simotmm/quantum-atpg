@@ -1,0 +1,30 @@
+domanda: 
+riguardo al funzionamento del blocco 3: "La simulazione non include le ancilla del circuito
+reversibile del miter." spiegami cosa significa. 
+il confronto delle simulazioni non è completo? 
+nel blocco 4 invece questa cosa viene fatta?
+
+
+risposta:
+In breve: **il confronto del Blocco 3 è completo per le probabilità ideali degli algoritmi, 
+ma non simula l’intero circuito quantistico reversibile**.
+Nel Blocco 3, il miter viene valutato classicamente per gli assegnamenti degli ingressi:
+così si ricavano le soluzioni e i mismatch usati dai quantum walk. La simulazione poi propaga
+le ampiezze sui registri astratti di posizione e moneta. 
+**Non rappresenta i qubit di lavoro (ancilla) necessari a calcolare reversibilmente il miter**, 
+né le porte che lo calcolano e poi lo annullano. 
+Questo è il senso della nota nel `README del Blocco 3`.
+
+Quindi il confronto **non è incompleto rispetto alla domanda “quale probabilità di trovare un
+ingresso che rileva il fault?”**: le varianti usano gli stessi assegnamenti di rilevamento. 
+È però un confronto astratto, non una simulazione completa a livello di porte: non include il costo
+del miter reversibile, le ancilla, né rumore o vincoli hardware. 
+Il README precisa anche che il confronto del Blocco 3 non pareggia il costo in porte o T-count; 
+quello viene trattato nel Blocco 4.
+
+**Nel Blocco 4 le ancilla del miter vengono incluse nella costruzione e nella stima delle risorse.**
+Il codice alloca il workspace, calcola il predicato del miter, applica la marcatura e lo annulla; 
+così le ancilla tornano pulite alla fine del passo (`costruzione del circuito`, `README del Blocco 4`). 
+La precisazione è che il Blocco 4 **compila o stima le risorse del circuito**, 
+non esegue una simulazione numerica dello stato completo con tutte quelle ancilla: le curve di 
+probabilità restano simulazioni numeriche separate.

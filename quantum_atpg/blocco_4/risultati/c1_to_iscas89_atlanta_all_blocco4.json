@@ -1,0 +1,3437 @@
+{
+  "format_version": 1,
+  "block": 4,
+  "benchmark": "C:\\Users\\Studio\\Desktop\\tesi\\atpg\\atpg_rust\\benchmarks\\converted_to_atlanta_iscas89\\c1_to_iscas89_atlanta.bench",
+  "total_faults": 12,
+  "faults_reported": 12,
+  "faults_analyzed": 12,
+  "configuration": {
+    "max_walk_inputs": 12,
+    "max_compile_inputs": 6,
+    "max_steps": 100,
+    "loop_weight": 1.0,
+    "rotation_precision": 1e-08,
+    "t_cost_metric": "estimated T-count"
+  },
+  "faults": [
+    {
+      "fault_number": 1,
+      "fault": {
+        "index": 0,
+        "site": null,
+        "stuck_at": 0,
+        "wire": "N10"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.12117420003050938,
+      "n_variables": 2,
+      "n_positions": 4,
+      "solution_count": 3,
+      "solution_assignments": [
+        "00",
+        "10",
+        "11"
+      ],
+      "test_cube_count": 2,
+      "test_cubes": [
+        {
+          "pattern": "-0",
+          "dimension": 1,
+          "size": 2,
+          "dont_care_inputs": [
+            "N1"
+          ]
+        },
+        {
+          "pattern": "1-",
+          "dimension": 1,
+          "size": 2,
+          "dont_care_inputs": [
+            "N2"
+          ]
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 3,
+          "undirected_edges": 2,
+          "connected_components": 1,
+          "isolated_vertices": 0,
+          "average_degree": 1.3333333333333333,
+          "degree_distribution": {
+            "1": 2,
+            "2": 1
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 2,
+          "dimension_distribution": {
+            "1": 2
+          },
+          "overlapping_cube_pairs": 1,
+          "adjacent_cube_pairs": 1
+        }
+      },
+      "baselines": {
+        "grover": {
+          "steps_simulated": 100,
+          "best_iteration": 98,
+          "best_success_probability": 0.7500000000000305
+        },
+        "skw": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.7499999999999999
+        },
+        "lackadaisical": {
+          "steps_simulated": 100,
+          "best_iteration": 85,
+          "best_success_probability": 0.9832486428466031
+        },
+        "static_weighted": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.75
+        },
+        "guided": {
+          "steps_simulated": 100,
+          "best_iteration": 1,
+          "best_success_probability": 0.75
+        }
+      },
+      "scoap": [
+        {
+          "input": "N1",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 7.5,
+          "difficulty": 3.1666666666666665
+        },
+        {
+          "input": "N2",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 6.5,
+          "difficulty": 2.8333333333333335
+        }
+      ],
+      "guidance": {
+        "guidance_signal": "number_of_good_faulty_output_mismatches",
+        "coin_weight_rule": "q_d(x)=1+max(0,m(x xor e_d)-m(x)); normalized as coin amplitude sqrt(q_d/sum(q)).",
+        "mismatch_count_min": 0,
+        "mismatch_count_max": 1
+      },
+      "simulation_status": "simulated",
+      "resource_method": "qiskit_transpilation",
+      "resource_t_counts_per_step": {
+        "grover": 70,
+        "skw": 1994,
+        "lackadaisical": 5869,
+        "static_weighted": 1994,
+        "guided": 74386
+      },
+      "equal_t_budget_comparison": {
+        "budget_t_count": 7000,
+        "reference_steps": 100,
+        "by_algorithm": {
+          "grover": {
+            "steps_within_budget": 100,
+            "best_success_probability": 0.7500000000000305
+          },
+          "skw": {
+            "steps_within_budget": 3,
+            "best_success_probability": 0.7499999999999999
+          },
+          "lackadaisical": {
+            "steps_within_budget": 1,
+            "best_success_probability": 0.75
+          },
+          "static_weighted": {
+            "steps_within_budget": 3,
+            "best_success_probability": 0.75
+          },
+          "guided": {
+            "steps_within_budget": 0,
+            "best_success_probability": 0.7499999999999999
+          }
+        }
+      },
+      "resources": {
+        "model": "Qiskit transpilation of one complete logical iteration/step to Clifford+T plus explicit RY/RZ rotation gates",
+        "assumptions": {
+          "basis_gates": [
+            "h",
+            "t",
+            "tdg",
+            "s",
+            "sdg",
+            "x",
+            "z",
+            "cx",
+            "ry",
+            "rz"
+          ],
+          "optimization_level": 0,
+          "arbitrary_rotation_t_cost": "ceil(3*log2(1/precision)) T per transpiled RY/RZ",
+          "t_depth_estimate": "serial upper bound: compiled T/TDG count plus estimated T cost of all RY/RZ rotations",
+          "guided_coin": "one controlled coin-reflection table entry per position and one miter-detection-controlled correction per position",
+          "walk_marking": "compute output mismatches and detection flag, apply the coin reflection, cancel it on marked positions, phase-mark, uncompute, then perform the flip-flop shift"
+        },
+        "baseline": {
+          "grover": {
+            "qubits": 14,
+            "logical_gate_count": 212,
+            "gate_counts": {
+              "cx": 79,
+              "t": 40,
+              "x": 36,
+              "tdg": 30,
+              "h": 26,
+              "z": 1
+            },
+            "t_count_estimate": 70,
+            "t_count_from_compiled_clifford_t_gates": 70,
+            "t_count_from_rotation_synthesis_estimate": 0,
+            "t_depth_estimate": 70,
+            "serial_depth_upper_bound": 121,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 121,
+            "arbitrary_rotation_count": 0
+          },
+          "skw": {
+            "qubits": 15,
+            "logical_gate_count": 291,
+            "gate_counts": {
+              "cx": 89,
+              "t": 42,
+              "h": 38,
+              "x": 37,
+              "tdg": 32,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 1994,
+            "t_count_from_compiled_clifford_t_gates": 74,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 1994,
+            "serial_depth_upper_bound": 135,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 135,
+            "arbitrary_rotation_count": 24
+          }
+        },
+        "variants": {
+          "lackadaisical": {
+            "qubits": 16,
+            "logical_gate_count": 501,
+            "gate_counts": {
+              "cx": 129,
+              "sdg": 74,
+              "rz": 72,
+              "h": 72,
+              "t": 62,
+              "tdg": 47,
+              "x": 42,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 5869,
+            "t_count_from_compiled_clifford_t_gates": 109,
+            "t_count_from_rotation_synthesis_estimate": 5760,
+            "t_depth_estimate": 5869,
+            "serial_depth_upper_bound": 271,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 271,
+            "arbitrary_rotation_count": 72,
+            "coin_qubits": 2,
+            "coin_directions": 3
+          },
+          "static_weighted": {
+            "qubits": 15,
+            "logical_gate_count": 291,
+            "gate_counts": {
+              "cx": 89,
+              "t": 42,
+              "h": 38,
+              "x": 37,
+              "tdg": 32,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 1994,
+            "t_count_from_compiled_clifford_t_gates": 74,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 1994,
+            "serial_depth_upper_bound": 135,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 135,
+            "arbitrary_rotation_count": 24,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          },
+          "guided": {
+            "qubits": 15,
+            "logical_gate_count": 3253,
+            "gate_counts": {
+              "cx": 912,
+              "rz": 908,
+              "sdg": 464,
+              "h": 420,
+              "t": 264,
+              "tdg": 202,
+              "x": 50,
+              "ry": 16,
+              "s": 16,
+              "z": 1
+            },
+            "t_count_estimate": 74386,
+            "t_count_from_compiled_clifford_t_gates": 466,
+            "t_count_from_rotation_synthesis_estimate": 73920,
+            "t_depth_estimate": 74386,
+            "serial_depth_upper_bound": 2547,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 2547,
+            "arbitrary_rotation_count": 924,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          }
+        },
+        "common": {
+          "n_variables": 2,
+          "n_outputs": 1,
+          "good_gate_count": 5,
+          "faulty_gate_count": 5,
+          "rotation_precision": 1e-08,
+          "resource_method": "qiskit_transpilation"
+        }
+      }
+    },
+    {
+      "fault_number": 2,
+      "fault": {
+        "index": 1,
+        "site": null,
+        "stuck_at": 1,
+        "wire": "N10"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.11500250000972301,
+      "n_variables": 2,
+      "n_positions": 4,
+      "solution_count": 1,
+      "solution_assignments": [
+        "01"
+      ],
+      "test_cube_count": 1,
+      "test_cubes": [
+        {
+          "pattern": "01",
+          "dimension": 0,
+          "size": 1,
+          "dont_care_inputs": []
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 1,
+          "undirected_edges": 0,
+          "connected_components": 1,
+          "isolated_vertices": 1,
+          "average_degree": 0.0,
+          "degree_distribution": {
+            "0": 1
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 1,
+          "dimension_distribution": {
+            "0": 1
+          },
+          "overlapping_cube_pairs": 0,
+          "adjacent_cube_pairs": 0
+        }
+      },
+      "baselines": {
+        "grover": {
+          "steps_simulated": 100,
+          "best_iteration": 1,
+          "best_success_probability": 1.0
+        },
+        "skw": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.24999999999999994
+        },
+        "lackadaisical": {
+          "steps_simulated": 100,
+          "best_iteration": 17,
+          "best_success_probability": 0.8067279701523575
+        },
+        "static_weighted": {
+          "steps_simulated": 100,
+          "best_iteration": 94,
+          "best_success_probability": 0.2914053592158956
+        },
+        "guided": {
+          "steps_simulated": 100,
+          "best_iteration": 60,
+          "best_success_probability": 0.49988647361554583
+        }
+      },
+      "scoap": [
+        {
+          "input": "N1",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 7.5,
+          "difficulty": 3.1666666666666665
+        },
+        {
+          "input": "N2",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 6.5,
+          "difficulty": 2.8333333333333335
+        }
+      ],
+      "guidance": {
+        "guidance_signal": "number_of_good_faulty_output_mismatches",
+        "coin_weight_rule": "q_d(x)=1+max(0,m(x xor e_d)-m(x)); normalized as coin amplitude sqrt(q_d/sum(q)).",
+        "mismatch_count_min": 0,
+        "mismatch_count_max": 1
+      },
+      "simulation_status": "simulated",
+      "resource_method": "qiskit_transpilation",
+      "resource_t_counts_per_step": {
+        "grover": 70,
+        "skw": 1994,
+        "lackadaisical": 5869,
+        "static_weighted": 1994,
+        "guided": 74386
+      },
+      "equal_t_budget_comparison": {
+        "budget_t_count": 7000,
+        "reference_steps": 100,
+        "by_algorithm": {
+          "grover": {
+            "steps_within_budget": 100,
+            "best_success_probability": 1.0
+          },
+          "skw": {
+            "steps_within_budget": 3,
+            "best_success_probability": 0.24999999999999994
+          },
+          "lackadaisical": {
+            "steps_within_budget": 1,
+            "best_success_probability": 0.25
+          },
+          "static_weighted": {
+            "steps_within_budget": 3,
+            "best_success_probability": 0.25
+          },
+          "guided": {
+            "steps_within_budget": 0,
+            "best_success_probability": 0.24999999999999994
+          }
+        }
+      },
+      "resources": {
+        "model": "Qiskit transpilation of one complete logical iteration/step to Clifford+T plus explicit RY/RZ rotation gates",
+        "assumptions": {
+          "basis_gates": [
+            "h",
+            "t",
+            "tdg",
+            "s",
+            "sdg",
+            "x",
+            "z",
+            "cx",
+            "ry",
+            "rz"
+          ],
+          "optimization_level": 0,
+          "arbitrary_rotation_t_cost": "ceil(3*log2(1/precision)) T per transpiled RY/RZ",
+          "t_depth_estimate": "serial upper bound: compiled T/TDG count plus estimated T cost of all RY/RZ rotations",
+          "guided_coin": "one controlled coin-reflection table entry per position and one miter-detection-controlled correction per position",
+          "walk_marking": "compute output mismatches and detection flag, apply the coin reflection, cancel it on marked positions, phase-mark, uncompute, then perform the flip-flop shift"
+        },
+        "baseline": {
+          "grover": {
+            "qubits": 14,
+            "logical_gate_count": 214,
+            "gate_counts": {
+              "cx": 79,
+              "t": 40,
+              "x": 38,
+              "tdg": 30,
+              "h": 26,
+              "z": 1
+            },
+            "t_count_estimate": 70,
+            "t_count_from_compiled_clifford_t_gates": 70,
+            "t_count_from_rotation_synthesis_estimate": 0,
+            "t_depth_estimate": 70,
+            "serial_depth_upper_bound": 121,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 121,
+            "arbitrary_rotation_count": 0
+          },
+          "skw": {
+            "qubits": 15,
+            "logical_gate_count": 293,
+            "gate_counts": {
+              "cx": 89,
+              "t": 42,
+              "x": 39,
+              "h": 38,
+              "tdg": 32,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 1994,
+            "t_count_from_compiled_clifford_t_gates": 74,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 1994,
+            "serial_depth_upper_bound": 135,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 135,
+            "arbitrary_rotation_count": 24
+          }
+        },
+        "variants": {
+          "lackadaisical": {
+            "qubits": 16,
+            "logical_gate_count": 503,
+            "gate_counts": {
+              "cx": 129,
+              "sdg": 74,
+              "rz": 72,
+              "h": 72,
+              "t": 62,
+              "tdg": 47,
+              "x": 44,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 5869,
+            "t_count_from_compiled_clifford_t_gates": 109,
+            "t_count_from_rotation_synthesis_estimate": 5760,
+            "t_depth_estimate": 5869,
+            "serial_depth_upper_bound": 271,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 271,
+            "arbitrary_rotation_count": 72,
+            "coin_qubits": 2,
+            "coin_directions": 3
+          },
+          "static_weighted": {
+            "qubits": 15,
+            "logical_gate_count": 293,
+            "gate_counts": {
+              "cx": 89,
+              "t": 42,
+              "x": 39,
+              "h": 38,
+              "tdg": 32,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 1994,
+            "t_count_from_compiled_clifford_t_gates": 74,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 1994,
+            "serial_depth_upper_bound": 135,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 135,
+            "arbitrary_rotation_count": 24,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          },
+          "guided": {
+            "qubits": 15,
+            "logical_gate_count": 3255,
+            "gate_counts": {
+              "cx": 912,
+              "rz": 908,
+              "sdg": 464,
+              "h": 420,
+              "t": 264,
+              "tdg": 202,
+              "x": 52,
+              "ry": 16,
+              "s": 16,
+              "z": 1
+            },
+            "t_count_estimate": 74386,
+            "t_count_from_compiled_clifford_t_gates": 466,
+            "t_count_from_rotation_synthesis_estimate": 73920,
+            "t_depth_estimate": 74386,
+            "serial_depth_upper_bound": 2547,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 2547,
+            "arbitrary_rotation_count": 924,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          }
+        },
+        "common": {
+          "n_variables": 2,
+          "n_outputs": 1,
+          "good_gate_count": 5,
+          "faulty_gate_count": 5,
+          "rotation_precision": 1e-08,
+          "resource_method": "qiskit_transpilation"
+        }
+      }
+    },
+    {
+      "fault_number": 3,
+      "fault": {
+        "index": 2,
+        "site": "N2->N10",
+        "stuck_at": 1,
+        "wire": "N2"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.1166784999659285,
+      "n_variables": 2,
+      "n_positions": 4,
+      "solution_count": 1,
+      "solution_assignments": [
+        "00"
+      ],
+      "test_cube_count": 1,
+      "test_cubes": [
+        {
+          "pattern": "00",
+          "dimension": 0,
+          "size": 1,
+          "dont_care_inputs": []
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 1,
+          "undirected_edges": 0,
+          "connected_components": 1,
+          "isolated_vertices": 1,
+          "average_degree": 0.0,
+          "degree_distribution": {
+            "0": 1
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 1,
+          "dimension_distribution": {
+            "0": 1
+          },
+          "overlapping_cube_pairs": 0,
+          "adjacent_cube_pairs": 0
+        }
+      },
+      "baselines": {
+        "grover": {
+          "steps_simulated": 100,
+          "best_iteration": 1,
+          "best_success_probability": 1.0
+        },
+        "skw": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.24999999999999994
+        },
+        "lackadaisical": {
+          "steps_simulated": 100,
+          "best_iteration": 17,
+          "best_success_probability": 0.8067279701523575
+        },
+        "static_weighted": {
+          "steps_simulated": 100,
+          "best_iteration": 95,
+          "best_success_probability": 0.26085636427746484
+        },
+        "guided": {
+          "steps_simulated": 100,
+          "best_iteration": 60,
+          "best_success_probability": 0.49988647361554583
+        }
+      },
+      "scoap": [
+        {
+          "input": "N1",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 7.0,
+          "difficulty": 3.0
+        },
+        {
+          "input": "N2",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 6.5,
+          "difficulty": 2.8333333333333335
+        }
+      ],
+      "guidance": {
+        "guidance_signal": "number_of_good_faulty_output_mismatches",
+        "coin_weight_rule": "q_d(x)=1+max(0,m(x xor e_d)-m(x)); normalized as coin amplitude sqrt(q_d/sum(q)).",
+        "mismatch_count_min": 0,
+        "mismatch_count_max": 1
+      },
+      "simulation_status": "simulated",
+      "resource_method": "qiskit_transpilation",
+      "resource_t_counts_per_step": {
+        "grover": 84,
+        "skw": 2008,
+        "lackadaisical": 5883,
+        "static_weighted": 2008,
+        "guided": 74400
+      },
+      "equal_t_budget_comparison": {
+        "budget_t_count": 8400,
+        "reference_steps": 100,
+        "by_algorithm": {
+          "grover": {
+            "steps_within_budget": 100,
+            "best_success_probability": 1.0
+          },
+          "skw": {
+            "steps_within_budget": 4,
+            "best_success_probability": 0.24999999999999994
+          },
+          "lackadaisical": {
+            "steps_within_budget": 1,
+            "best_success_probability": 0.25
+          },
+          "static_weighted": {
+            "steps_within_budget": 4,
+            "best_success_probability": 0.24999999999999994
+          },
+          "guided": {
+            "steps_within_budget": 0,
+            "best_success_probability": 0.24999999999999994
+          }
+        }
+      },
+      "resources": {
+        "model": "Qiskit transpilation of one complete logical iteration/step to Clifford+T plus explicit RY/RZ rotation gates",
+        "assumptions": {
+          "basis_gates": [
+            "h",
+            "t",
+            "tdg",
+            "s",
+            "sdg",
+            "x",
+            "z",
+            "cx",
+            "ry",
+            "rz"
+          ],
+          "optimization_level": 0,
+          "arbitrary_rotation_t_cost": "ceil(3*log2(1/precision)) T per transpiled RY/RZ",
+          "t_depth_estimate": "serial upper bound: compiled T/TDG count plus estimated T cost of all RY/RZ rotations",
+          "guided_coin": "one controlled coin-reflection table entry per position and one miter-detection-controlled correction per position",
+          "walk_marking": "compute output mismatches and detection flag, apply the coin reflection, cancel it on marked positions, phase-mark, uncompute, then perform the flip-flop shift"
+        },
+        "baseline": {
+          "grover": {
+            "qubits": 16,
+            "logical_gate_count": 248,
+            "gate_counts": {
+              "cx": 93,
+              "t": 48,
+              "x": 40,
+              "tdg": 36,
+              "h": 30,
+              "z": 1
+            },
+            "t_count_estimate": 84,
+            "t_count_from_compiled_clifford_t_gates": 84,
+            "t_count_from_rotation_synthesis_estimate": 0,
+            "t_depth_estimate": 84,
+            "serial_depth_upper_bound": 127,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 127,
+            "arbitrary_rotation_count": 0
+          },
+          "skw": {
+            "qubits": 17,
+            "logical_gate_count": 327,
+            "gate_counts": {
+              "cx": 103,
+              "t": 50,
+              "h": 42,
+              "x": 41,
+              "tdg": 38,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 2008,
+            "t_count_from_compiled_clifford_t_gates": 88,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 2008,
+            "serial_depth_upper_bound": 176,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 176,
+            "arbitrary_rotation_count": 24
+          }
+        },
+        "variants": {
+          "lackadaisical": {
+            "qubits": 18,
+            "logical_gate_count": 537,
+            "gate_counts": {
+              "cx": 143,
+              "h": 76,
+              "sdg": 74,
+              "rz": 72,
+              "t": 70,
+              "tdg": 53,
+              "x": 46,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 5883,
+            "t_count_from_compiled_clifford_t_gates": 123,
+            "t_count_from_rotation_synthesis_estimate": 5760,
+            "t_depth_estimate": 5883,
+            "serial_depth_upper_bound": 306,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 306,
+            "arbitrary_rotation_count": 72,
+            "coin_qubits": 2,
+            "coin_directions": 3
+          },
+          "static_weighted": {
+            "qubits": 17,
+            "logical_gate_count": 327,
+            "gate_counts": {
+              "cx": 103,
+              "t": 50,
+              "h": 42,
+              "x": 41,
+              "tdg": 38,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 2008,
+            "t_count_from_compiled_clifford_t_gates": 88,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 2008,
+            "serial_depth_upper_bound": 176,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 176,
+            "arbitrary_rotation_count": 24,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          },
+          "guided": {
+            "qubits": 17,
+            "logical_gate_count": 3289,
+            "gate_counts": {
+              "cx": 926,
+              "rz": 908,
+              "sdg": 464,
+              "h": 424,
+              "t": 272,
+              "tdg": 208,
+              "x": 54,
+              "ry": 16,
+              "s": 16,
+              "z": 1
+            },
+            "t_count_estimate": 74400,
+            "t_count_from_compiled_clifford_t_gates": 480,
+            "t_count_from_rotation_synthesis_estimate": 73920,
+            "t_depth_estimate": 74400,
+            "serial_depth_upper_bound": 2540,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 2540,
+            "arbitrary_rotation_count": 924,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          }
+        },
+        "common": {
+          "n_variables": 2,
+          "n_outputs": 1,
+          "good_gate_count": 6,
+          "faulty_gate_count": 6,
+          "rotation_precision": 1e-08,
+          "resource_method": "qiskit_transpilation"
+        }
+      }
+    },
+    {
+      "fault_number": 4,
+      "fault": {
+        "index": 3,
+        "site": null,
+        "stuck_at": 1,
+        "wire": "N6"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.12630339997122064,
+      "n_variables": 2,
+      "n_positions": 4,
+      "solution_count": 1,
+      "solution_assignments": [
+        "11"
+      ],
+      "test_cube_count": 1,
+      "test_cubes": [
+        {
+          "pattern": "11",
+          "dimension": 0,
+          "size": 1,
+          "dont_care_inputs": []
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 1,
+          "undirected_edges": 0,
+          "connected_components": 1,
+          "isolated_vertices": 1,
+          "average_degree": 0.0,
+          "degree_distribution": {
+            "0": 1
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 1,
+          "dimension_distribution": {
+            "0": 1
+          },
+          "overlapping_cube_pairs": 0,
+          "adjacent_cube_pairs": 0
+        }
+      },
+      "baselines": {
+        "grover": {
+          "steps_simulated": 100,
+          "best_iteration": 1,
+          "best_success_probability": 1.0
+        },
+        "skw": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.24999999999999994
+        },
+        "lackadaisical": {
+          "steps_simulated": 100,
+          "best_iteration": 17,
+          "best_success_probability": 0.8067279701523575
+        },
+        "static_weighted": {
+          "steps_simulated": 100,
+          "best_iteration": 47,
+          "best_success_probability": 0.49625495420378646
+        },
+        "guided": {
+          "steps_simulated": 100,
+          "best_iteration": 60,
+          "best_success_probability": 0.49988647361554583
+        }
+      },
+      "scoap": [
+        {
+          "input": "N1",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 7.5,
+          "difficulty": 3.1666666666666665
+        },
+        {
+          "input": "N2",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 3.5,
+          "difficulty": 1.8333333333333333
+        }
+      ],
+      "guidance": {
+        "guidance_signal": "number_of_good_faulty_output_mismatches",
+        "coin_weight_rule": "q_d(x)=1+max(0,m(x xor e_d)-m(x)); normalized as coin amplitude sqrt(q_d/sum(q)).",
+        "mismatch_count_min": 0,
+        "mismatch_count_max": 1
+      },
+      "simulation_status": "simulated",
+      "resource_method": "qiskit_transpilation",
+      "resource_t_counts_per_step": {
+        "grover": 84,
+        "skw": 2008,
+        "lackadaisical": 5883,
+        "static_weighted": 2008,
+        "guided": 74400
+      },
+      "equal_t_budget_comparison": {
+        "budget_t_count": 8400,
+        "reference_steps": 100,
+        "by_algorithm": {
+          "grover": {
+            "steps_within_budget": 100,
+            "best_success_probability": 1.0
+          },
+          "skw": {
+            "steps_within_budget": 4,
+            "best_success_probability": 0.24999999999999994
+          },
+          "lackadaisical": {
+            "steps_within_budget": 1,
+            "best_success_probability": 0.25
+          },
+          "static_weighted": {
+            "steps_within_budget": 4,
+            "best_success_probability": 0.25000000000000044
+          },
+          "guided": {
+            "steps_within_budget": 0,
+            "best_success_probability": 0.24999999999999994
+          }
+        }
+      },
+      "resources": {
+        "model": "Qiskit transpilation of one complete logical iteration/step to Clifford+T plus explicit RY/RZ rotation gates",
+        "assumptions": {
+          "basis_gates": [
+            "h",
+            "t",
+            "tdg",
+            "s",
+            "sdg",
+            "x",
+            "z",
+            "cx",
+            "ry",
+            "rz"
+          ],
+          "optimization_level": 0,
+          "arbitrary_rotation_t_cost": "ceil(3*log2(1/precision)) T per transpiled RY/RZ",
+          "t_depth_estimate": "serial upper bound: compiled T/TDG count plus estimated T cost of all RY/RZ rotations",
+          "guided_coin": "one controlled coin-reflection table entry per position and one miter-detection-controlled correction per position",
+          "walk_marking": "compute output mismatches and detection flag, apply the coin reflection, cancel it on marked positions, phase-mark, uncompute, then perform the flip-flop shift"
+        },
+        "baseline": {
+          "grover": {
+            "qubits": 14,
+            "logical_gate_count": 242,
+            "gate_counts": {
+              "cx": 87,
+              "t": 48,
+              "x": 40,
+              "tdg": 36,
+              "h": 30,
+              "z": 1
+            },
+            "t_count_estimate": 84,
+            "t_count_from_compiled_clifford_t_gates": 84,
+            "t_count_from_rotation_synthesis_estimate": 0,
+            "t_depth_estimate": 84,
+            "serial_depth_upper_bound": 148,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 148,
+            "arbitrary_rotation_count": 0
+          },
+          "skw": {
+            "qubits": 15,
+            "logical_gate_count": 321,
+            "gate_counts": {
+              "cx": 97,
+              "t": 50,
+              "h": 42,
+              "x": 41,
+              "tdg": 38,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 2008,
+            "t_count_from_compiled_clifford_t_gates": 88,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 2008,
+            "serial_depth_upper_bound": 197,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 197,
+            "arbitrary_rotation_count": 24
+          }
+        },
+        "variants": {
+          "lackadaisical": {
+            "qubits": 16,
+            "logical_gate_count": 531,
+            "gate_counts": {
+              "cx": 137,
+              "h": 76,
+              "sdg": 74,
+              "rz": 72,
+              "t": 70,
+              "tdg": 53,
+              "x": 46,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 5883,
+            "t_count_from_compiled_clifford_t_gates": 123,
+            "t_count_from_rotation_synthesis_estimate": 5760,
+            "t_depth_estimate": 5883,
+            "serial_depth_upper_bound": 327,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 327,
+            "arbitrary_rotation_count": 72,
+            "coin_qubits": 2,
+            "coin_directions": 3
+          },
+          "static_weighted": {
+            "qubits": 15,
+            "logical_gate_count": 321,
+            "gate_counts": {
+              "cx": 97,
+              "t": 50,
+              "h": 42,
+              "x": 41,
+              "tdg": 38,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 2008,
+            "t_count_from_compiled_clifford_t_gates": 88,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 2008,
+            "serial_depth_upper_bound": 197,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 197,
+            "arbitrary_rotation_count": 24,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          },
+          "guided": {
+            "qubits": 15,
+            "logical_gate_count": 3283,
+            "gate_counts": {
+              "cx": 920,
+              "rz": 908,
+              "sdg": 464,
+              "h": 424,
+              "t": 272,
+              "tdg": 208,
+              "x": 54,
+              "ry": 16,
+              "s": 16,
+              "z": 1
+            },
+            "t_count_estimate": 74400,
+            "t_count_from_compiled_clifford_t_gates": 480,
+            "t_count_from_rotation_synthesis_estimate": 73920,
+            "t_depth_estimate": 74400,
+            "serial_depth_upper_bound": 2568,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 2568,
+            "arbitrary_rotation_count": 924,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          }
+        },
+        "common": {
+          "n_variables": 2,
+          "n_outputs": 1,
+          "good_gate_count": 5,
+          "faulty_gate_count": 5,
+          "rotation_precision": 1e-08,
+          "resource_method": "qiskit_transpilation"
+        }
+      }
+    },
+    {
+      "fault_number": 5,
+      "fault": {
+        "index": 4,
+        "site": null,
+        "stuck_at": 0,
+        "wire": "N5"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.1158724999986589,
+      "n_variables": 2,
+      "n_positions": 4,
+      "solution_count": 2,
+      "solution_assignments": [
+        "01",
+        "11"
+      ],
+      "test_cube_count": 1,
+      "test_cubes": [
+        {
+          "pattern": "-1",
+          "dimension": 1,
+          "size": 2,
+          "dont_care_inputs": [
+            "N1"
+          ]
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 2,
+          "undirected_edges": 1,
+          "connected_components": 1,
+          "isolated_vertices": 0,
+          "average_degree": 1.0,
+          "degree_distribution": {
+            "1": 2
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 1,
+          "dimension_distribution": {
+            "1": 1
+          },
+          "overlapping_cube_pairs": 0,
+          "adjacent_cube_pairs": 0
+        }
+      },
+      "baselines": {
+        "grover": {
+          "steps_simulated": 100,
+          "best_iteration": 84,
+          "best_success_probability": 0.5000000000000278
+        },
+        "skw": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.4999999999999999
+        },
+        "lackadaisical": {
+          "steps_simulated": 100,
+          "best_iteration": 35,
+          "best_success_probability": 0.9158840584104532
+        },
+        "static_weighted": {
+          "steps_simulated": 100,
+          "best_iteration": 78,
+          "best_success_probability": 0.946147909929695
+        },
+        "guided": {
+          "steps_simulated": 100,
+          "best_iteration": 85,
+          "best_success_probability": 0.9100217544302618
+        }
+      },
+      "scoap": [
+        {
+          "input": "N1",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 6.0,
+          "difficulty": 2.6666666666666665
+        },
+        {
+          "input": "N2",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 5.5,
+          "difficulty": 2.5
+        }
+      ],
+      "guidance": {
+        "guidance_signal": "number_of_good_faulty_output_mismatches",
+        "coin_weight_rule": "q_d(x)=1+max(0,m(x xor e_d)-m(x)); normalized as coin amplitude sqrt(q_d/sum(q)).",
+        "mismatch_count_min": 0,
+        "mismatch_count_max": 1
+      },
+      "simulation_status": "simulated",
+      "resource_method": "qiskit_transpilation",
+      "resource_t_counts_per_step": {
+        "grover": 70,
+        "skw": 1994,
+        "lackadaisical": 5869,
+        "static_weighted": 1994,
+        "guided": 74386
+      },
+      "equal_t_budget_comparison": {
+        "budget_t_count": 7000,
+        "reference_steps": 100,
+        "by_algorithm": {
+          "grover": {
+            "steps_within_budget": 100,
+            "best_success_probability": 0.5000000000000278
+          },
+          "skw": {
+            "steps_within_budget": 3,
+            "best_success_probability": 0.4999999999999999
+          },
+          "lackadaisical": {
+            "steps_within_budget": 1,
+            "best_success_probability": 0.49999999999999994
+          },
+          "static_weighted": {
+            "steps_within_budget": 3,
+            "best_success_probability": 0.523771206120454
+          },
+          "guided": {
+            "steps_within_budget": 0,
+            "best_success_probability": 0.4999999999999999
+          }
+        }
+      },
+      "resources": {
+        "model": "Qiskit transpilation of one complete logical iteration/step to Clifford+T plus explicit RY/RZ rotation gates",
+        "assumptions": {
+          "basis_gates": [
+            "h",
+            "t",
+            "tdg",
+            "s",
+            "sdg",
+            "x",
+            "z",
+            "cx",
+            "ry",
+            "rz"
+          ],
+          "optimization_level": 0,
+          "arbitrary_rotation_t_cost": "ceil(3*log2(1/precision)) T per transpiled RY/RZ",
+          "t_depth_estimate": "serial upper bound: compiled T/TDG count plus estimated T cost of all RY/RZ rotations",
+          "guided_coin": "one controlled coin-reflection table entry per position and one miter-detection-controlled correction per position",
+          "walk_marking": "compute output mismatches and detection flag, apply the coin reflection, cancel it on marked positions, phase-mark, uncompute, then perform the flip-flop shift"
+        },
+        "baseline": {
+          "grover": {
+            "qubits": 14,
+            "logical_gate_count": 204,
+            "gate_counts": {
+              "cx": 79,
+              "t": 40,
+              "tdg": 30,
+              "x": 28,
+              "h": 26,
+              "z": 1
+            },
+            "t_count_estimate": 70,
+            "t_count_from_compiled_clifford_t_gates": 70,
+            "t_count_from_rotation_synthesis_estimate": 0,
+            "t_depth_estimate": 70,
+            "serial_depth_upper_bound": 126,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 126,
+            "arbitrary_rotation_count": 0
+          },
+          "skw": {
+            "qubits": 15,
+            "logical_gate_count": 283,
+            "gate_counts": {
+              "cx": 89,
+              "t": 42,
+              "h": 38,
+              "tdg": 32,
+              "x": 29,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 1994,
+            "t_count_from_compiled_clifford_t_gates": 74,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 1994,
+            "serial_depth_upper_bound": 175,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 175,
+            "arbitrary_rotation_count": 24
+          }
+        },
+        "variants": {
+          "lackadaisical": {
+            "qubits": 16,
+            "logical_gate_count": 493,
+            "gate_counts": {
+              "cx": 129,
+              "sdg": 74,
+              "rz": 72,
+              "h": 72,
+              "t": 62,
+              "tdg": 47,
+              "x": 34,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 5869,
+            "t_count_from_compiled_clifford_t_gates": 109,
+            "t_count_from_rotation_synthesis_estimate": 5760,
+            "t_depth_estimate": 5869,
+            "serial_depth_upper_bound": 305,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 305,
+            "arbitrary_rotation_count": 72,
+            "coin_qubits": 2,
+            "coin_directions": 3
+          },
+          "static_weighted": {
+            "qubits": 15,
+            "logical_gate_count": 283,
+            "gate_counts": {
+              "cx": 89,
+              "t": 42,
+              "h": 38,
+              "tdg": 32,
+              "x": 29,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 1994,
+            "t_count_from_compiled_clifford_t_gates": 74,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 1994,
+            "serial_depth_upper_bound": 175,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 175,
+            "arbitrary_rotation_count": 24,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          },
+          "guided": {
+            "qubits": 15,
+            "logical_gate_count": 3245,
+            "gate_counts": {
+              "cx": 912,
+              "rz": 908,
+              "sdg": 464,
+              "h": 420,
+              "t": 264,
+              "tdg": 202,
+              "x": 42,
+              "ry": 16,
+              "s": 16,
+              "z": 1
+            },
+            "t_count_estimate": 74386,
+            "t_count_from_compiled_clifford_t_gates": 466,
+            "t_count_from_rotation_synthesis_estimate": 73920,
+            "t_depth_estimate": 74386,
+            "serial_depth_upper_bound": 2546,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 2546,
+            "arbitrary_rotation_count": 924,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          }
+        },
+        "common": {
+          "n_variables": 2,
+          "n_outputs": 1,
+          "good_gate_count": 5,
+          "faulty_gate_count": 5,
+          "rotation_precision": 1e-08,
+          "resource_method": "qiskit_transpilation"
+        }
+      }
+    },
+    {
+      "fault_number": 6,
+      "fault": {
+        "index": 5,
+        "site": null,
+        "stuck_at": 1,
+        "wire": "N5"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.11403439997229725,
+      "n_variables": 2,
+      "n_positions": 4,
+      "solution_count": 0,
+      "solution_assignments": [],
+      "test_cube_count": 0,
+      "test_cubes": [],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 0,
+          "undirected_edges": 0,
+          "connected_components": 0,
+          "isolated_vertices": 0,
+          "average_degree": 0.0,
+          "degree_distribution": {}
+        },
+        "test_cubes": {
+          "maximal_cube_count": 0,
+          "dimension_distribution": {},
+          "overlapping_cube_pairs": 0,
+          "adjacent_cube_pairs": 0
+        }
+      },
+      "baselines": {
+        "grover": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.0
+        },
+        "skw": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.0
+        },
+        "lackadaisical": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.0
+        },
+        "static_weighted": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.0
+        },
+        "guided": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.0
+        }
+      },
+      "scoap": [
+        {
+          "input": "N1",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 6.0,
+          "difficulty": 2.6666666666666665
+        },
+        {
+          "input": "N2",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 5.0,
+          "difficulty": 2.3333333333333335
+        }
+      ],
+      "guidance": {
+        "guidance_signal": "number_of_good_faulty_output_mismatches",
+        "coin_weight_rule": "q_d(x)=1+max(0,m(x xor e_d)-m(x)); normalized as coin amplitude sqrt(q_d/sum(q)).",
+        "mismatch_count_min": 0,
+        "mismatch_count_max": 0
+      },
+      "simulation_status": "simulated",
+      "resource_method": "qiskit_transpilation",
+      "resource_t_counts_per_step": {
+        "grover": 70,
+        "skw": 1994,
+        "lackadaisical": 5869,
+        "static_weighted": 1994,
+        "guided": 74386
+      },
+      "equal_t_budget_comparison": {
+        "budget_t_count": 7000,
+        "reference_steps": 100,
+        "by_algorithm": {
+          "grover": {
+            "steps_within_budget": 100,
+            "best_success_probability": 0.0
+          },
+          "skw": {
+            "steps_within_budget": 3,
+            "best_success_probability": 0.0
+          },
+          "lackadaisical": {
+            "steps_within_budget": 1,
+            "best_success_probability": 0.0
+          },
+          "static_weighted": {
+            "steps_within_budget": 3,
+            "best_success_probability": 0.0
+          },
+          "guided": {
+            "steps_within_budget": 0,
+            "best_success_probability": 0.0
+          }
+        }
+      },
+      "resources": {
+        "model": "Qiskit transpilation of one complete logical iteration/step to Clifford+T plus explicit RY/RZ rotation gates",
+        "assumptions": {
+          "basis_gates": [
+            "h",
+            "t",
+            "tdg",
+            "s",
+            "sdg",
+            "x",
+            "z",
+            "cx",
+            "ry",
+            "rz"
+          ],
+          "optimization_level": 0,
+          "arbitrary_rotation_t_cost": "ceil(3*log2(1/precision)) T per transpiled RY/RZ",
+          "t_depth_estimate": "serial upper bound: compiled T/TDG count plus estimated T cost of all RY/RZ rotations",
+          "guided_coin": "one controlled coin-reflection table entry per position and one miter-detection-controlled correction per position",
+          "walk_marking": "compute output mismatches and detection flag, apply the coin reflection, cancel it on marked positions, phase-mark, uncompute, then perform the flip-flop shift"
+        },
+        "baseline": {
+          "grover": {
+            "qubits": 14,
+            "logical_gate_count": 206,
+            "gate_counts": {
+              "cx": 79,
+              "t": 40,
+              "x": 30,
+              "tdg": 30,
+              "h": 26,
+              "z": 1
+            },
+            "t_count_estimate": 70,
+            "t_count_from_compiled_clifford_t_gates": 70,
+            "t_count_from_rotation_synthesis_estimate": 0,
+            "t_depth_estimate": 70,
+            "serial_depth_upper_bound": 126,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 126,
+            "arbitrary_rotation_count": 0
+          },
+          "skw": {
+            "qubits": 15,
+            "logical_gate_count": 285,
+            "gate_counts": {
+              "cx": 89,
+              "t": 42,
+              "h": 38,
+              "tdg": 32,
+              "x": 31,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 1994,
+            "t_count_from_compiled_clifford_t_gates": 74,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 1994,
+            "serial_depth_upper_bound": 175,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 175,
+            "arbitrary_rotation_count": 24
+          }
+        },
+        "variants": {
+          "lackadaisical": {
+            "qubits": 16,
+            "logical_gate_count": 495,
+            "gate_counts": {
+              "cx": 129,
+              "sdg": 74,
+              "rz": 72,
+              "h": 72,
+              "t": 62,
+              "tdg": 47,
+              "x": 36,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 5869,
+            "t_count_from_compiled_clifford_t_gates": 109,
+            "t_count_from_rotation_synthesis_estimate": 5760,
+            "t_depth_estimate": 5869,
+            "serial_depth_upper_bound": 305,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 305,
+            "arbitrary_rotation_count": 72,
+            "coin_qubits": 2,
+            "coin_directions": 3
+          },
+          "static_weighted": {
+            "qubits": 15,
+            "logical_gate_count": 285,
+            "gate_counts": {
+              "cx": 89,
+              "t": 42,
+              "h": 38,
+              "tdg": 32,
+              "x": 31,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 1994,
+            "t_count_from_compiled_clifford_t_gates": 74,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 1994,
+            "serial_depth_upper_bound": 175,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 175,
+            "arbitrary_rotation_count": 24,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          },
+          "guided": {
+            "qubits": 15,
+            "logical_gate_count": 3247,
+            "gate_counts": {
+              "cx": 912,
+              "rz": 908,
+              "sdg": 464,
+              "h": 420,
+              "t": 264,
+              "tdg": 202,
+              "x": 44,
+              "ry": 16,
+              "s": 16,
+              "z": 1
+            },
+            "t_count_estimate": 74386,
+            "t_count_from_compiled_clifford_t_gates": 466,
+            "t_count_from_rotation_synthesis_estimate": 73920,
+            "t_depth_estimate": 74386,
+            "serial_depth_upper_bound": 2546,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 2546,
+            "arbitrary_rotation_count": 924,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          }
+        },
+        "common": {
+          "n_variables": 2,
+          "n_outputs": 1,
+          "good_gate_count": 5,
+          "faulty_gate_count": 5,
+          "rotation_precision": 1e-08,
+          "resource_method": "qiskit_transpilation"
+        }
+      }
+    },
+    {
+      "fault_number": 7,
+      "fault": {
+        "index": 6,
+        "site": "N2->N5",
+        "stuck_at": 0,
+        "wire": "N2"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.11481399997137487,
+      "n_variables": 2,
+      "n_positions": 4,
+      "solution_count": 1,
+      "solution_assignments": [
+        "11"
+      ],
+      "test_cube_count": 1,
+      "test_cubes": [
+        {
+          "pattern": "11",
+          "dimension": 0,
+          "size": 1,
+          "dont_care_inputs": []
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 1,
+          "undirected_edges": 0,
+          "connected_components": 1,
+          "isolated_vertices": 1,
+          "average_degree": 0.0,
+          "degree_distribution": {
+            "0": 1
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 1,
+          "dimension_distribution": {
+            "0": 1
+          },
+          "overlapping_cube_pairs": 0,
+          "adjacent_cube_pairs": 0
+        }
+      },
+      "baselines": {
+        "grover": {
+          "steps_simulated": 100,
+          "best_iteration": 1,
+          "best_success_probability": 1.0
+        },
+        "skw": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.24999999999999994
+        },
+        "lackadaisical": {
+          "steps_simulated": 100,
+          "best_iteration": 17,
+          "best_success_probability": 0.8067279701523575
+        },
+        "static_weighted": {
+          "steps_simulated": 100,
+          "best_iteration": 94,
+          "best_success_probability": 0.25998905343184786
+        },
+        "guided": {
+          "steps_simulated": 100,
+          "best_iteration": 60,
+          "best_success_probability": 0.49988647361554583
+        }
+      },
+      "scoap": [
+        {
+          "input": "N1",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 7.5,
+          "difficulty": 3.1666666666666665
+        },
+        {
+          "input": "N2",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 7.0,
+          "difficulty": 3.0
+        }
+      ],
+      "guidance": {
+        "guidance_signal": "number_of_good_faulty_output_mismatches",
+        "coin_weight_rule": "q_d(x)=1+max(0,m(x xor e_d)-m(x)); normalized as coin amplitude sqrt(q_d/sum(q)).",
+        "mismatch_count_min": 0,
+        "mismatch_count_max": 1
+      },
+      "simulation_status": "simulated",
+      "resource_method": "qiskit_transpilation",
+      "resource_t_counts_per_step": {
+        "grover": 84,
+        "skw": 2008,
+        "lackadaisical": 5883,
+        "static_weighted": 2008,
+        "guided": 74400
+      },
+      "equal_t_budget_comparison": {
+        "budget_t_count": 8400,
+        "reference_steps": 100,
+        "by_algorithm": {
+          "grover": {
+            "steps_within_budget": 100,
+            "best_success_probability": 1.0
+          },
+          "skw": {
+            "steps_within_budget": 4,
+            "best_success_probability": 0.24999999999999994
+          },
+          "lackadaisical": {
+            "steps_within_budget": 1,
+            "best_success_probability": 0.25
+          },
+          "static_weighted": {
+            "steps_within_budget": 4,
+            "best_success_probability": 0.25
+          },
+          "guided": {
+            "steps_within_budget": 0,
+            "best_success_probability": 0.24999999999999994
+          }
+        }
+      },
+      "resources": {
+        "model": "Qiskit transpilation of one complete logical iteration/step to Clifford+T plus explicit RY/RZ rotation gates",
+        "assumptions": {
+          "basis_gates": [
+            "h",
+            "t",
+            "tdg",
+            "s",
+            "sdg",
+            "x",
+            "z",
+            "cx",
+            "ry",
+            "rz"
+          ],
+          "optimization_level": 0,
+          "arbitrary_rotation_t_cost": "ceil(3*log2(1/precision)) T per transpiled RY/RZ",
+          "t_depth_estimate": "serial upper bound: compiled T/TDG count plus estimated T cost of all RY/RZ rotations",
+          "guided_coin": "one controlled coin-reflection table entry per position and one miter-detection-controlled correction per position",
+          "walk_marking": "compute output mismatches and detection flag, apply the coin reflection, cancel it on marked positions, phase-mark, uncompute, then perform the flip-flop shift"
+        },
+        "baseline": {
+          "grover": {
+            "qubits": 16,
+            "logical_gate_count": 246,
+            "gate_counts": {
+              "cx": 93,
+              "t": 48,
+              "x": 38,
+              "tdg": 36,
+              "h": 30,
+              "z": 1
+            },
+            "t_count_estimate": 84,
+            "t_count_from_compiled_clifford_t_gates": 84,
+            "t_count_from_rotation_synthesis_estimate": 0,
+            "t_depth_estimate": 84,
+            "serial_depth_upper_bound": 125,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 125,
+            "arbitrary_rotation_count": 0
+          },
+          "skw": {
+            "qubits": 17,
+            "logical_gate_count": 325,
+            "gate_counts": {
+              "cx": 103,
+              "t": 50,
+              "h": 42,
+              "x": 39,
+              "tdg": 38,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 2008,
+            "t_count_from_compiled_clifford_t_gates": 88,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 2008,
+            "serial_depth_upper_bound": 174,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 174,
+            "arbitrary_rotation_count": 24
+          }
+        },
+        "variants": {
+          "lackadaisical": {
+            "qubits": 18,
+            "logical_gate_count": 535,
+            "gate_counts": {
+              "cx": 143,
+              "h": 76,
+              "sdg": 74,
+              "rz": 72,
+              "t": 70,
+              "tdg": 53,
+              "x": 44,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 5883,
+            "t_count_from_compiled_clifford_t_gates": 123,
+            "t_count_from_rotation_synthesis_estimate": 5760,
+            "t_depth_estimate": 5883,
+            "serial_depth_upper_bound": 304,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 304,
+            "arbitrary_rotation_count": 72,
+            "coin_qubits": 2,
+            "coin_directions": 3
+          },
+          "static_weighted": {
+            "qubits": 17,
+            "logical_gate_count": 325,
+            "gate_counts": {
+              "cx": 103,
+              "t": 50,
+              "h": 42,
+              "x": 39,
+              "tdg": 38,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 2008,
+            "t_count_from_compiled_clifford_t_gates": 88,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 2008,
+            "serial_depth_upper_bound": 174,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 174,
+            "arbitrary_rotation_count": 24,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          },
+          "guided": {
+            "qubits": 17,
+            "logical_gate_count": 3287,
+            "gate_counts": {
+              "cx": 926,
+              "rz": 908,
+              "sdg": 464,
+              "h": 424,
+              "t": 272,
+              "tdg": 208,
+              "x": 52,
+              "ry": 16,
+              "s": 16,
+              "z": 1
+            },
+            "t_count_estimate": 74400,
+            "t_count_from_compiled_clifford_t_gates": 480,
+            "t_count_from_rotation_synthesis_estimate": 73920,
+            "t_depth_estimate": 74400,
+            "serial_depth_upper_bound": 2545,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 2545,
+            "arbitrary_rotation_count": 924,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          }
+        },
+        "common": {
+          "n_variables": 2,
+          "n_outputs": 1,
+          "good_gate_count": 6,
+          "faulty_gate_count": 6,
+          "rotation_precision": 1e-08,
+          "resource_method": "qiskit_transpilation"
+        }
+      }
+    },
+    {
+      "fault_number": 8,
+      "fault": {
+        "index": 7,
+        "site": null,
+        "stuck_at": 0,
+        "wire": "N3"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.11504180001793429,
+      "n_variables": 2,
+      "n_positions": 4,
+      "solution_count": 0,
+      "solution_assignments": [],
+      "test_cube_count": 0,
+      "test_cubes": [],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 0,
+          "undirected_edges": 0,
+          "connected_components": 0,
+          "isolated_vertices": 0,
+          "average_degree": 0.0,
+          "degree_distribution": {}
+        },
+        "test_cubes": {
+          "maximal_cube_count": 0,
+          "dimension_distribution": {},
+          "overlapping_cube_pairs": 0,
+          "adjacent_cube_pairs": 0
+        }
+      },
+      "baselines": {
+        "grover": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.0
+        },
+        "skw": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.0
+        },
+        "lackadaisical": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.0
+        },
+        "static_weighted": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.0
+        },
+        "guided": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.0
+        }
+      },
+      "scoap": [
+        {
+          "input": "N1",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 7.0,
+          "difficulty": 3.0
+        },
+        {
+          "input": "N2",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 6.0,
+          "difficulty": 2.6666666666666665
+        }
+      ],
+      "guidance": {
+        "guidance_signal": "number_of_good_faulty_output_mismatches",
+        "coin_weight_rule": "q_d(x)=1+max(0,m(x xor e_d)-m(x)); normalized as coin amplitude sqrt(q_d/sum(q)).",
+        "mismatch_count_min": 0,
+        "mismatch_count_max": 0
+      },
+      "simulation_status": "simulated",
+      "resource_method": "qiskit_transpilation",
+      "resource_t_counts_per_step": {
+        "grover": 84,
+        "skw": 2008,
+        "lackadaisical": 5883,
+        "static_weighted": 2008,
+        "guided": 74400
+      },
+      "equal_t_budget_comparison": {
+        "budget_t_count": 8400,
+        "reference_steps": 100,
+        "by_algorithm": {
+          "grover": {
+            "steps_within_budget": 100,
+            "best_success_probability": 0.0
+          },
+          "skw": {
+            "steps_within_budget": 4,
+            "best_success_probability": 0.0
+          },
+          "lackadaisical": {
+            "steps_within_budget": 1,
+            "best_success_probability": 0.0
+          },
+          "static_weighted": {
+            "steps_within_budget": 4,
+            "best_success_probability": 0.0
+          },
+          "guided": {
+            "steps_within_budget": 0,
+            "best_success_probability": 0.0
+          }
+        }
+      },
+      "resources": {
+        "model": "Qiskit transpilation of one complete logical iteration/step to Clifford+T plus explicit RY/RZ rotation gates",
+        "assumptions": {
+          "basis_gates": [
+            "h",
+            "t",
+            "tdg",
+            "s",
+            "sdg",
+            "x",
+            "z",
+            "cx",
+            "ry",
+            "rz"
+          ],
+          "optimization_level": 0,
+          "arbitrary_rotation_t_cost": "ceil(3*log2(1/precision)) T per transpiled RY/RZ",
+          "t_depth_estimate": "serial upper bound: compiled T/TDG count plus estimated T cost of all RY/RZ rotations",
+          "guided_coin": "one controlled coin-reflection table entry per position and one miter-detection-controlled correction per position",
+          "walk_marking": "compute output mismatches and detection flag, apply the coin reflection, cancel it on marked positions, phase-mark, uncompute, then perform the flip-flop shift"
+        },
+        "baseline": {
+          "grover": {
+            "qubits": 14,
+            "logical_gate_count": 240,
+            "gate_counts": {
+              "cx": 89,
+              "t": 48,
+              "x": 36,
+              "tdg": 36,
+              "h": 30,
+              "z": 1
+            },
+            "t_count_estimate": 84,
+            "t_count_from_compiled_clifford_t_gates": 84,
+            "t_count_from_rotation_synthesis_estimate": 0,
+            "t_depth_estimate": 84,
+            "serial_depth_upper_bound": 151,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 151,
+            "arbitrary_rotation_count": 0
+          },
+          "skw": {
+            "qubits": 15,
+            "logical_gate_count": 319,
+            "gate_counts": {
+              "cx": 99,
+              "t": 50,
+              "h": 42,
+              "tdg": 38,
+              "x": 37,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 2008,
+            "t_count_from_compiled_clifford_t_gates": 88,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 2008,
+            "serial_depth_upper_bound": 200,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 200,
+            "arbitrary_rotation_count": 24
+          }
+        },
+        "variants": {
+          "lackadaisical": {
+            "qubits": 16,
+            "logical_gate_count": 529,
+            "gate_counts": {
+              "cx": 139,
+              "h": 76,
+              "sdg": 74,
+              "rz": 72,
+              "t": 70,
+              "tdg": 53,
+              "x": 42,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 5883,
+            "t_count_from_compiled_clifford_t_gates": 123,
+            "t_count_from_rotation_synthesis_estimate": 5760,
+            "t_depth_estimate": 5883,
+            "serial_depth_upper_bound": 330,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 330,
+            "arbitrary_rotation_count": 72,
+            "coin_qubits": 2,
+            "coin_directions": 3
+          },
+          "static_weighted": {
+            "qubits": 15,
+            "logical_gate_count": 319,
+            "gate_counts": {
+              "cx": 99,
+              "t": 50,
+              "h": 42,
+              "tdg": 38,
+              "x": 37,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 2008,
+            "t_count_from_compiled_clifford_t_gates": 88,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 2008,
+            "serial_depth_upper_bound": 200,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 200,
+            "arbitrary_rotation_count": 24,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          },
+          "guided": {
+            "qubits": 15,
+            "logical_gate_count": 3281,
+            "gate_counts": {
+              "cx": 922,
+              "rz": 908,
+              "sdg": 464,
+              "h": 424,
+              "t": 272,
+              "tdg": 208,
+              "x": 50,
+              "ry": 16,
+              "s": 16,
+              "z": 1
+            },
+            "t_count_estimate": 74400,
+            "t_count_from_compiled_clifford_t_gates": 480,
+            "t_count_from_rotation_synthesis_estimate": 73920,
+            "t_depth_estimate": 74400,
+            "serial_depth_upper_bound": 2571,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 2571,
+            "arbitrary_rotation_count": 924,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          }
+        },
+        "common": {
+          "n_variables": 2,
+          "n_outputs": 1,
+          "good_gate_count": 5,
+          "faulty_gate_count": 5,
+          "rotation_precision": 1e-08,
+          "resource_method": "qiskit_transpilation"
+        }
+      }
+    },
+    {
+      "fault_number": 9,
+      "fault": {
+        "index": 8,
+        "site": null,
+        "stuck_at": 0,
+        "wire": "N4"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.11427620000904426,
+      "n_variables": 2,
+      "n_positions": 4,
+      "solution_count": 1,
+      "solution_assignments": [
+        "11"
+      ],
+      "test_cube_count": 1,
+      "test_cubes": [
+        {
+          "pattern": "11",
+          "dimension": 0,
+          "size": 1,
+          "dont_care_inputs": []
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 1,
+          "undirected_edges": 0,
+          "connected_components": 1,
+          "isolated_vertices": 1,
+          "average_degree": 0.0,
+          "degree_distribution": {
+            "0": 1
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 1,
+          "dimension_distribution": {
+            "0": 1
+          },
+          "overlapping_cube_pairs": 0,
+          "adjacent_cube_pairs": 0
+        }
+      },
+      "baselines": {
+        "grover": {
+          "steps_simulated": 100,
+          "best_iteration": 1,
+          "best_success_probability": 1.0
+        },
+        "skw": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.24999999999999994
+        },
+        "lackadaisical": {
+          "steps_simulated": 100,
+          "best_iteration": 17,
+          "best_success_probability": 0.8067279701523575
+        },
+        "static_weighted": {
+          "steps_simulated": 100,
+          "best_iteration": 94,
+          "best_success_probability": 0.36214757198694464
+        },
+        "guided": {
+          "steps_simulated": 100,
+          "best_iteration": 60,
+          "best_success_probability": 0.49988647361554583
+        }
+      },
+      "scoap": [
+        {
+          "input": "N1",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 6.5,
+          "difficulty": 2.8333333333333335
+        },
+        {
+          "input": "N2",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 5.0,
+          "difficulty": 2.3333333333333335
+        }
+      ],
+      "guidance": {
+        "guidance_signal": "number_of_good_faulty_output_mismatches",
+        "coin_weight_rule": "q_d(x)=1+max(0,m(x xor e_d)-m(x)); normalized as coin amplitude sqrt(q_d/sum(q)).",
+        "mismatch_count_min": 0,
+        "mismatch_count_max": 1
+      },
+      "simulation_status": "simulated",
+      "resource_method": "qiskit_transpilation",
+      "resource_t_counts_per_step": {
+        "grover": 70,
+        "skw": 1994,
+        "lackadaisical": 5869,
+        "static_weighted": 1994,
+        "guided": 74386
+      },
+      "equal_t_budget_comparison": {
+        "budget_t_count": 7000,
+        "reference_steps": 100,
+        "by_algorithm": {
+          "grover": {
+            "steps_within_budget": 100,
+            "best_success_probability": 1.0
+          },
+          "skw": {
+            "steps_within_budget": 3,
+            "best_success_probability": 0.24999999999999994
+          },
+          "lackadaisical": {
+            "steps_within_budget": 1,
+            "best_success_probability": 0.25
+          },
+          "static_weighted": {
+            "steps_within_budget": 3,
+            "best_success_probability": 0.25
+          },
+          "guided": {
+            "steps_within_budget": 0,
+            "best_success_probability": 0.24999999999999994
+          }
+        }
+      },
+      "resources": {
+        "model": "Qiskit transpilation of one complete logical iteration/step to Clifford+T plus explicit RY/RZ rotation gates",
+        "assumptions": {
+          "basis_gates": [
+            "h",
+            "t",
+            "tdg",
+            "s",
+            "sdg",
+            "x",
+            "z",
+            "cx",
+            "ry",
+            "rz"
+          ],
+          "optimization_level": 0,
+          "arbitrary_rotation_t_cost": "ceil(3*log2(1/precision)) T per transpiled RY/RZ",
+          "t_depth_estimate": "serial upper bound: compiled T/TDG count plus estimated T cost of all RY/RZ rotations",
+          "guided_coin": "one controlled coin-reflection table entry per position and one miter-detection-controlled correction per position",
+          "walk_marking": "compute output mismatches and detection flag, apply the coin reflection, cancel it on marked positions, phase-mark, uncompute, then perform the flip-flop shift"
+        },
+        "baseline": {
+          "grover": {
+            "qubits": 14,
+            "logical_gate_count": 214,
+            "gate_counts": {
+              "cx": 79,
+              "t": 40,
+              "x": 38,
+              "tdg": 30,
+              "h": 26,
+              "z": 1
+            },
+            "t_count_estimate": 70,
+            "t_count_from_compiled_clifford_t_gates": 70,
+            "t_count_from_rotation_synthesis_estimate": 0,
+            "t_depth_estimate": 70,
+            "serial_depth_upper_bound": 131,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 131,
+            "arbitrary_rotation_count": 0
+          },
+          "skw": {
+            "qubits": 15,
+            "logical_gate_count": 293,
+            "gate_counts": {
+              "cx": 89,
+              "t": 42,
+              "x": 39,
+              "h": 38,
+              "tdg": 32,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 1994,
+            "t_count_from_compiled_clifford_t_gates": 74,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 1994,
+            "serial_depth_upper_bound": 180,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 180,
+            "arbitrary_rotation_count": 24
+          }
+        },
+        "variants": {
+          "lackadaisical": {
+            "qubits": 16,
+            "logical_gate_count": 503,
+            "gate_counts": {
+              "cx": 129,
+              "sdg": 74,
+              "rz": 72,
+              "h": 72,
+              "t": 62,
+              "tdg": 47,
+              "x": 44,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 5869,
+            "t_count_from_compiled_clifford_t_gates": 109,
+            "t_count_from_rotation_synthesis_estimate": 5760,
+            "t_depth_estimate": 5869,
+            "serial_depth_upper_bound": 310,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 310,
+            "arbitrary_rotation_count": 72,
+            "coin_qubits": 2,
+            "coin_directions": 3
+          },
+          "static_weighted": {
+            "qubits": 15,
+            "logical_gate_count": 293,
+            "gate_counts": {
+              "cx": 89,
+              "t": 42,
+              "x": 39,
+              "h": 38,
+              "tdg": 32,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 1994,
+            "t_count_from_compiled_clifford_t_gates": 74,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 1994,
+            "serial_depth_upper_bound": 180,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 180,
+            "arbitrary_rotation_count": 24,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          },
+          "guided": {
+            "qubits": 15,
+            "logical_gate_count": 3255,
+            "gate_counts": {
+              "cx": 912,
+              "rz": 908,
+              "sdg": 464,
+              "h": 420,
+              "t": 264,
+              "tdg": 202,
+              "x": 52,
+              "ry": 16,
+              "s": 16,
+              "z": 1
+            },
+            "t_count_estimate": 74386,
+            "t_count_from_compiled_clifford_t_gates": 466,
+            "t_count_from_rotation_synthesis_estimate": 73920,
+            "t_depth_estimate": 74386,
+            "serial_depth_upper_bound": 2551,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 2551,
+            "arbitrary_rotation_count": 924,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          }
+        },
+        "common": {
+          "n_variables": 2,
+          "n_outputs": 1,
+          "good_gate_count": 5,
+          "faulty_gate_count": 5,
+          "rotation_precision": 1e-08,
+          "resource_method": "qiskit_transpilation"
+        }
+      }
+    },
+    {
+      "fault_number": 10,
+      "fault": {
+        "index": 9,
+        "site": null,
+        "stuck_at": 1,
+        "wire": "N4"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.11430000001564622,
+      "n_variables": 2,
+      "n_positions": 4,
+      "solution_count": 1,
+      "solution_assignments": [
+        "01"
+      ],
+      "test_cube_count": 1,
+      "test_cubes": [
+        {
+          "pattern": "01",
+          "dimension": 0,
+          "size": 1,
+          "dont_care_inputs": []
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 1,
+          "undirected_edges": 0,
+          "connected_components": 1,
+          "isolated_vertices": 1,
+          "average_degree": 0.0,
+          "degree_distribution": {
+            "0": 1
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 1,
+          "dimension_distribution": {
+            "0": 1
+          },
+          "overlapping_cube_pairs": 0,
+          "adjacent_cube_pairs": 0
+        }
+      },
+      "baselines": {
+        "grover": {
+          "steps_simulated": 100,
+          "best_iteration": 1,
+          "best_success_probability": 1.0
+        },
+        "skw": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.24999999999999994
+        },
+        "lackadaisical": {
+          "steps_simulated": 100,
+          "best_iteration": 17,
+          "best_success_probability": 0.8067279701523575
+        },
+        "static_weighted": {
+          "steps_simulated": 100,
+          "best_iteration": 94,
+          "best_success_probability": 0.2618416352211178
+        },
+        "guided": {
+          "steps_simulated": 100,
+          "best_iteration": 60,
+          "best_success_probability": 0.49988647361554583
+        }
+      },
+      "scoap": [
+        {
+          "input": "N1",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 6.5,
+          "difficulty": 2.8333333333333335
+        },
+        {
+          "input": "N2",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 6.0,
+          "difficulty": 2.6666666666666665
+        }
+      ],
+      "guidance": {
+        "guidance_signal": "number_of_good_faulty_output_mismatches",
+        "coin_weight_rule": "q_d(x)=1+max(0,m(x xor e_d)-m(x)); normalized as coin amplitude sqrt(q_d/sum(q)).",
+        "mismatch_count_min": 0,
+        "mismatch_count_max": 1
+      },
+      "simulation_status": "simulated",
+      "resource_method": "qiskit_transpilation",
+      "resource_t_counts_per_step": {
+        "grover": 70,
+        "skw": 1994,
+        "lackadaisical": 5869,
+        "static_weighted": 1994,
+        "guided": 74386
+      },
+      "equal_t_budget_comparison": {
+        "budget_t_count": 7000,
+        "reference_steps": 100,
+        "by_algorithm": {
+          "grover": {
+            "steps_within_budget": 100,
+            "best_success_probability": 1.0
+          },
+          "skw": {
+            "steps_within_budget": 3,
+            "best_success_probability": 0.24999999999999994
+          },
+          "lackadaisical": {
+            "steps_within_budget": 1,
+            "best_success_probability": 0.25
+          },
+          "static_weighted": {
+            "steps_within_budget": 3,
+            "best_success_probability": 0.25
+          },
+          "guided": {
+            "steps_within_budget": 0,
+            "best_success_probability": 0.24999999999999994
+          }
+        }
+      },
+      "resources": {
+        "model": "Qiskit transpilation of one complete logical iteration/step to Clifford+T plus explicit RY/RZ rotation gates",
+        "assumptions": {
+          "basis_gates": [
+            "h",
+            "t",
+            "tdg",
+            "s",
+            "sdg",
+            "x",
+            "z",
+            "cx",
+            "ry",
+            "rz"
+          ],
+          "optimization_level": 0,
+          "arbitrary_rotation_t_cost": "ceil(3*log2(1/precision)) T per transpiled RY/RZ",
+          "t_depth_estimate": "serial upper bound: compiled T/TDG count plus estimated T cost of all RY/RZ rotations",
+          "guided_coin": "one controlled coin-reflection table entry per position and one miter-detection-controlled correction per position",
+          "walk_marking": "compute output mismatches and detection flag, apply the coin reflection, cancel it on marked positions, phase-mark, uncompute, then perform the flip-flop shift"
+        },
+        "baseline": {
+          "grover": {
+            "qubits": 14,
+            "logical_gate_count": 216,
+            "gate_counts": {
+              "cx": 79,
+              "x": 40,
+              "t": 40,
+              "tdg": 30,
+              "h": 26,
+              "z": 1
+            },
+            "t_count_estimate": 70,
+            "t_count_from_compiled_clifford_t_gates": 70,
+            "t_count_from_rotation_synthesis_estimate": 0,
+            "t_depth_estimate": 70,
+            "serial_depth_upper_bound": 131,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 131,
+            "arbitrary_rotation_count": 0
+          },
+          "skw": {
+            "qubits": 15,
+            "logical_gate_count": 295,
+            "gate_counts": {
+              "cx": 89,
+              "t": 42,
+              "x": 41,
+              "h": 38,
+              "tdg": 32,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 1994,
+            "t_count_from_compiled_clifford_t_gates": 74,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 1994,
+            "serial_depth_upper_bound": 180,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 180,
+            "arbitrary_rotation_count": 24
+          }
+        },
+        "variants": {
+          "lackadaisical": {
+            "qubits": 16,
+            "logical_gate_count": 505,
+            "gate_counts": {
+              "cx": 129,
+              "sdg": 74,
+              "rz": 72,
+              "h": 72,
+              "t": 62,
+              "tdg": 47,
+              "x": 46,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 5869,
+            "t_count_from_compiled_clifford_t_gates": 109,
+            "t_count_from_rotation_synthesis_estimate": 5760,
+            "t_depth_estimate": 5869,
+            "serial_depth_upper_bound": 310,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 310,
+            "arbitrary_rotation_count": 72,
+            "coin_qubits": 2,
+            "coin_directions": 3
+          },
+          "static_weighted": {
+            "qubits": 15,
+            "logical_gate_count": 295,
+            "gate_counts": {
+              "cx": 89,
+              "t": 42,
+              "x": 41,
+              "h": 38,
+              "tdg": 32,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 1994,
+            "t_count_from_compiled_clifford_t_gates": 74,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 1994,
+            "serial_depth_upper_bound": 180,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 180,
+            "arbitrary_rotation_count": 24,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          },
+          "guided": {
+            "qubits": 15,
+            "logical_gate_count": 3257,
+            "gate_counts": {
+              "cx": 912,
+              "rz": 908,
+              "sdg": 464,
+              "h": 420,
+              "t": 264,
+              "tdg": 202,
+              "x": 54,
+              "ry": 16,
+              "s": 16,
+              "z": 1
+            },
+            "t_count_estimate": 74386,
+            "t_count_from_compiled_clifford_t_gates": 466,
+            "t_count_from_rotation_synthesis_estimate": 73920,
+            "t_depth_estimate": 74386,
+            "serial_depth_upper_bound": 2551,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 2551,
+            "arbitrary_rotation_count": 924,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          }
+        },
+        "common": {
+          "n_variables": 2,
+          "n_outputs": 1,
+          "good_gate_count": 5,
+          "faulty_gate_count": 5,
+          "rotation_precision": 1e-08,
+          "resource_method": "qiskit_transpilation"
+        }
+      }
+    },
+    {
+      "fault_number": 11,
+      "fault": {
+        "index": 10,
+        "site": "N1->N4",
+        "stuck_at": 1,
+        "wire": "N1"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.11476990004302934,
+      "n_variables": 2,
+      "n_positions": 4,
+      "solution_count": 1,
+      "solution_assignments": [
+        "01"
+      ],
+      "test_cube_count": 1,
+      "test_cubes": [
+        {
+          "pattern": "01",
+          "dimension": 0,
+          "size": 1,
+          "dont_care_inputs": []
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 1,
+          "undirected_edges": 0,
+          "connected_components": 1,
+          "isolated_vertices": 1,
+          "average_degree": 0.0,
+          "degree_distribution": {
+            "0": 1
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 1,
+          "dimension_distribution": {
+            "0": 1
+          },
+          "overlapping_cube_pairs": 0,
+          "adjacent_cube_pairs": 0
+        }
+      },
+      "baselines": {
+        "grover": {
+          "steps_simulated": 100,
+          "best_iteration": 1,
+          "best_success_probability": 1.0
+        },
+        "skw": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.24999999999999994
+        },
+        "lackadaisical": {
+          "steps_simulated": 100,
+          "best_iteration": 17,
+          "best_success_probability": 0.8067279701523575
+        },
+        "static_weighted": {
+          "steps_simulated": 100,
+          "best_iteration": 95,
+          "best_success_probability": 0.4037647448912758
+        },
+        "guided": {
+          "steps_simulated": 100,
+          "best_iteration": 60,
+          "best_success_probability": 0.49988647361554583
+        }
+      },
+      "scoap": [
+        {
+          "input": "N1",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 8.0,
+          "difficulty": 3.3333333333333335
+        },
+        {
+          "input": "N2",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 6.0,
+          "difficulty": 2.6666666666666665
+        }
+      ],
+      "guidance": {
+        "guidance_signal": "number_of_good_faulty_output_mismatches",
+        "coin_weight_rule": "q_d(x)=1+max(0,m(x xor e_d)-m(x)); normalized as coin amplitude sqrt(q_d/sum(q)).",
+        "mismatch_count_min": 0,
+        "mismatch_count_max": 1
+      },
+      "simulation_status": "simulated",
+      "resource_method": "qiskit_transpilation",
+      "resource_t_counts_per_step": {
+        "grover": 84,
+        "skw": 2008,
+        "lackadaisical": 5883,
+        "static_weighted": 2008,
+        "guided": 74400
+      },
+      "equal_t_budget_comparison": {
+        "budget_t_count": 8400,
+        "reference_steps": 100,
+        "by_algorithm": {
+          "grover": {
+            "steps_within_budget": 100,
+            "best_success_probability": 1.0
+          },
+          "skw": {
+            "steps_within_budget": 4,
+            "best_success_probability": 0.24999999999999994
+          },
+          "lackadaisical": {
+            "steps_within_budget": 1,
+            "best_success_probability": 0.25
+          },
+          "static_weighted": {
+            "steps_within_budget": 4,
+            "best_success_probability": 0.24999999999999994
+          },
+          "guided": {
+            "steps_within_budget": 0,
+            "best_success_probability": 0.24999999999999994
+          }
+        }
+      },
+      "resources": {
+        "model": "Qiskit transpilation of one complete logical iteration/step to Clifford+T plus explicit RY/RZ rotation gates",
+        "assumptions": {
+          "basis_gates": [
+            "h",
+            "t",
+            "tdg",
+            "s",
+            "sdg",
+            "x",
+            "z",
+            "cx",
+            "ry",
+            "rz"
+          ],
+          "optimization_level": 0,
+          "arbitrary_rotation_t_cost": "ceil(3*log2(1/precision)) T per transpiled RY/RZ",
+          "t_depth_estimate": "serial upper bound: compiled T/TDG count plus estimated T cost of all RY/RZ rotations",
+          "guided_coin": "one controlled coin-reflection table entry per position and one miter-detection-controlled correction per position",
+          "walk_marking": "compute output mismatches and detection flag, apply the coin reflection, cancel it on marked positions, phase-mark, uncompute, then perform the flip-flop shift"
+        },
+        "baseline": {
+          "grover": {
+            "qubits": 16,
+            "logical_gate_count": 248,
+            "gate_counts": {
+              "cx": 93,
+              "t": 48,
+              "x": 40,
+              "tdg": 36,
+              "h": 30,
+              "z": 1
+            },
+            "t_count_estimate": 84,
+            "t_count_from_compiled_clifford_t_gates": 84,
+            "t_count_from_rotation_synthesis_estimate": 0,
+            "t_depth_estimate": 84,
+            "serial_depth_upper_bound": 150,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 150,
+            "arbitrary_rotation_count": 0
+          },
+          "skw": {
+            "qubits": 17,
+            "logical_gate_count": 327,
+            "gate_counts": {
+              "cx": 103,
+              "t": 50,
+              "h": 42,
+              "x": 41,
+              "tdg": 38,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 2008,
+            "t_count_from_compiled_clifford_t_gates": 88,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 2008,
+            "serial_depth_upper_bound": 199,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 199,
+            "arbitrary_rotation_count": 24
+          }
+        },
+        "variants": {
+          "lackadaisical": {
+            "qubits": 18,
+            "logical_gate_count": 537,
+            "gate_counts": {
+              "cx": 143,
+              "h": 76,
+              "sdg": 74,
+              "rz": 72,
+              "t": 70,
+              "tdg": 53,
+              "x": 46,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 5883,
+            "t_count_from_compiled_clifford_t_gates": 123,
+            "t_count_from_rotation_synthesis_estimate": 5760,
+            "t_depth_estimate": 5883,
+            "serial_depth_upper_bound": 329,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 329,
+            "arbitrary_rotation_count": 72,
+            "coin_qubits": 2,
+            "coin_directions": 3
+          },
+          "static_weighted": {
+            "qubits": 17,
+            "logical_gate_count": 327,
+            "gate_counts": {
+              "cx": 103,
+              "t": 50,
+              "h": 42,
+              "x": 41,
+              "tdg": 38,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 2008,
+            "t_count_from_compiled_clifford_t_gates": 88,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 2008,
+            "serial_depth_upper_bound": 199,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 199,
+            "arbitrary_rotation_count": 24,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          },
+          "guided": {
+            "qubits": 17,
+            "logical_gate_count": 3289,
+            "gate_counts": {
+              "cx": 926,
+              "rz": 908,
+              "sdg": 464,
+              "h": 424,
+              "t": 272,
+              "tdg": 208,
+              "x": 54,
+              "ry": 16,
+              "s": 16,
+              "z": 1
+            },
+            "t_count_estimate": 74400,
+            "t_count_from_compiled_clifford_t_gates": 480,
+            "t_count_from_rotation_synthesis_estimate": 73920,
+            "t_depth_estimate": 74400,
+            "serial_depth_upper_bound": 2570,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 2570,
+            "arbitrary_rotation_count": 924,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          }
+        },
+        "common": {
+          "n_variables": 2,
+          "n_outputs": 1,
+          "good_gate_count": 6,
+          "faulty_gate_count": 6,
+          "rotation_precision": 1e-08,
+          "resource_method": "qiskit_transpilation"
+        }
+      }
+    },
+    {
+      "fault_number": 12,
+      "fault": {
+        "index": 11,
+        "site": "N2->N4",
+        "stuck_at": 1,
+        "wire": "N2"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.11625700001604855,
+      "n_variables": 2,
+      "n_positions": 4,
+      "solution_count": 0,
+      "solution_assignments": [],
+      "test_cube_count": 0,
+      "test_cubes": [],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 0,
+          "undirected_edges": 0,
+          "connected_components": 0,
+          "isolated_vertices": 0,
+          "average_degree": 0.0,
+          "degree_distribution": {}
+        },
+        "test_cubes": {
+          "maximal_cube_count": 0,
+          "dimension_distribution": {},
+          "overlapping_cube_pairs": 0,
+          "adjacent_cube_pairs": 0
+        }
+      },
+      "baselines": {
+        "grover": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.0
+        },
+        "skw": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.0
+        },
+        "lackadaisical": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.0
+        },
+        "static_weighted": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.0
+        },
+        "guided": {
+          "steps_simulated": 100,
+          "best_iteration": 0,
+          "best_success_probability": 0.0
+        }
+      },
+      "scoap": [
+        {
+          "input": "N1",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 7.0,
+          "difficulty": 3.0
+        },
+        {
+          "input": "N2",
+          "cc0_mean": 1.0,
+          "cc1_mean": 1.0,
+          "co_mean": 6.0,
+          "difficulty": 2.6666666666666665
+        }
+      ],
+      "guidance": {
+        "guidance_signal": "number_of_good_faulty_output_mismatches",
+        "coin_weight_rule": "q_d(x)=1+max(0,m(x xor e_d)-m(x)); normalized as coin amplitude sqrt(q_d/sum(q)).",
+        "mismatch_count_min": 0,
+        "mismatch_count_max": 0
+      },
+      "simulation_status": "simulated",
+      "resource_method": "qiskit_transpilation",
+      "resource_t_counts_per_step": {
+        "grover": 84,
+        "skw": 2008,
+        "lackadaisical": 5883,
+        "static_weighted": 2008,
+        "guided": 74400
+      },
+      "equal_t_budget_comparison": {
+        "budget_t_count": 8400,
+        "reference_steps": 100,
+        "by_algorithm": {
+          "grover": {
+            "steps_within_budget": 100,
+            "best_success_probability": 0.0
+          },
+          "skw": {
+            "steps_within_budget": 4,
+            "best_success_probability": 0.0
+          },
+          "lackadaisical": {
+            "steps_within_budget": 1,
+            "best_success_probability": 0.0
+          },
+          "static_weighted": {
+            "steps_within_budget": 4,
+            "best_success_probability": 0.0
+          },
+          "guided": {
+            "steps_within_budget": 0,
+            "best_success_probability": 0.0
+          }
+        }
+      },
+      "resources": {
+        "model": "Qiskit transpilation of one complete logical iteration/step to Clifford+T plus explicit RY/RZ rotation gates",
+        "assumptions": {
+          "basis_gates": [
+            "h",
+            "t",
+            "tdg",
+            "s",
+            "sdg",
+            "x",
+            "z",
+            "cx",
+            "ry",
+            "rz"
+          ],
+          "optimization_level": 0,
+          "arbitrary_rotation_t_cost": "ceil(3*log2(1/precision)) T per transpiled RY/RZ",
+          "t_depth_estimate": "serial upper bound: compiled T/TDG count plus estimated T cost of all RY/RZ rotations",
+          "guided_coin": "one controlled coin-reflection table entry per position and one miter-detection-controlled correction per position",
+          "walk_marking": "compute output mismatches and detection flag, apply the coin reflection, cancel it on marked positions, phase-mark, uncompute, then perform the flip-flop shift"
+        },
+        "baseline": {
+          "grover": {
+            "qubits": 16,
+            "logical_gate_count": 248,
+            "gate_counts": {
+              "cx": 93,
+              "t": 48,
+              "x": 40,
+              "tdg": 36,
+              "h": 30,
+              "z": 1
+            },
+            "t_count_estimate": 84,
+            "t_count_from_compiled_clifford_t_gates": 84,
+            "t_count_from_rotation_synthesis_estimate": 0,
+            "t_depth_estimate": 84,
+            "serial_depth_upper_bound": 112,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 112,
+            "arbitrary_rotation_count": 0
+          },
+          "skw": {
+            "qubits": 17,
+            "logical_gate_count": 327,
+            "gate_counts": {
+              "cx": 103,
+              "t": 50,
+              "h": 42,
+              "x": 41,
+              "tdg": 38,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 2008,
+            "t_count_from_compiled_clifford_t_gates": 88,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 2008,
+            "serial_depth_upper_bound": 161,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 161,
+            "arbitrary_rotation_count": 24
+          }
+        },
+        "variants": {
+          "lackadaisical": {
+            "qubits": 18,
+            "logical_gate_count": 537,
+            "gate_counts": {
+              "cx": 143,
+              "h": 76,
+              "sdg": 74,
+              "rz": 72,
+              "t": 70,
+              "tdg": 53,
+              "x": 46,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 5883,
+            "t_count_from_compiled_clifford_t_gates": 123,
+            "t_count_from_rotation_synthesis_estimate": 5760,
+            "t_depth_estimate": 5883,
+            "serial_depth_upper_bound": 291,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 291,
+            "arbitrary_rotation_count": 72,
+            "coin_qubits": 2,
+            "coin_directions": 3
+          },
+          "static_weighted": {
+            "qubits": 17,
+            "logical_gate_count": 327,
+            "gate_counts": {
+              "cx": 103,
+              "t": 50,
+              "h": 42,
+              "x": 41,
+              "tdg": 38,
+              "sdg": 26,
+              "rz": 24,
+              "s": 2,
+              "z": 1
+            },
+            "t_count_estimate": 2008,
+            "t_count_from_compiled_clifford_t_gates": 88,
+            "t_count_from_rotation_synthesis_estimate": 1920,
+            "t_depth_estimate": 2008,
+            "serial_depth_upper_bound": 161,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 161,
+            "arbitrary_rotation_count": 24,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          },
+          "guided": {
+            "qubits": 17,
+            "logical_gate_count": 3289,
+            "gate_counts": {
+              "cx": 926,
+              "rz": 908,
+              "sdg": 464,
+              "h": 424,
+              "t": 272,
+              "tdg": 208,
+              "x": 54,
+              "ry": 16,
+              "s": 16,
+              "z": 1
+            },
+            "t_count_estimate": 74400,
+            "t_count_from_compiled_clifford_t_gates": 480,
+            "t_count_from_rotation_synthesis_estimate": 73920,
+            "t_depth_estimate": 74400,
+            "serial_depth_upper_bound": 2532,
+            "extra_clean_ancillas_for_mcx": 0,
+            "compiled_depth": 2532,
+            "arbitrary_rotation_count": 924,
+            "coin_qubits": 1,
+            "coin_directions": 2
+          }
+        },
+        "common": {
+          "n_variables": 2,
+          "n_outputs": 1,
+          "good_gate_count": 6,
+          "faulty_gate_count": 6,
+          "rotation_precision": 1e-08,
+          "resource_method": "qiskit_transpilation"
+        }
+      }
+    }
+  ],
+  "b54_outcomes": {
+    "minimum_outcome": {
+      "status": "achieved",
+      "criteria": "Rust miter coverage plus test-cube/SKW/Grover baseline and resource estimates for all three variants on every reported fault",
+      "faults_reported": 12,
+      "faults_analyzed": 12,
+      "total_faults": 12,
+      "all_variants_estimated": true,
+      "fault_coverage_complete": true,
+      "equal_t_budget_baseline": {
+        "status": "negative",
+        "comparable_faults": 12,
+        "skw_below_grover": 7,
+        "skw_above_grover": 0,
+        "ties": 5
+      }
+    },
+    "positive_outcome": {
+      "status": "achieved",
+      "constraint_guided_variant_status": "not_observed",
+      "criteria": "at least one variant exceeds SKW success probability by more than 1e-9 on at least one fault at equal T-count budget",
+      "fault_variant_improvements_over_skw": {
+        "static_weighted": 1
+      },
+      "fault_numbers_improving_over_skw": {
+        "lackadaisical": [],
+        "static_weighted": [
+          5
+        ],
+        "guided": []
+      },
+      "fault_variant_improvements_over_grover": {
+        "static_weighted": 1
+      },
+      "fault_numbers_improving_over_grover": {
+        "lackadaisical": [],
+        "static_weighted": [
+          5
+        ],
+        "guided": []
+      },
+      "comparable_faults": 12,
+      "variants_beating_grover_on_multiple_faults": {},
+      "interpretation": "Grover superiority on multiple faults is reported separately as evidence beyond the minimum positive criterion."
+    }
+  }
+}

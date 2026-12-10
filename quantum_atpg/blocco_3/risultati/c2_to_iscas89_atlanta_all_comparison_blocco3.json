@@ -1,0 +1,123 @@
+{
+  "format_version": 1,
+  "block": 3,
+  "report_type": "variant_comparison",
+  "benchmark": "C:\\Users\\Studio\\Desktop\\tesi\\atpg\\atpg_rust\\benchmarks\\converted_to_atlanta_iscas89\\c2_to_iscas89_atlanta.bench",
+  "total_faults": 4,
+  "variants": [
+    "lackadaisical",
+    "static_weighted",
+    "guided"
+  ],
+  "faults": [
+    {
+      "fault_number": 1,
+      "status": "analyzed",
+      "solution_count": 5,
+      "best_quantum_variant": "lackadaisical",
+      "best_quantum_probability": 0.9460525512695312,
+      "variant_best_probabilities": {
+        "lackadaisical": 0.9460525512695312,
+        "static_weighted": 0.8890856037995968,
+        "guided": 0.8779666183823313
+      },
+      "baseline_best_probabilities": {
+        "skw": 0.883519317150126,
+        "grover": 0.9999938472091783
+      },
+      "walksat_baseline": {
+        "success_rate": 1.0,
+        "mean_flips_to_solution": 10.9375,
+        "trials": 16,
+        "max_flips_per_trial": 100
+      },
+      "best_iterations": {
+        "lackadaisical": 8,
+        "static_weighted": 21,
+        "guided": 46
+      }
+    },
+    {
+      "fault_number": 2,
+      "status": "analyzed",
+      "solution_count": 3,
+      "best_quantum_variant": "lackadaisical",
+      "best_quantum_probability": 0.8173294629117064,
+      "variant_best_probabilities": {
+        "lackadaisical": 0.8173294629117064,
+        "static_weighted": 0.7813503486925593,
+        "guided": 0.725394179808747
+      },
+      "baseline_best_probabilities": {
+        "skw": 0.7849832142749724,
+        "grover": 0.9998908670386301
+      },
+      "walksat_baseline": {
+        "success_rate": 0.875,
+        "mean_flips_to_solution": 11.0,
+        "trials": 16,
+        "max_flips_per_trial": 100
+      },
+      "best_iterations": {
+        "lackadaisical": 30,
+        "static_weighted": 37,
+        "guided": 80
+      }
+    },
+    {
+      "fault_number": 3,
+      "status": "analyzed",
+      "solution_count": 3,
+      "best_quantum_variant": "lackadaisical",
+      "best_quantum_probability": 0.8173294629117064,
+      "variant_best_probabilities": {
+        "lackadaisical": 0.8173294629117064,
+        "static_weighted": 0.77748246276763,
+        "guided": 0.725394179808747
+      },
+      "baseline_best_probabilities": {
+        "skw": 0.7849832142749724,
+        "grover": 0.9998908670386301
+      },
+      "walksat_baseline": {
+        "success_rate": 0.875,
+        "mean_flips_to_solution": 30.857142857142858,
+        "trials": 16,
+        "max_flips_per_trial": 100
+      },
+      "best_iterations": {
+        "lackadaisical": 30,
+        "static_weighted": 55,
+        "guided": 80
+      }
+    },
+    {
+      "fault_number": 4,
+      "status": "analyzed",
+      "solution_count": 1,
+      "best_quantum_variant": "lackadaisical",
+      "best_quantum_probability": 0.664278787193198,
+      "variant_best_probabilities": {
+        "lackadaisical": 0.664278787193198,
+        "static_weighted": 0.4791242249232864,
+        "guided": 0.4641822218261567
+      },
+      "baseline_best_probabilities": {
+        "skw": 0.4765472959646935,
+        "grover": 0.9997863769531249
+      },
+      "walksat_baseline": {
+        "success_rate": 0.625,
+        "mean_flips_to_solution": 31.6,
+        "trials": 16,
+        "max_flips_per_trial": 100
+      },
+      "best_iterations": {
+        "lackadaisical": 55,
+        "static_weighted": 86,
+        "guided": 12
+      }
+    }
+  ],
+  "interpretation": "Le probabilita' massime sono confrontate nella stessa finestra di iterazioni; WalkSAT riporta tasso di successo e flip CNF, non probabilita' o iterazioni quantistiche."
+}
