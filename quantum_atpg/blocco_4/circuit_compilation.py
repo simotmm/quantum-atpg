@@ -13,6 +13,7 @@ from miter_oracle import (
     LogicGate,
     _append_compute_gate,
     append_miter_phase_oracle,
+    build_miter_cnf,
     required_miter_ancillas,
 )
 
@@ -64,87 +65,53 @@ def _append_miter_predicate(
     faulty: BooleanCircuit,
     input_qubits: list[int],
     workspace: list[int],
-) -> tuple[dict[str, int], dict[str, int], list[int], int]:
-    cursor = 0
+) -> tuple[dict[str, int], tuple[LogicGate, ...], dict[str, int], LogicGate, int]:
+    cnf = build_miter_cnf(good, faulty)
+    if len(workspace) != len(cnf.computation_gates) + 1:
+        raise ValueError("Il workspace non corrisponde alla CNF del miter.")
 
-    def compute(boolean_circuit: BooleanCircuit) -> dict[str, int]:
-        nonlocal cursor
-        wires = dict(zip(boolean_circuit.inputs, input_qubits))
-        for gate in boolean_circuit.gates:
-            target = workspace[cursor]
-            cursor += 1
-            _append_compute_gate(circuit, gate, wires, target)
-            wires[gate.output] = target
-        return wires
+    wire_qubits = dict(zip(cnf.input_symbols, input_qubits))
+    for index, gate in enumerate(cnf.computation_gates):
+        target = workspace[index]
+        _append_compute_gate(circuit, gate, wire_qubits, target)
+        wire_qubits[gate.output] = target
 
-    good_wires = compute(good)
-    faulty_wires = compute(faulty)
-    differences: list[int] = []
-    for good_output, faulty_output in zip(good.outputs, faulty.outputs):
-        difference = workspace[cursor]
-        cursor += 1
-        circuit.cx(good_wires[good_output], difference)
-        circuit.cx(faulty_wires[faulty_output], difference)
-        differences.append(difference)
-
-    detected = workspace[cursor]
-    cursor += 1
-    _append_compute_gate(
-        circuit,
-        LogicGate(
-            "OR",
-            tuple(f"diff_{index}" for index in range(len(differences))),
-            "detected",
-        ),
-        {
-            f"diff_{index}": qubit
-            for index, qubit in enumerate(differences)
-        },
+    detection_symbols = tuple(
+        cnf.variable_symbols[variable_id - 1]
+        for variable_id in cnf.detection_clause
+    )
+    detection_gate = LogicGate("OR", detection_symbols, "cnf_detected")
+    detection_wires = {
+        symbol: wire_qubits[symbol]
+        for symbol in detection_symbols
+    }
+    detected = workspace[-1]
+    _append_compute_gate(circuit, detection_gate, detection_wires, detected)
+    return (
+        wire_qubits,
+        cnf.computation_gates,
+        detection_wires,
+        detection_gate,
         detected,
     )
-    if cursor != len(workspace):
-        raise RuntimeError(
-            "La valutazione reversibile del miter non ha consumato "
-            "tutte le ancilla previste."
-        )
-    return good_wires, faulty_wires, differences, detected
 
 
 def _uncompute_miter_predicate(
     circuit: QuantumCircuit,
-    good: BooleanCircuit,
-    faulty: BooleanCircuit,
-    good_wires: dict[str, int],
-    faulty_wires: dict[str, int],
-    differences: list[int],
+    wire_qubits: dict[str, int],
+    computation_gates: tuple[LogicGate, ...],
+    detection_wires: dict[str, int],
+    detection_gate: LogicGate,
     detected: int,
 ) -> None:
-    _append_compute_gate(
-        circuit,
-        LogicGate(
-            "OR",
-            tuple(f"diff_{index}" for index in range(len(differences))),
-            "detected",
-        ),
-        {
-            f"diff_{index}": qubit
-            for index, qubit in enumerate(differences)
-        },
-        detected,
-    )
-    for difference, good_output, faulty_output in reversed(
-        list(zip(differences, good.outputs, faulty.outputs))
-    ):
-        circuit.cx(faulty_wires[faulty_output], difference)
-        circuit.cx(good_wires[good_output], difference)
-    for boolean_circuit, wires in ((faulty, faulty_wires), (good, good_wires)):
-        for gate in reversed(boolean_circuit.gates):
-            _append_compute_gate(
-                circuit,
-                gate,
-                wires,
-                wires[gate.output],
-            )
+    _append_compute_gate(circuit, detection_gate, detection_wires, detected)
+    for gate in reversed(computation_gates):
+        _append_compute_gate(
+            circuit,
+            gate,
+            wire_qubits,
+            wire_qubits[gate.output],
+        )
 
 
 def _append_coin_marking_and_reflection(
@@ -157,7 +124,13 @@ def _append_coin_marking_and_reflection(
     variant: str,
     coin_states: np.ndarray,
 ) -> None:
-    good_wires, faulty_wires, differences, detected = _append_miter_predicate(
+    (
+        wire_qubits,
+        computation_gates,
+        detection_wires,
+        detection_gate,
+        detected,
+    ) = _append_miter_predicate(
         circuit,
         good,
         faulty,
@@ -198,11 +171,10 @@ def _append_coin_marking_and_reflection(
     circuit.z(detected)
     _uncompute_miter_predicate(
         circuit,
-        good,
-        faulty,
-        good_wires,
-        faulty_wires,
-        differences,
+        wire_qubits,
+        computation_gates,
+        detection_wires,
+        detection_gate,
         detected,
     )
 

@@ -2,7 +2,7 @@
   "format_version": 1,
   "block": 3,
   "variant": "static_weighted",
-  "benchmark": "C:\\Users\\Studio\\Desktop\\tesi\\atpg\\atpg_rust\\benchmarks\\converted_to_atlanta_iscas89\\c2_to_iscas89_atlanta.bench",
+  "benchmark": "C:\\Users\\by_si\\Desktop\\tesi\\atpg\\atpg_rust\\benchmarks\\converted_to_atlanta_iscas89\\c2_to_iscas89_atlanta.bench",
   "total_faults": 4,
   "faults_reported": 4,
   "configuration": {
@@ -23,10 +23,12 @@
         "wire": "X"
       },
       "status": "analyzed",
-      "miter_seconds": 0.1259206000249833,
+      "detectability": "detectable",
+      "miter_seconds": 0.326626900001429,
       "n_variables": 3,
       "n_positions": 8,
       "solution_count": 5,
+      "solution_source": "iterative_grover_with_exact_quantum_completion",
       "solution_assignments": [
         "000",
         "100",
@@ -34,6 +36,14 @@
         "110",
         "111"
       ],
+      "quantum_enumeration": {
+        "n_solutions": 5,
+        "quantum_search_calls": 6,
+        "grover_solutions_found": 5,
+        "exact_completion_queries": 3,
+        "completion_method": "iterative_grover_with_exact_oracle_completion"
+      },
+      "quantum_enumeration_seconds": 2.985916500001622,
       "test_cubes": [
         {
           "pattern": "11-",
@@ -476,15 +486,25 @@
         "wire": "X"
       },
       "status": "analyzed",
-      "miter_seconds": 0.11745910003082827,
+      "detectability": "detectable",
+      "miter_seconds": 0.35969699999986915,
       "n_variables": 3,
       "n_positions": 8,
       "solution_count": 3,
+      "solution_source": "iterative_grover_with_exact_quantum_completion",
       "solution_assignments": [
         "001",
         "101",
         "011"
       ],
+      "quantum_enumeration": {
+        "n_solutions": 3,
+        "quantum_search_calls": 4,
+        "grover_solutions_found": 3,
+        "exact_completion_queries": 5,
+        "completion_method": "iterative_grover_with_exact_oracle_completion"
+      },
+      "quantum_enumeration_seconds": 2.197388900000078,
       "test_cubes": [
         {
           "pattern": "-01",
@@ -924,15 +944,25 @@
         "wire": "E"
       },
       "status": "analyzed",
-      "miter_seconds": 0.11528630001703277,
+      "detectability": "detectable",
+      "miter_seconds": 0.37184430000343127,
       "n_variables": 3,
       "n_positions": 8,
       "solution_count": 3,
+      "solution_source": "iterative_grover_with_exact_quantum_completion",
       "solution_assignments": [
         "000",
         "100",
         "010"
       ],
+      "quantum_enumeration": {
+        "n_solutions": 3,
+        "quantum_search_calls": 4,
+        "grover_solutions_found": 3,
+        "exact_completion_queries": 5,
+        "completion_method": "iterative_grover_with_exact_oracle_completion"
+      },
+      "quantum_enumeration_seconds": 2.7127369999943767,
       "test_cubes": [
         {
           "pattern": "-00",
@@ -1372,13 +1402,23 @@
         "wire": "D"
       },
       "status": "analyzed",
-      "miter_seconds": 0.1151269999681972,
+      "detectability": "detectable",
+      "miter_seconds": 0.36926069999753963,
       "n_variables": 3,
       "n_positions": 8,
       "solution_count": 1,
+      "solution_source": "iterative_grover_with_exact_quantum_completion",
       "solution_assignments": [
         "111"
       ],
+      "quantum_enumeration": {
+        "n_solutions": 1,
+        "quantum_search_calls": 2,
+        "grover_solutions_found": 1,
+        "exact_completion_queries": 7,
+        "completion_method": "iterative_grover_with_exact_oracle_completion"
+      },
+      "quantum_enumeration_seconds": 2.184851799996977,
       "test_cubes": [
         {
           "pattern": "111",

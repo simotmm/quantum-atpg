@@ -14,6 +14,7 @@ from qiskit_aer import AerSimulator
 
 from miter_oracle import (
     BooleanCircuit,
+    _boyer_attempt_budget,
     append_miter_phase_oracle,
     evaluate_miter_assignment,
     required_miter_ancillas,
@@ -860,6 +861,11 @@ def run_skw_miter(
                     return neighbor
             return None
 
+        maximum_interval = max(
+            1,
+            math.ceil((math.pi / 2) * math.sqrt(n_vertices / 2)),
+        )
+        maximum_attempts = _boyer_attempt_budget(maximum_interval)
         (
             sampled_iteration,
             sampled_assignment,
@@ -867,13 +873,48 @@ def run_skw_miter(
             attempts_used,
             interval,
         ) = _search_unknown_k(
-            max(
-                1,
-                math.ceil((math.pi / 2) * math.sqrt(n_vertices / 2)),
-            ),
+            maximum_interval,
             sample,
             verify,
+            maximum_attempts,
         )
+
+        if detected_assignment is None:
+            sampled_text = "".join(
+                str((sampled_assignment >> bit) & 1)
+                for bit in range(n_vars)
+            )
+            return {
+                "oracle": "miter",
+                "simulator": simulator,
+                "aer_method": aer_method if simulator == "aer" else None,
+                "n_variables": n_vars,
+                "n_outputs": len(good.outputs),
+                "n_vertices": n_vertices,
+                "n_coin_qubits": n_coin_qubits,
+                "n_miter_ancillas": n_miter_ancillas,
+                "n_solutions": None,
+                "solution_assignments": None,
+                "best_iteration": None,
+                "sampled_iteration": sampled_iteration,
+                "iteration_strategy": "boyer_increasing_intervals",
+                "iteration_interval": [0, interval - 1],
+                "search_attempts": attempts_used,
+                "max_search_attempts": maximum_attempts,
+                "search_status": "aborted",
+                "success_probability": None,
+                "best_assignment": None,
+                "detected_assignment": None,
+                "sampled_assignment": sampled_text,
+                "sample_detected": False,
+                "neighbor_detected": False,
+                "solution_probabilities": {},
+                "history": [],
+                "warning": (
+                    "Budget di ricerca esaurito; il fault non e' classificato "
+                    "come undetectable."
+                ),
+            }
 
         assignment_text = "".join(
             str((sampled_assignment >> bit) & 1)
@@ -899,6 +940,8 @@ def run_skw_miter(
             "iteration_strategy": "boyer_increasing_intervals",
             "iteration_interval": [0, interval - 1],
             "search_attempts": attempts_used,
+            "max_search_attempts": maximum_attempts,
+            "search_status": "found",
             "success_probability": None,
             "best_assignment": detected_text,
             "detected_assignment": detected_text,

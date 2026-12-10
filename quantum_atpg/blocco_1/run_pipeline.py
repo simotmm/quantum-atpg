@@ -10,6 +10,7 @@ from time import perf_counter
 from atpg_rust_bridge import load_miter_from_atpg_rust
 from grover import run_grover_miter
 from qw_skw import run_skw_miter
+from miter_oracle import search_miter_exact_quantum
 
 
 def get_benchmark(circuit_or_path: str) -> Path:
@@ -94,15 +95,6 @@ def get_arguments():
         ),
     )
 
-    parser.add_argument(
-        "--enumerate-solutions",
-        action="store_true",
-        help=(
-            "Enumera classicamente gli assegnamenti di rilevamento "
-            "(operazione esponenziale; per default disattivata)."
-        ),
-    )
-
     args = parser.parse_args()
 
     if args.fault is not None and args.fault < 1:
@@ -145,14 +137,13 @@ def get_arguments():
         benchmark = get_benchmark(args.benchmark)
         fault_number = args.fault
 
-    return benchmark, fault_number, args.enumerate_solutions
+    return benchmark, fault_number
 
 
 def run_fault(
     benchmark: Path,
     fault_number: int,
     miter=None,
-    enumerate_solutions: bool = False,
     miter_seconds: float = 0.0,
 ) -> dict:
     """Esegue Grover e Quantum Walk SKW su un singolo fault."""
@@ -165,7 +156,7 @@ def run_fault(
         miter = load_miter_from_atpg_rust(
             benchmark,
             fault_index=fault_number - 1,
-            enumerate_solutions=enumerate_solutions,
+            enumerate_solutions=False,
         )
 
         miter_seconds = perf_counter() - start
@@ -211,6 +202,10 @@ def run_fault(
 
     skw_seconds = perf_counter() - start
 
+    exact_seconds = 0.0
+    exact_assignment = None
+    exact_queries = 0
+
     # -------------------------
     # RISULTATI
     # -------------------------
@@ -224,6 +219,14 @@ def run_fault(
     ):
 
         print(f"\n{name}")
+        if result.get("search_status") == "aborted":
+            print(
+                "  esito: aborted dopo",
+                f"{result['search_attempts']}/{result['max_search_attempts']} tentativi; "
+                "non è una prova di undetectability",
+            )
+        elif result.get("search_status") == "found":
+            print("  esito: pattern di rilevamento trovato e verificato")
 
         print(
             "  ingressi nel cono:",
@@ -333,9 +336,67 @@ def run_fault(
     else:
         print("  Tempi uguali nella risoluzione del timer.")
 
+    if miter.solution_assignments is not None:
+        search_status = (
+            "found" if miter.solution_assignments else "undetectable"
+        )
+    elif any(
+        result.get("search_status") == "found"
+        for result in (grover_result, skw_result)
+    ):
+        search_status = "found"
+    else:
+        exact_state_count = 1 << len(miter.good.inputs)
+        print(
+            "\nGrover e SKW non hanno trovato un pattern entro il budget; "
+            "avvio la verifica quantistica esatta su",
+            f"fino a {exact_state_count} ingressi.",
+        )
+        start = perf_counter()
+        exact_assignment, exact_queries = search_miter_exact_quantum(
+            miter.good,
+            miter.faulty,
+        )
+        exact_seconds = perf_counter() - start
+        search_status = (
+            "found" if exact_assignment is not None else "undetectable"
+        )
+
+    if search_status == "undetectable":
+        if miter.solution_assignments is not None:
+            print("\nEsito fault: undetectable (diagnostica Rust abilitata).")
+        else:
+            print(
+                "\nEsito fault: undetectable "
+                "(verifica quantistica esatta del dominio completata)."
+            )
+    else:
+        if exact_assignment is not None:
+            assignment_text = "".join(
+                str((exact_assignment >> bit) & 1)
+                for bit in range(len(miter.good.inputs))
+            )
+            print(
+                "\nEsito fault: pattern di rilevamento trovato dalla "
+                "verifica quantistica esatta:",
+                assignment_text,
+            )
+        else:
+            print("\nEsito fault: pattern di rilevamento trovato.")
+
+    if exact_queries:
+        print(
+            "  Verifica esatta via oracolo CNF:",
+            f"{exact_queries} assegnamenti esaminati in {exact_seconds:.6f} s.",
+        )
+
     return {
         "fault_number": fault_number,
         "fault_label": fault_label,
+        "search_status": search_status,
+        "exact_assignment": exact_assignment,
+        "exact_queries": exact_queries,
+        "exact_seconds": exact_seconds,
         "miter_seconds": miter_seconds,
         "grover_seconds": grover_seconds,
         "skw_seconds": skw_seconds,
@@ -364,6 +425,7 @@ def print_final_summary(
     header = (
         f"{'Fault':<10}"
         f"{'Identificativo':<22}"
+        f"{'Esito':<16}"
         f"{'Grover (s)':>15}"
         f"{'QW SKW (s)':>15}"
         f"{'QW SKW/Grover':>15}"
@@ -371,12 +433,17 @@ def print_final_summary(
     )
 
     print("\n" + header)
-    print("-" * 100)
+    print("-" * 116)
 
     for result in results:
 
         grover_time = result["grover_seconds"]
         skw_time = result["skw_seconds"]
+        status_label = {
+            "found": "pattern trovato",
+            "aborted": "aborted",
+            "undetectable": "undetectable",
+        }[result["search_status"]]
 
         # Rapporto tra i tempi.
         if grover_time > 0:
@@ -403,13 +470,14 @@ def print_final_summary(
         print(
             f"{result['fault_number']:<10}"
             f"{result['fault_label']:<22}"
+            f"{status_label:<16}"
             f"{grover_time:>15.6f}"
             f"{skw_time:>15.6f}"
             f"{ratio_text:>15}"
             f"{faster:>17}"
         )
 
-    print("-" * 100)
+    print("-" * 116)
 
     # -------------------------
     # CALCOLO MEDIE E TOTALI
@@ -429,28 +497,48 @@ def print_final_summary(
         result["miter_seconds"]
         for result in results
     ]
+    exact_times = [
+        result["exact_seconds"]
+        for result in results
+    ]
 
     avg_grover = mean(grover_times)
     avg_skw = mean(skw_times)
     avg_miter = mean(miter_times)
+    avg_exact = mean(exact_times)
 
     total_grover = sum(grover_times)
     total_skw = sum(skw_times)
     total_miter = sum(miter_times)
+    total_exact = sum(exact_times)
 
     print("\nSTATISTICHE GENERALI")
     print("-" * 65)
 
     print(f"Benchmark:                       {benchmark.name}")
     print(f"Fault analizzati:                {len(results)}")
+    print(
+        "Fault classificati aborted:      ",
+        sum(1 for result in results if result["search_status"] == "aborted"),
+    )
+    print(
+        "Fault undetectable (esatti):     ",
+        sum(
+            1
+            for result in results
+            if result["search_status"] == "undetectable"
+        ),
+    )
 
     print(f"Tempo medio preparazione miter:  {avg_miter:.6f} s")
+    print(f"Tempo medio verifica esatta CNF: {avg_exact:.6f} s")
     print(f"Tempo medio Grover:              {avg_grover:.6f} s")
     print(f"Tempo medio Quantum Walk SKW:                 {avg_skw:.6f} s")
 
     print()
 
     print(f"Tempo totale preparazione:       {total_miter:.6f} s")
+    print(f"Tempo totale verifica esatta CNF: {total_exact:.6f} s")
     print(f"Tempo totale Grover:             {total_grover:.6f} s")
     print(f"Tempo totale Quantum Walk SKW:                {total_skw:.6f} s")
 
@@ -603,24 +691,16 @@ def print_final_summary(
 
 def main() -> None:
 
-    benchmark, fault_number, enumerate_solutions = get_arguments()
+    benchmark, fault_number = get_arguments()
 
     print(f"\nBenchmark selezionato: {benchmark}")
-    print(
-        "Enumerazione classica degli assegnamenti:",
-        "attiva" if enumerate_solutions else "disattivata",
-    )
 
     # Caricamento del primo miter per conoscere il numero totale.
-    enumerate_first_miter = (
-        enumerate_solutions
-        and (fault_number is None or fault_number == 1)
-    )
     miter_start = perf_counter()
     first_miter = load_miter_from_atpg_rust(
         benchmark,
         fault_index=0,
-        enumerate_solutions=enumerate_first_miter,
+        enumerate_solutions=False,
     )
     first_miter_seconds = perf_counter() - miter_start
 
@@ -653,7 +733,6 @@ def main() -> None:
             benchmark,
             fault_number,
             miter=miter,
-            enumerate_solutions=enumerate_solutions,
             miter_seconds=(
                 first_miter_seconds if fault_number == 1 else 0.0
             ),
@@ -683,7 +762,6 @@ def main() -> None:
                 benchmark,
                 current_fault,
                 miter=miter,
-                enumerate_solutions=enumerate_solutions,
                 miter_seconds=(
                     first_miter_seconds if fault_index == 0 else 0.0
                 ),

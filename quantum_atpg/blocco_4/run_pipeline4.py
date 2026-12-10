@@ -91,13 +91,13 @@ def _analyze_fault(
         }
 
     miter: RustMiter = export.miter
-    if miter.solution_assignments is None:
+    if export.solution_assignments is None:
         raise RuntimeError(
-            "Rust non ha restituito gli assegnamenti: il Blocco 4 "
-            "richiede i dati del Blocco 2 per verificare B.5.4."
+            "Il fault non contiene il risultato dell'enumerazione "
+            "quantistica necessario per verificare B.5.4."
         )
 
-    assignments = tuple(miter.solution_assignments)
+    assignments = export.solution_assignments
     n_variables = len(miter.good.inputs)
     cubes = enumerate_test_cubes(n_variables, assignments)
     geometry = analyze_solution_geometry(n_variables, assignments, cubes)
@@ -207,14 +207,18 @@ def _analyze_fault(
         "fault_number": export.fault_number,
         "fault": miter.fault,
         "status": "analyzed",
+        "detectability": "detectable" if assignments else "undetectable",
         "miter_seconds": export.miter_seconds,
         "n_variables": n_variables,
         "n_positions": 1 << n_variables,
         "solution_count": len(assignments),
+        "solution_source": "iterative_grover_with_exact_quantum_completion",
         "solution_assignments": [
             _assignment_string(value, n_variables)
             for value in assignments
         ],
+        "quantum_enumeration": export.quantum_enumeration,
+        "quantum_enumeration_seconds": export.quantum_enumeration_seconds,
         "test_cube_count": len(cubes),
         "test_cubes": [
             cube.to_json(miter.good.inputs)

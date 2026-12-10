@@ -4,17 +4,25 @@ from unittest.mock import call, patch
 from qiskit import QuantumCircuit
 from qiskit.quantum_info import Statevector
 
-from grover import run_grover, run_grover_miter
+from grover import (
+    enumerate_miter_solutions_quantum,
+    run_grover,
+    run_grover_miter,
+)
 from miter_oracle import (
     BooleanCircuit,
     LogicGate,
     append_miter_phase_oracle,
+    build_miter_cnf,
+    enumerate_miter_solutions_exact_quantum,
     required_miter_ancillas,
+    search_miter_exact_quantum,
+    _search_unknown_k,
 )
 from qw_skw import run_skw, run_skw_miter
 
 
-def _evaluate(circuit, assignment):
+def _evaluate_values(circuit, assignment):
     values = dict(zip(circuit.inputs, assignment))
     for gate in circuit.gates:
         inputs = [values[wire] for wire in gate.inputs]
@@ -41,10 +49,269 @@ def _evaluate(circuit, assignment):
         else:
             raise AssertionError(gate.op)
         values[gate.output] = value
+    return values
+
+
+def _evaluate(circuit, assignment):
+    values = _evaluate_values(circuit, assignment)
     return tuple(values[wire] for wire in circuit.outputs)
 
 
 class MiterOracleTests(unittest.TestCase):
+    def test_tseitin_cnf_projects_exactly_to_miter_detection(self):
+        gates = (
+            LogicGate("AND", ("a", "b"), "and"),
+            LogicGate("NAND", ("a", "b"), "nand"),
+            LogicGate("OR", ("a", "b"), "or"),
+            LogicGate("NOR", ("a", "b"), "nor"),
+            LogicGate("XOR", ("a", "b", "a"), "xor3"),
+            LogicGate("XNOR", ("a", "b"), "xnor"),
+            LogicGate("XNOR", ("a", "b", "a"), "xnor3"),
+            LogicGate("BUF", ("a",), "buf"),
+            LogicGate("NOT", ("b",), "not"),
+            LogicGate("CONST0", (), "zero"),
+            LogicGate("CONST1", (), "one"),
+        )
+        good = BooleanCircuit(
+            ("a", "b"),
+            gates,
+            (
+                "and", "nand", "or", "nor", "xor3", "xnor", "xnor3",
+                "buf", "not", "zero", "one",
+            ),
+        )
+        faulty = BooleanCircuit(
+            ("a", "b"),
+            gates,
+            (
+                "and", "nand", "or", "nor", "xor3", "xnor", "xnor3",
+                "buf", "not", "zero", "one",
+            ),
+        )
+        cnf = build_miter_cnf(good, faulty)
+
+        for assignment in range(1 << len(good.inputs)):
+            bits = tuple(
+                (assignment >> bit) & 1
+                for bit in range(len(good.inputs))
+            )
+            wire_values = _evaluate_values(
+                BooleanCircuit(
+                    cnf.input_symbols,
+                    cnf.computation_gates,
+                    tuple(
+                        cnf.variable_symbols[variable_id - 1]
+                        for variable_id in cnf.detection_clause
+                    ),
+                ),
+                bits,
+            )
+            variable_values = {
+                variable_id + 1: wire_values[symbol]
+                for variable_id, symbol in enumerate(cnf.variable_symbols)
+            }
+            satisfied = [
+                any(
+                    variable_values[abs(literal)] == (literal > 0)
+                    for literal in clause
+                )
+                for clause in cnf.clauses
+            ]
+
+            self.assertTrue(all(satisfied[:-1]))
+            self.assertEqual(
+                satisfied[-1],
+                _evaluate(good, bits) != _evaluate(faulty, bits),
+            )
+
+    def test_exact_quantum_fallback_distinguishes_sat_and_unsat_miters(self):
+        good = BooleanCircuit(
+            ("a",),
+            (LogicGate("BUF", ("a",), "y"),),
+            ("y",),
+        )
+        faulty = BooleanCircuit(
+            ("a",),
+            (LogicGate("CONST0", (), "y"),),
+            ("y",),
+        )
+        undetectable = BooleanCircuit(
+            ("a",),
+            (LogicGate("BUF", ("a",), "y"),),
+            ("y",),
+        )
+
+        self.assertEqual(
+            search_miter_exact_quantum(good, faulty),
+            (1, 2),
+        )
+        self.assertEqual(
+            search_miter_exact_quantum(good, undetectable),
+            (None, 2),
+        )
+
+    def test_exact_quantum_enumerator_returns_only_unexcluded_solutions(self):
+        good = BooleanCircuit(
+            ("a", "b"),
+            (LogicGate("OR", ("a", "b"), "y"),),
+            ("y",),
+        )
+        faulty = BooleanCircuit(
+            ("a", "b"),
+            (LogicGate("CONST0", (), "zero"),),
+            ("zero",),
+        )
+
+        solutions, queries = enumerate_miter_solutions_exact_quantum(
+            good,
+            faulty,
+            excluded_assignments=(1,),
+        )
+
+        self.assertEqual(solutions, (2, 3))
+        self.assertEqual(queries, 3)
+
+    def test_iterative_quantum_enumerator_returns_complete_solution_set(self):
+        good = BooleanCircuit(
+            ("a", "b"),
+            (LogicGate("OR", ("a", "b"), "y"),),
+            ("y",),
+        )
+        faulty = BooleanCircuit(
+            ("a", "b"),
+            (LogicGate("CONST0", (), "zero"),),
+            ("zero",),
+        )
+        undetectable = BooleanCircuit(
+            ("a", "b"),
+            (LogicGate("OR", ("a", "b"), "y"),),
+            ("y",),
+        )
+
+        result = enumerate_miter_solutions_quantum(
+            good,
+            faulty,
+            simulator="statevector",
+        )
+        empty_result = enumerate_miter_solutions_quantum(
+            good,
+            undetectable,
+            simulator="statevector",
+        )
+
+        self.assertEqual(result["solution_assignments"], [1, 2, 3])
+        self.assertEqual(result["n_solutions"], 3)
+        self.assertGreater(result["quantum_search_calls"], 0)
+        self.assertEqual(empty_result["solution_assignments"], [])
+        self.assertGreater(empty_result["exact_completion_queries"], 0)
+
+    def test_iterative_quantum_enumerator_handles_all_inputs_as_solutions(self):
+        all_marked_good = BooleanCircuit(
+            ("a", "b"),
+            (LogicGate("CONST1", (), "one"),),
+            ("one",),
+        )
+        all_marked_faulty = BooleanCircuit(
+            ("a", "b"),
+            (LogicGate("CONST0", (), "zero"),),
+            ("zero",),
+        )
+        full = enumerate_miter_solutions_quantum(
+            all_marked_good,
+            all_marked_faulty,
+            simulator="statevector",
+        )
+
+        self.assertEqual(full["solution_assignments"], [0, 1, 2, 3])
+
+    def test_phase_oracle_can_exclude_previously_found_assignments(self):
+        good = BooleanCircuit(
+            ("a",),
+            (LogicGate("CONST1", (), "one"),),
+            ("one",),
+        )
+        faulty = BooleanCircuit(
+            ("a",),
+            (LogicGate("CONST0", (), "zero"),),
+            ("zero",),
+        )
+        workspace_count = required_miter_ancillas(good, faulty) + 1
+
+        for assignment, expected_phase in ((0, -1), (1, 1)):
+            qc = QuantumCircuit(1 + workspace_count)
+            if assignment:
+                qc.x(0)
+            append_miter_phase_oracle(
+                qc,
+                good,
+                faulty,
+                input_qubits=[0],
+                workspace_qubits=list(range(1, 1 + workspace_count)),
+                excluded_assignments=(1,),
+            )
+
+            state = Statevector.from_instruction(qc).data
+            self.assertAlmostEqual(state[assignment].real, expected_phase)
+            self.assertTrue(
+                all(
+                    abs(amplitude) < 1e-10
+                    for index, amplitude in enumerate(state)
+                    if index != assignment
+                )
+            )
+
+    def test_boyer_search_returns_after_finite_attempt_budget(self):
+        samples = iter((0, 1, 2))
+        with patch(
+            "miter_oracle.np.random.randint",
+            side_effect=(0, 1, 1),
+        ) as choose_iterations:
+            result = _search_unknown_k(
+                maximum_interval=2,
+                sample=lambda _: next(samples),
+                verify=lambda _: None,
+                maximum_attempts=3,
+            )
+
+        self.assertEqual(result, (1, 2, None, 3, 2))
+        self.assertEqual(choose_iterations.call_count, 3)
+
+    def test_miter_searchers_report_aborted_when_budget_is_exhausted(self):
+        good = BooleanCircuit(
+            ("a",),
+            (LogicGate("BUF", ("a",), "y"),),
+            ("y",),
+        )
+        faulty = BooleanCircuit(
+            ("a",),
+            (LogicGate("BUF", ("a",), "y"),),
+            ("y",),
+        )
+        aborted_search = (0, 0, None, 14, 2)
+
+        with patch("grover._search_unknown_k", return_value=aborted_search):
+            grover_result = run_grover_miter(
+                good,
+                faulty,
+                None,
+                simulator="statevector",
+            )
+
+        with patch("qw_skw._search_unknown_k", return_value=aborted_search):
+            skw_result = run_skw_miter(
+                good,
+                faulty,
+                None,
+                simulator="statevector",
+            )
+
+        for result in (grover_result, skw_result):
+            with self.subTest(algorithm=result["oracle"]):
+                self.assertEqual(result["search_status"], "aborted")
+                self.assertEqual(result["search_attempts"], 14)
+                self.assertIsNone(result["detected_assignment"])
+                self.assertIn("non e'", result["warning"])
+
     def assert_oracle_action(
         self, good, faulty, assignment, coin_value=None, coin_width=1
     ):

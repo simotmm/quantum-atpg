@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "benchmark": "C:\\Users\\Studio\\Desktop\\tesi\\atpg\\atpg_rust\\benchmarks\\converted_to_atlanta_iscas89\\c2_to_iscas89_atlanta.bench",
+  "benchmark": "C:\\Users\\by_si\\Desktop\\tesi\\atpg\\atpg_rust\\benchmarks\\converted_to_atlanta_iscas89\\c2_to_iscas89_atlanta.bench",
   "total_faults": 4,
   "faults_reported": 4,
   "faults": [
@@ -13,10 +13,12 @@
         "wire": "X"
       },
       "status": "analyzed",
-      "miter_seconds": 0.12036390003049746,
+      "detectability": "detectable",
+      "miter_seconds": 0.33880360000330256,
       "n_variables": 3,
       "n_positions": 8,
       "solution_count": 5,
+      "solution_source": "iterative_grover_with_exact_quantum_completion",
       "solution_assignments": [
         "000",
         "100",
@@ -24,6 +26,14 @@
         "110",
         "111"
       ],
+      "quantum_enumeration_seconds": 2.934084199994686,
+      "quantum_enumeration": {
+        "n_solutions": 5,
+        "quantum_search_calls": 6,
+        "grover_solutions_found": 5,
+        "exact_completion_queries": 3,
+        "completion_method": "iterative_grover_with_exact_oracle_completion"
+      },
       "test_cubes": [
         {
           "pattern": "11-",
@@ -72,15 +82,15 @@
           "roots": [
             {
               "phase": -2.0616790050842075,
-              "marked_uniform_overlap": 0.1671572875253818
+              "marked_uniform_overlap": 0.16715728752538198
             },
             {
               "phase": -1.5707963267948966,
-              "marked_uniform_overlap": 1.3658264220153897e-31
+              "marked_uniform_overlap": 1.1484309716123408e-31
             },
             {
               "phase": -1.0799136485055856,
-              "marked_uniform_overlap": 0.7328427124746184
+              "marked_uniform_overlap": 0.7328427124746182
             },
             {
               "phase": 1.0799136485055856,
@@ -118,15 +128,25 @@
         "wire": "X"
       },
       "status": "analyzed",
-      "miter_seconds": 0.11284529999829829,
+      "detectability": "detectable",
+      "miter_seconds": 0.3364815000022645,
       "n_variables": 3,
       "n_positions": 8,
       "solution_count": 3,
+      "solution_source": "iterative_grover_with_exact_quantum_completion",
       "solution_assignments": [
         "001",
         "101",
         "011"
       ],
+      "quantum_enumeration_seconds": 2.26000020000356,
+      "quantum_enumeration": {
+        "n_solutions": 3,
+        "quantum_search_calls": 4,
+        "grover_solutions_found": 3,
+        "exact_completion_queries": 5,
+        "completion_method": "iterative_grover_with_exact_oracle_completion"
+      },
       "test_cubes": [
         {
           "pattern": "-01",
@@ -234,15 +254,25 @@
         "wire": "E"
       },
       "status": "analyzed",
-      "miter_seconds": 0.11295310000423342,
+      "detectability": "detectable",
+      "miter_seconds": 0.3342244000014034,
       "n_variables": 3,
       "n_positions": 8,
       "solution_count": 3,
+      "solution_source": "iterative_grover_with_exact_quantum_completion",
       "solution_assignments": [
         "000",
         "100",
         "010"
       ],
+      "quantum_enumeration_seconds": 2.421009399993636,
+      "quantum_enumeration": {
+        "n_solutions": 3,
+        "quantum_search_calls": 4,
+        "grover_solutions_found": 3,
+        "exact_completion_queries": 5,
+        "completion_method": "iterative_grover_with_exact_oracle_completion"
+      },
       "test_cubes": [
         {
           "pattern": "-00",
@@ -350,13 +380,23 @@
         "wire": "D"
       },
       "status": "analyzed",
-      "miter_seconds": 0.11476349999429658,
+      "detectability": "detectable",
+      "miter_seconds": 0.34388039999612374,
       "n_variables": 3,
       "n_positions": 8,
       "solution_count": 1,
+      "solution_source": "iterative_grover_with_exact_quantum_completion",
       "solution_assignments": [
         "111"
       ],
+      "quantum_enumeration_seconds": 1.879279000000679,
+      "quantum_enumeration": {
+        "n_solutions": 1,
+        "quantum_search_calls": 2,
+        "grover_solutions_found": 1,
+        "exact_completion_queries": 7,
+        "completion_method": "iterative_grover_with_exact_oracle_completion"
+      },
       "test_cubes": [
         {
           "pattern": "111",

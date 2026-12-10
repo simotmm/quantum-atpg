@@ -5,6 +5,8 @@ import unittest
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import numpy as np
 
@@ -14,7 +16,13 @@ if str(BLOCK_2_DIR) not in sys.path:
     sys.path.insert(0, str(BLOCK_2_DIR))
 
 from skw_analysis import analyze_skw, secular_prediction, simulate_skw
-from run_pipeline2 import get_arguments, print_summary
+from run_pipeline2 import (
+    _load_fault,
+    analyze_fault,
+    get_arguments,
+    print_summary,
+)
+from miter_oracle import BooleanCircuit, LogicGate
 from test_cube_analysis import (
     analyze_solution_geometry,
     enumerate_test_cubes,
@@ -30,6 +38,92 @@ class PipelineArgumentTests(unittest.TestCase):
         self.assertEqual(args.max_walk_inputs, 12)
         self.assertEqual(args.max_secular_solutions, 64)
         self.assertEqual(args.max_steps, 1000)
+
+    def test_fault_loader_never_requests_rust_solution_enumeration(self):
+        miter = SimpleNamespace(total_faults=1)
+        benchmark = Path("c17.bench")
+
+        with patch(
+            "run_pipeline2.load_miter_from_atpg_rust",
+            return_value=miter,
+        ) as load_miter:
+            loaded, _ = _load_fault(benchmark, 0)
+
+        self.assertIs(loaded, miter)
+        load_miter.assert_called_once_with(
+            benchmark,
+            fault_index=0,
+            enumerate_solutions=False,
+        )
+
+    def test_fault_analysis_uses_quantum_solution_set(self):
+        good = BooleanCircuit(
+            ("a", "b"),
+            (LogicGate("OR", ("a", "b"), "y"),),
+            ("y",),
+        )
+        faulty = BooleanCircuit(
+            ("a", "b"),
+            (LogicGate("CONST0", (), "zero"),),
+            ("zero",),
+        )
+        miter = SimpleNamespace(
+            good=good,
+            faulty=faulty,
+            fault={"wire": "N1", "stuck_at": 0},
+            solution_assignments=None,
+        )
+        quantum_result = {
+            "solution_assignments": [1, 2, 3],
+            "n_solutions": 3,
+            "quantum_search_calls": 3,
+            "grover_solutions_found": 2,
+            "exact_completion_queries": 1,
+            "completion_method": "iterative_grover_with_exact_oracle_completion",
+        }
+
+        with patch(
+            "run_pipeline2.enumerate_miter_solutions_quantum",
+            return_value=quantum_result,
+        ):
+            report = analyze_fault(1, miter, 0.0, 12, 64, 5)
+
+        self.assertEqual(report["solution_count"], 3)
+        self.assertEqual(report["detectability"], "detectable")
+        self.assertEqual(report["solution_source"], "iterative_grover_with_exact_quantum_completion")
+        self.assertEqual(report["quantum_enumeration"]["quantum_search_calls"], 3)
+        self.assertEqual(report["solution_assignments"], ["10", "01", "11"])
+
+    def test_empty_quantum_solution_set_is_reported_as_undetectable(self):
+        identical = BooleanCircuit(
+            ("a", "b"),
+            (LogicGate("AND", ("a", "b"), "y"),),
+            ("y",),
+        )
+        miter = SimpleNamespace(
+            good=identical,
+            faulty=identical,
+            fault={"wire": "N1", "stuck_at": 0},
+        )
+        quantum_result = {
+            "solution_assignments": [],
+            "n_solutions": 0,
+            "quantum_search_calls": 1,
+            "grover_solutions_found": 0,
+            "exact_completion_queries": 4,
+            "completion_method": "iterative_grover_with_exact_oracle_completion",
+        }
+
+        with patch(
+            "run_pipeline2.enumerate_miter_solutions_quantum",
+            return_value=quantum_result,
+        ):
+            report = analyze_fault(1, miter, 0.0, 12, 64, 5)
+
+        self.assertEqual(report["status"], "analyzed")
+        self.assertEqual(report["detectability"], "undetectable")
+        self.assertEqual(report["solution_count"], 0)
+        self.assertEqual(report["test_cubes"], [])
 
     def test_summary_displays_metrics_and_unobservable_faults(self):
         report = {

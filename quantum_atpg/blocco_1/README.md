@@ -1,39 +1,39 @@
-# Block 1: Quantum ATPG — operational guide and implementations
+# Blocco 1: ATPG quantistico - guida operativa e implementazioni
 
-## Part I — Operational guide
+## Parte I - Guida operativa
 
-This part describes the **Block 1** pipeline:
+Questa parte descrive la pipeline del **Blocco 1**:
 
 ```text
 netlist ISCAS (.bench)
     -> parser/DAG Rust
-    -> fault list
-    -> selected fault and reduced cone
-    -> reversible miter
-    -> Grover and SKW quantum walk
-    -> sampled candidate and verification
+    -> lista dei fault
+    -> fault selezionato e cono ridotto
+    -> miter reversibile
+    -> Grover e quantum walk SKW
+    -> candidato campionato e verifica
 ```
 
-In the text and code, the mathematical symbol $N$ denotes the size of the search space; in the CLI, however, the first argument `17`, `432`, or `880` identifies the ISCAS benchmark.
+Nel testo e nel codice il simbolo matematico $N$ indica la dimensione dello spazio di ricerca; nella CLI, invece, il primo argomento `17`, `432` o `880` identifica il benchmark ISCAS.
 
-The parser, fault generation, DAG, and Boolean simulation are reused from [`atpg_rust`](../../atpg/atpg_rust/README.md). Python adapts the JSON produced by Rust and builds the quantum oracle; it does not repeat ISCAS parsing or ATPG simulation.
+Il parser, la generazione dei fault, il DAG e la simulazione booleana sono riutilizzati da [`atpg_rust`](../../atpg/atpg_rust/README.md). Python adatta il JSON prodotto da Rust e costruisce l'oracolo quantistico; non ripete il parsing ISCAS o la simulazione ATPG.
 
-### 1. Prerequisites and getting started
+### 1. Prerequisiti e avvio
 
-Open PowerShell and change to the `blocco_1` folder:
+Apri PowerShell e spostati nella cartella `blocco_1`:
 
 ```powershell
 cd C:\Users\Studio\Desktop\tesi\quantum_atpg\blocco_1
 ```
 
-If you have not created the Python environment yet:
+Se non hai ancora creato l'ambiente Python:
 
 ```powershell
 py -m venv venv
 .\venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Check that Rust/Cargo is available and that the Rust project builds:
+Verifica che Rust/Cargo sia disponibile e che il progetto Rust compili:
 
 ```powershell
 cargo --version
@@ -41,57 +41,66 @@ cd C:\Users\Studio\Desktop\tesi\atpg\atpg_rust
 cargo test
 ```
 
-The bridge runs `cargo run` automatically. The first run may therefore
-compile the binary; subsequent runs reuse the local build.
+Il bridge esegue `cargo run` automaticamente. Il primo avvio puo' quindi
+compilare il binario; gli avvii successivi riutilizzano la build locale.
 
-### 2. Pipeline steps
+### 2. Step della pipeline
 
-1. **Loading and parsing**: The Rust command reads a `.bench` file in the ISCAS/Atalanta format already supported by the Rust parser and builds the `Netlist`.
-2. **DAG and fault list**: Rust builds the DAG and generates the stuck-at fault list, including wire faults and branch faults (`src->dst`).
-3. **Fault selection**: A fault is selected from the list. The number shown by `fault_list` starts at **1**; the miter command and Python functions expect a zero-based index. Thus, `fault number 1` corresponds to `fault_index=0`.
-4. **Fault injection and cone**: Rust injects the fault and identifies the reachable primary outputs. It traces back from these outputs to find the cone needed to build the two miter circuits; unused primary inputs are excluded from the search space.
-5. **Miter export**: Rust exports the gates of the fault-free and faulty circuits as JSON. A stuck-at wire is represented as a constant (`CONST0` or `CONST1`). For a branch fault, a proxy wire is created so that the fault affects only the specified connection.
-6. **Detecting assignments (optional)**: With `--enumerate-solutions`, the Rust PPSFP simulator enumerates the cone inputs and returns those for which the outputs differ. Without the flag, Rust does not perform this enumeration and the JSON field is `null`.
-7. **Quantum oracle**: [`miter_oracle.py`](./miter_oracle.py) reversibly synthesizes the computation of the two circuits, the XORs on the outputs, and the final OR. The oracle marks an assignment if it detects the fault.
-8. **Search**: [`grover.py`](./grover.py) applies Grover; [`qw_skw.py`](./qw_skw.py) applies the SKW walk and the coin-state marking required by the algorithm.
+1. **Caricamento e parsing**: Il comando Rust legge un file `.bench` nel formato ISCAS/Atalanta gia' gestito dal parser Rust e costruisce la `Netlist`.
+2. **DAG e fault list**: Rust costruisce il DAG e genera la lista dei fault stuck-at, includendo i fault sul filo e quelli di ramo (`src->dst`).
+3. **Selezione del fault**: Si sceglie un fault dalla lista. Il numero mostrato da `fault_list` parte da **1**; il comando miter e le funzioni Python richiedono l'indice a partire da **0**. Quindi `fault number 1` corrisponde a `fault_index=0`.
+4. **Fault injection e cono**: Rust inietta il fault e individua le uscite primarie raggiungibili. Da queste risale il cono necessario per costruire i due circuiti del miter; gli ingressi primari non usati vengono esclusi dallo spazio di ricerca.
+5. **Esportazione del miter**: Rust esporta in JSON i gate del circuito corretto e di quello guasto, ridotti al cono del fault. Il JSON contiene la descrizione dei circuiti, non la CNF del miter. Il filo stuck-at è rappresentato come una costante (`CONST0` o `CONST1`). Per un fault di ramo viene creato un filo proxy, cosi' il fault modifica solo il collegamento indicato.
+6. **Esportazione senza soluzioni**: le pipeline Python chiedono a Rust solo la descrizione del miter; non passano mai il flag di enumerazione e `solution_assignments` resta `null`.
+7. **CNF del miter e oracolo quantistico**: [`miter_oracle.py`](./miter_oracle.py) converte i circuiti `good` e `faulty` nella CNF di Tseitin del predicato di rilevazione. Le variabili ausiliarie sono calcolate reversibilmente a partire dagli ingressi; il registro di ricerca contiene solo gli ingressi del cono.
+8. **Ricerca**: [`grover.py`](./grover.py) applica Grover; [`qw_skw.py`](./qw_skw.py) applica il walk SKW e la marcatura sullo stato della moneta richiesto dall'algoritmo. Quando serve il set completo, la pipeline ripete Grover escludendo i test gia' trovati e completa/certifica il risultato con interrogazioni all'oracolo reversibile.
 
-### The miter
+### Il miter
 
-For a selected fault $f$, the miter compares the fault-free circuit $C$ and the faulty circuit $C_f$, applying the same assignment $x$ to the cone inputs of both. For each output, it compares the values with an XOR and takes the OR of the results:
+Per un fault selezionato $f$, il miter confronta il circuito corretto $C$ e quello con il fault $C_f$, applicando a entrambi lo stesso assegnamento $x$ agli ingressi del cono. Per ciascuna uscita confronta i valori con uno XOR e fa l'OR dei risultati:
 $$
 g_f(x)=\bigvee_{j=1}^{q}\left(C_j(x)\oplus C_{f,j}(x)\right).
 $$
 
-If $g_f(x)=1$, at least one output differs and $x$ detects the fault; if it is zero, that pattern does not detect it. The miter is therefore the Boolean detection predicate, not a search algorithm and not the list of solutions.
+Se $g_f(x)=1$, almeno un'uscita è diversa e $x$ rileva il fault; se vale zero, quel pattern non lo rileva. Il miter è quindi il predicato booleano di rilevazione, non un algoritmo di ricerca e non la lista delle soluzioni.
 
-#### Miter construction
-Rust selects the fault, injects it, and reduces the circuits to the cone; the exporter [`miter_export.rs`](../../atpg/atpg_rust/miter_export.rs) writes the `good` and `faulty` circuits, their inputs, and their outputs to JSON. The bridge [`atpg_rust_bridge.py`](./atpg_rust_bridge.py) reconstructs them as [`BooleanCircuit`](./miter_oracle.py#L84); [`run_pipeline.py`](./run_pipeline.py) passes the same miter to Grover and the SKW quantum walk.
+#### Costruzione del miter
+ Rust seleziona il fault, applica il fault injection e riduce i circuiti al cono; l'esportatore [`miter_export.rs`](../../atpg/atpg_rust/miter_export.rs) scrive in JSON i circuiti `good` e `faulty`, i rispettivi ingressi e uscite. Il bridge [`atpg_rust_bridge.py`](./atpg_rust_bridge.py) li ricostruisce come [`BooleanCircuit`](./miter_oracle.py#L84); [`run_pipeline.py`](./run_pipeline.py) passa lo stesso miter a Grover e QW SKW.
 
-#### How it works
-Python translates the predicate into a reversible oracle with [`append_miter_phase_oracle`](./miter_oracle.py#L297): it computes both circuits in ancilla, compares the outputs, applies a phase to relevant patterns, and uncomputes the temporary calculations. [`run_grover_miter`](./grover.py#L437) uses the oracle in the iteration followed by the diffuser; SKW uses it in the marked coin through [`_applica_coin_marcata_skw_miter`](./qw_skw.py#L333), applying the marking to the coin state required by the algorithm. The oracle determines which patterns are solutions, while amplification and measurement are performed by Grover or SKW.
+#### CNF e oracolo reversibile
 
-When $K$ is unknown, [`evaluate_miter_assignment`](./miter_oracle.py#L168) classically verifies a single measured pattern (and SKW also checks its distance-1 neighbors); this verification is not equivalent to enumerating all solutions. The complete list
-`solution_assignments` is produced by Rust only with `--enumerate-solutions`: it is used by the analysis path where $K$ is known, but is not needed to build the miter or its oracle.
+Rust esporta in JSON i gate di `good` e `faulty`; tutte le pipeline Python richiedono `enumerate_solutions=False`. Python costruisce la Tseitin-CNF del predicato
+$g_f(x)=\bigvee_j(C_j(x)\oplus C_{f,j}(x))$: le clausole codificano i gate dei due circuiti, gli XOR tra uscite e la clausola finale che richiede almeno una differenza.
 
-Enumeration is disabled by default to avoid an exponential classical scan. Without knowing $K$, both runners use Boyer's schedule: they start with the interval $[0,m-1]$ for $m=1$, sample $t$ uniformly, and, if the candidate is invalid, increase $m$ up to the algorithm's limit.
-The code implements Boyer's version with growth $m\leftarrow\lceil6m/5\rceil$.
-For Grover, the limit is $\lceil\sqrt{N}\rceil$;
-for SKW, it is the estimate for a single solution, $\lceil(\pi/2)\sqrt{N/2}\rceil$. After each measurement, the pattern is verified classically; SKW also checks its $L$ distance-1 neighbors, following the implemented search procedure. There is no limit on the number of attempts: the search repeats until it finds an assignment that detects the fault. If $K=0$, it does not terminate.
+La CNF contiene variabili ausiliarie $z$ per i fili interni. Per ogni ingresso $x$ i vincoli dei gate determinano univocamente $z$. L'oracolo calcola reversibilmente questi valori da $x$ e marca la clausola finale; quindi la ricerca resta sui soli $L$ ingressi del cono. Cercare direttamente su $(x,z)$ allargherebbe invece lo spazio da $2^L$ a $2^{L+r}$ stati e cambierebbe anche il grafo del walk SKW, in contrasto con la formulazione di `b.txt`.
 
-Without enumeration, $K$ and the exact success probability are not reported. `--enumerate-solutions` enables the exact mode, which is useful for analysis and validation on small instances.
-Statevector simulation remains exponential: avoiding Rust enumeration does not automatically make a large quantum circuit practical, because the number of ancilla and gates also matters.
+L'implementazione evita di ricalcolare in ancilla tutte le clausole dei vincoli interni: poiché i corrispondenti fili sono calcolati dai gate reversibili, quei vincoli sono veri per costruzione. L'oracolo marca la clausola di rilevazione derivata dalla CNF, poi annulla sia il calcolo della clausola sia quello dei segnali interni (**compute–mark–uncompute**). Questo preserva la semantica della CNF senza includere le variabili ausiliarie nel registro di ricerca.
 
-### 3. Choosing a circuit and fault
+Grover e SKW usano lo stesso predicato CNF e differiscono nella dinamica di ricerca. I loro tentativi di Boyer hanno un budget finito: l'esaurimento produce `aborted` per quell'algoritmo, ma non dimostra $K=0$. Se entrambi non trovano un pattern, la pipeline avvia una verifica quantistica esatta: interroga l'oracolo reversibile sui possibili ingressi fino a trovare un test o a completare lo spazio. Solo dopo aver controllato tutti i $2^L$ ingressi senza differenze dichiara il fault `undetectable`. Nel caso peggiore richiede $2^L$ chiamate e non conserva il vantaggio di Grover.
 
-The converted benchmarks already available are in [`benchmarks/converted_to_atlanta_iscas89`](../../atpg/atpg_rust/benchmarks/converted_to_atlanta_iscas89/):
+La verifica esatta opera su simulatore ideale, con ingressi in stati base e una misura deterministica del bit del predicato; su hardware rumoroso una singola misura non sarebbe una prova deterministica. Il flag manuale dell'exporter Rust non è usato da alcun runner Python.
 
-| `N` | `.bench` file | Primary inputs in the full circuit |
+Con $K$ ignoto, [`evaluate_miter_assignment`](./miter_oracle.py#L168) verifica un singolo pattern misurato (e SKW verifica anche i vicini a distanza 1). Per i Blocchi 2–4, che necessitano dell'intero insieme per cubi, geometria e curve, [`enumerate_miter_solutions_quantum`](./grover.py) ripete la ricerca di Grover escludendo ogni soluzione trovata. Se la ricerca a budget finito termina `aborted`, il completamento esatto controlla gli ingressi rimasti con l'oracolo reversibile; così il set è completo anche quando $K=0$.
+
+Le pipeline non usano mai l'enumerazione Rust. Per la ricerca di un singolo test, senza conoscere $K$, entrambi i runner applicano il calendario di Boyer: partono dall'intervallo $[0,m-1]$ con $m=1$, estraggono uniformemente $t$ e, se il candidato non è valido, aumentano $m$ fino al limite dell'algoritmo.
+Il codice concretizza la versione di Boyer con crescita $m\leftarrow\lceil6m/5\rceil$. 
+Per Grover il limite è $\lceil\sqrt{N}\rceil$; 
+per SKW è la stima di una soluzione isolata $\lceil(\pi/2)\sqrt{N/2}\rceil$. Dopo ogni misurazione il pattern è verificato classicamente; SKW controlla anche i suoi $L$ vicini a distanza 1, seguendo la procedura di ricerca implementata.
+Ogni ricerca ha un budget finito: dopo la crescita dell'intervallo fino al limite, concede altri 10 tentativi a quel limite. Se non trova un pattern, il singolo runner restituisce **`aborted`**; la pipeline non lo interpreta come `undetectable`, ma passa alla verifica quantistica esatta sul dominio. Quest'ultima termina con `found` o `undetectable` dopo al massimo $2^L$ interrogazioni dell'oracolo.
+
+Nel Blocco 1 $K$ e la lista completa non sono calcolati. I Blocchi 2–4 li ricavano con ricerca quantistica iterativa e completamento esatto via oracolo: è un'operazione potenzialmente esponenziale e il risultato contiene $K$ assegnamenti. La simulazione statevector resta esponenziale: evitare l'enumerazione Rust non rende automaticamente praticabile un circuito quantistico grande, perchè contano anche le ancilla e il numero di gate.
+
+### 3. Scegliere circuito e fault
+
+I benchmark convertiti gia' presenti sono in [`benchmarks/converted_to_atlanta_iscas89`](../../atpg/atpg_rust/benchmarks/converted_to_atlanta_iscas89/):
+
+| `N` | File `.bench` | Ingressi primari dell'intero circuito |
 |---:|---|---:|
 | 17 | `c17_to_iscas89_atlanta.bench` | 5 |
 | 432 | `c432_to_iscas89_atlanta.bench` | 36 |
 | 880 | `c880_to_iscas89_atlanta.bench` | 60 |
 
-To view the fault list for a standard benchmark, from the Rust directory:
+Per vedere la lista dei fault di un benchmark standard, dalla directory Rust:
 
 ```powershell
 cargo run -- fault_list 17
@@ -99,54 +108,43 @@ cargo run -- fault_list 432
 cargo run -- fault_list 880
 ```
 
-The command also prints a list saved in `results/fault_lists`. Use the number shown in the list as the `fault number`; the Python code subtracts 1 to obtain `fault_index`.
+Il comando stampa anche una lista salvata in `results/fault_lists`. Usa il numero mostrato nella lista come `fault number`; nel codice Python si sottrae 1 uno per ottenere `fault_index`.
 
-To directly test the JSON export for a fault:
+Per provare direttamente l'esportazione JSON di un fault:
 ```powershell
 cargo run -- miter_json "benchmarks\converted_to_atlanta_iscas89\c17_to_iscas89_atlanta.bench" 0
 ```
 
-The `miter_json` command takes a **`.bench` path** and a **zero-based** fault index.
-To also calculate the exact solution list, add
-`--enumerate-solutions`:
+Il comando `miter_json` prende un **percorso `.bench`** e un indice fault **zero-based**.
+Le pipeline Python usano esclusivamente l'esportazione del miter senza lista delle soluzioni. L'opzione manuale legacy dell'exporter Rust non fa parte del flusso di lavoro e non deve essere usata per generare i risultati dei Blocchi 1–4.
 
-```powershell
-cargo run -- miter_json "benchmarks\converted_to_atlanta_iscas89\c17_to_iscas89_atlanta.bench" 0 --enumerate-solutions
-```
-
-The 20-input limit applies only to optional enumeration; without the flag, Rust also exports the miter for larger cones.
-
-The JSON uses `format_version: 2` and distinguishes between these two cases:
+Il JSON usa `format_version: 2` e distingue i due casi:
 
 ```json
 "solution_assignments": null
 ```
 
-means that enumeration was not performed; `[]` means that enumeration was performed and found no solutions. The bridge also continues to accept `format_version: 1` exports containing `total_faults` and the list.
+è il valore atteso nelle esportazioni usate dalla pipeline: Rust restituisce il miter, non enumera gli ingressi. Un eventuale `[]` appartiene solo a un'esportazione manuale legacy e non viene usato dai runner.
 
-### 4. Running Grover and SKW on a user-selected `N`
+### 4. Eseguire Grover e SKW su un `N` scelto dall'utente
 
-Return to the `quantum_atpg\blocco_1` directory and run:
+Torna nella directory `quantum_atpg\blocco_1` ed esegui:
 
 ```powershell
 cd C:\Users\Studio\Desktop\tesi\quantum_atpg\blocco_1
 .\venv\Scripts\python.exe .\run_pipeline.py
 ```
 
-Enumeration is disabled by default. To reproduce the exact measurements and lists shown in the examples, explicitly enable it:
+La pipeline non accetta un flag per l'enumerazione Rust: la lista delle soluzioni non viene richiesta a Rust.
 
-```powershell
-.\venv\Scripts\python.exe .\run_pipeline.py 17 1 --enumerate-solutions
-```
+Lo script chiede il numero del circuito `N` e il numero del fault nella lista Rust se non sono forniti come argomenti. Per i benchmark standard cerca automaticamente `cN_to_iscas89_atlanta.bench`; se il file non esiste, chiede il percorso del file `.bench`. Il numero del fault inserito parte da 1: lo script lo converte nell'indice zero-based richiesto dal bridge.
 
-If not provided as arguments, the script prompts for the circuit number `N` and the fault number from the Rust list. For standard benchmarks, it automatically looks for `cN_to_iscas89_atlanta.bench`; if the file does not exist, it prompts for the `.bench` file path. The entered fault number starts at 1: the script converts it to the zero-based index required by the bridge.
+Il bridge esporta una sola volta il miter e lo passa a Grover e SKW. I runner usano intervalli crescenti per scegliere $t$, misurano un candidato e lo verificano. SKW verifica inoltre i vicini a distanza 1. Se non trovano un test entro il budget, la verifica esatta con l'oracolo reversibile distingue `undetectable` da `aborted`.
+ Il confronto tra Grover e SKW misura l'esecuzione completa dei rispettivi runner (costruzione dei circuiti, simulazioni statevector e post-processing) sul computer corrente.
 
-The bridge exports the miter once and passes it to Grover and SKW. With the flag, Rust also adds the exact solution list; without it, the runners use increasing intervals to choose $t$, measure a candidate, and verify it. SKW also checks distance-1 neighbors. The search continues until a verified candidate detects the fault; in this latter mode, the exact success probability is unavailable.
-The comparison between Grover and SKW measures the complete execution of their respective runners (circuit construction, statevector simulations, and post-processing) on the current computer.
+Questi tempi sono risultati reali della simulazione CPU, ma non sono una misura del tempo di esecuzione su hardware quantistico né, da soli, una verifica dello speedup teorico: dipendono da CPU, software, dimensione del circuito e numero di simulazioni richieste dai runner. Il tempo Rust è riportato a parte e non entra nel rapporto Grover/SKW.
 
-These times are actual CPU simulation results, but they are neither execution-time measurements on quantum hardware nor, by themselves, a verification of theoretical speedup: they depend on the CPU, software, circuit size, and number of simulations required by the runners. Rust runtime is reported separately and is not included in the Grover/SKW ratio.
-
-### 5. Block 1 examples
+### 5. Esempi per il Blocco 1
 
 #### C17 (`N = 17`)
 
@@ -156,33 +154,29 @@ File:
 atpg\atpg_rust\benchmarks\converted_to_atlanta_iscas89\c17_to_iscas89_atlanta.bench
 ```
 
-In the file currently available, the first entry in the list is
-`N23 /0`: use `fault_number=1` at the prompt, corresponding to `fault_index=0` in the bridge.
-The following `run_pipeline.py` execution therefore uses fault `index=0`,
-wire `N23`, stuck-at-0. The cone has 4 inputs, one output, and 9 detecting
-assignments:
+Sul file attualmente presente, il primo elemento della lista è
+`N23 /0`: usa `fault_number=1` nel prompt, cioè `fault_index=0` nel bridge.
+La pipeline di `run_pipeline.py` usa quindi il fault `index=0`, wire `N23`,
+stuck-at-0. Il cono ha 4 ingressi e un'uscita. I Blocchi 2–4 ricavano il set
+completo con ricerca Grover iterativa (senza enumerazione Rust):
 
 ```text
 1000, 1100, 1010, 0001, 1001, 0101, 1101, 0011, 1011
 ```
 
-Statevector simulation results:
+Risultati della simulazione statevector:
 
-| Algorithm | Best iteration | Success probability | Best assignment | Wall-clock time |
+| Algoritmo | Iterazione migliore | Probabilita' di successo | Assegnamento migliore | Tempo wall-clock |
 |---|---:|---:|---|---:|
 | Grover | 0 | 0.5625000000000001 | `1000` | 0.083176 s |
 | SKW | 2 | 0.5625000000000223 | `1101` | 0.490158 s |
 
-These results are reproducible with `--enumerate-solutions`; without the flag,
-the increasing-interval schedule for unknown $K$ is used and the exact
-success probability is not reported.
+La lista è un risultato del percorso quantistico iterativo usato dai Blocchi
+2–4. Il Blocco 1 cerca un singolo test e non richiede né riporta il set
+completo.
 
-The Rust miter export took **0.142683 s**. In this single
-run, Grover was **5.89x faster** than SKW, with a difference
-of **0.406982 s**; the success probabilities are practically identical.
-These are observed CPU simulation times on this computer, not execution
-times on quantum hardware. They vary by environment and do not, on their
-own, measure theoretical algorithmic speedup.
+Le probabilità basate su $K$ sono calcolate solo dopo aver ottenuto il set
+completo; il runner del Blocco 1, con $K$ ignoto, non le riporta.
 
 #### C432 (`N = 432`)
 
@@ -192,17 +186,19 @@ File:
 atpg\atpg_rust\benchmarks\converted_to_atlanta_iscas89\c432_to_iscas89_atlanta.bench
 ```
 
-The full circuit has 36 inputs. The current list contains 472 faults:
-`fault_index=0` produces a 36-input cone. Exact enumeration is rejected by the 20-input limit. A check of indices 0--471 found 468 faults with 36-input cones and 2 cones with 27 inputs; indices 401 and 402 did not complete export within 30 seconds. Without `--enumerate-solutions`, the miter can still be exported, but a statevector for 36 inputs is likely impractical.
+Il circuito intero ha 36 ingressi. La lista corrente contiene 472 fault:
+`fault_index=0` produce un cono di 36 ingressi. L'esportazione del miter non
+richiede l'enumerazione degli ingressi, ma simulare statevector e completare
+una ricerca quantistica su 36 variabili può essere impraticabile.
 
-To repeat the check for a selected fault, run:
+Il comando per ripetere la verifica di un fault scelto è:
 
 ```powershell
 $FAULT_INDEX = 0
-cargo run -- miter_json "benchmarks\converted_to_atlanta_iscas89\c432_to_iscas89_atlanta.bench" $FAULT_INDEX --enumerate-solutions
+cargo run -- miter_json "benchmarks\converted_to_atlanta_iscas89\c432_to_iscas89_atlanta.bench" $FAULT_INDEX
 ```
 
-Replace `0` with the zero-based index of the fault you want to check.
+Sostituisci `0` con l'indice zero-based del fault che vuoi verificare.
 
 #### C880 (`N = 880`)
 
@@ -212,73 +208,70 @@ File:
 atpg\atpg_rust\benchmarks\converted_to_atlanta_iscas89\c880_to_iscas89_atlanta.bench
 ```
 
-An already-exported example is `fault_index=948` (number 949 in the current list of 949 faults): branch fault `N17->N270`, stuck-at-1. The cone has 7 inputs, 8 gates on the fault-free side, 8 on the faulty side, and 8 detecting assignments (computed with `--enumerate-solutions`). To try it in the preceding prompt, enter `N=880` and `fault_number=949`.
+Un esempio gia' esportato è `fault_index=948` (numero 949 nella lista corrente di 949 fault): fault di ramo `N17->N270`, stuck-at-1. Il cono ha 7 ingressi e 8 gate su ciascun lato. Per provarlo nel prompt precedente, inserisci `N=880` e `fault_number=949`; i Blocchi 2–4 ricavano poi l'insieme dei test con il percorso quantistico.
 
-This example also illustrates a practical limitation: despite having only 7 inputs, the miter requires 18 ancilla. SKW also adds the coin register; the statevector may therefore require several GB of memory. If execution runs out of memory or takes too long, choose a fault with a smaller cone/graph.
+Questo esempio illustra anche un limite pratico: pur avendo solo 7 ingressi, il miter richiede 18 ancilla. SKW aggiunge inoltre il registro della moneta; la statevector puo' quindi richiedere diversi GB di memoria. Se l'esecuzione termina per memoria o impiega troppo, scegli un fault con un cono/grafo più piccolo.
 
-### 6. Limits and interpretation of results
+### 6. Limiti e interpretazione dei risultati
 
-- The exporter enumerates cone patterns in the Rust PPSFP simulator only with `--enumerate-solutions`; this mode rejects cones with more than 20 inputs. This limit does not guarantee that a statevector of that size is practical.
-- The input count is the number **after** cone reduction, not the total number of netlist inputs.
-- Without enumeration, the search assumes that at least one detecting assignment exists. If $K=0$, the schedule keeps retrying and does not terminate; it does not classically determine that the fault is undetectable.
-- The exact success probability is available only with enumeration. None of these probabilities is a measurement on quantum hardware.
+- Nessuna pipeline enumera i pattern del cono in Rust. La ricerca quantistica iterativa dei Blocchi 2–4 e la verifica esatta residua possono richiedere tempo e memoria esponenziali.
+- Il numero di ingressi è quello **dopo** la riduzione del cono, non il totale della netlist.
+- Il calendario di Boyer usa un budget finito per ciascun algoritmo. Se Grover e SKW non trovano un pattern, la pipeline usa l'oracolo CNF per una verifica quantistica esatta di tutti gli ingressi: solo il completamento senza differenze certifica `undetectable`. Questa verifica può richiedere fino a $2^L$ chiamate.
+- La probabilita' esatta di successo è disponibile solo dopo aver ottenuto $K$ con l'enumeratore quantistico dei Blocchi 2–4. Nessuna di queste probabilita' è una misura su hardware quantistico.
 
-## Part II — Grover: from the ATPG predicate to Python functions
+## Parte II - Grover: dal predicato ATPG alle funzioni Python
 
-This part follows the implementation actually called by [`run_pipeline.py`](./run_pipeline.py): Grover searches for inputs that detect the fault in the reversible miter.
+Questa parte segue l'implementazione effettivamente chiamata da [`run_pipeline.py`](./run_pipeline.py): Grover cerca gli ingressi che rilevano il fault nel miter reversibile.
 
-### 2.1 Search space and predicate
+### 2.1 Spazio di ricerca e predicato
 
-$p$ is the number of primary inputs in the full circuit. Rust reduces the problem to the fault cone: let $L\le p$ be the inputs remaining in the cone. Excluded inputs do not affect detection; Python therefore searches over $L$ bits, with $N=2^L$ vertices. In the full space, each cone solution has $2^{p-L}$ completions, so $K_{\mathrm{full}}=2^{p-L}K_{\mathrm{cone}}$ and the ratio $N/K$ remains unchanged.
+$p$ è il numero di ingressi primari del circuito completo. Rust riduce il problema al cono del fault: siano $L\le p$ gli ingressi rimasti nel cono. Gli ingressi esclusi non cambiano la rilevazione; Python cerca quindi su $L$ bit, con $N=2^L$ vertici. Nello spazio completo ogni soluzione del cono ha $2^{p-L}$ completamenti, quindi $K_{\mathrm{full}}=2^{p-L}K_{\mathrm{cone}}$ e il rapporto $N/K$ resta invariato.
 
-A Tseitin CNF encoding adds internal variables $z$; here, we denote their number by $r$ to distinguish it from $q$, the number of outputs. Searching directly over $(x,z)$ would expand the register to $2^{p+r}$ states; since each $x$ corresponds to one consistent $z$, the number of solutions remains $K$ and the ideal cost increases from $\sqrt{2^p/K}$ to $2^{r/2}\sqrt{2^p/K}$. The pipeline avoids this factor: internal wires are ancilla reversibly computed by the miter, not search variables. The position register contains only the $L$ cone inputs.
+Una codifica CNF di Tseitin aggiunge variabili interne $z$; qui indichiamo con $r$ il loro numero, per non confonderlo con $q$, il numero di uscite. Cercare direttamente su $(x,z)$ allargherebbe il registro a $2^{L+r}$ stati; dato che a ogni $x$ corrisponde uno $z$ coerente, il numero di soluzioni resta $K$ e il costo ideale cresce da $\sqrt{2^L/K}$ a $2^{r/2}\sqrt{2^L/K}$. La pipeline evita questo fattore: i fili interni sono ancilla calcolate reversibilmente dal miter, non variabili di ricerca. Il registro di posizione contiene soltanto i $L$ ingressi del cono.
 
-For each output $j$, the miter compares the fault-free circuit $C$ with the faulty circuit $C_f$:
+Per ciascuna uscita $j$, il miter confronta il circuito corretto $C$ con quello guasto $C_f$:
 
 $$
 g_f(x)=\bigvee_{j=1}^{q}\big(C_j(x)\oplus C_{f,j}(x)\big).
 $$
 
-If at least one output differs, $g_f(x)=1$ and the pattern detects the fault.
-The set $\mathcal S=\{x:g_f(x)=1\}$ has cardinality $K$.
+Se almeno un'uscita differisce, $g_f(x)=1$ e il pattern rileva il fault.
+L'insieme $\mathcal S=\{x:g_f(x)=1\}$ ha cardinalità $K$.
 
-In `run_grover_miter`, `n_vars` is $L$ and `n_states` is $N$. If `--enumerate-solutions` is enabled, `solution_assignments` contains $\mathcal S$,
-exported by Rust and validated by `validate_miter_solutions`; it is used to determine
-$K$ and calculate the exact probabilities. By default, it is `None`: the runner uses Boyer's increasing-interval schedule, samples an input, and verifies it classically, repeating the search if it does not detect the fault. In both modes, the quantum oracle reversibly computes $g_f$; the classical list is not part of it.
+In `run_grover_miter`, `n_vars` è $L$ e `n_states` è $N$. Il runner del Blocco 1 passa `solution_assignments=None`: applica il calendario di Boyer a intervalli crescenti, campiona un input e lo verifica, ripetendo la ricerca se non rileva il fault. Se entrambi i runner esauriscono il budget, `run_pipeline.py` avvia la verifica esatta sul dominio con l'oracolo reversibile della CNF. I Blocchi 2–4 usano `enumerate_miter_solutions_quantum` per trovare iterativamente l'intero insieme; le soluzioni già trovate vengono escluse dai round successivi di Grover e l'oracolo completa esattamente i casi residui.
 
-### Quick map: formulas and implementation
+### Mappa rapida: formule e implementazione
 
-The table maps the formulas to the Python code actually run by the pipeline. The theoretical formulas do not imply that the solution list must be enumerated: the predicate is computed by the reversible oracle.
+La tabella collega le formule alla parte Python effettivamente eseguita dalla pipeline. Il predicato viene calcolato dall'oracolo reversibile; quando i Blocchi 2–4 richiedono il set completo, lo producono con ricerca quantistica iterativa, senza chiedere a Rust di enumerarlo.
 
-| Formula | Meaning | Python implementation |
+| Formula | Significato | Corrispondenza Python |
 |---|---|---|
-| $g_f(x)=\bigvee_j(C_j(x)\oplus C_{f,j}(x))$ | A pattern detects the fault if at least one output changes. | [miter_oracle.py](./miter_oracle.py): `evaluate_miter_assignment` checks a pattern classically; `append_miter_phase_oracle` computes the predicate reversibly. |
-| $O(\sqrt{N/K})$ | Ideal oracle-query complexity, not CPU time; in the runner, $N=2^L$ after cone reduction. | [grover.py](./grover.py): each `_append_grover_miter_iteration` includes the miter cost. Statevector simulation and wall-clock time add further costs. |
-| Uniform state and phase oracle | All patterns start with equal amplitude; the predicate applies phase $-1$ to solutions. | [grover.py](./grover.py): `_initial_miter_circuit`, `_append_grover_miter_iteration`; [miter_oracle.py](./miter_oracle.py): `append_miter_phase_oracle`. |
-| Structural CNF oracle: $U_C^\dagger O_\land U_C$ | Compute clauses, mark their conjunction, uncompute. | [grover.py](./grover.py): `_compute_clauses`, `_mark_all_clauses`, `_phase_oracle_cnf`. This is the standalone DIMACS path, not the miter used by `run_pipeline.py`. |
-| $D=2\ket{s}\bra{s}-I$ and $Q=DO_f$ | Diffuser and Grover iteration. | [grover.py](./grover.py): `_diffuser` and `_append_grover_miter_iteration`; the circuit uses $-D$, a global phase irrelevant to probabilities. |
-| $P_k=\sin^2((2k+1)\theta)$, $\sin^2\theta=K/N$, and $k_{\mathrm{opt}}=\lfloor\pi/(4\theta)\rfloor$ | Optimal iterations when $K$ is known. | [grover.py](./grover.py): the `run_grover_miter` branch with the solution list; it computes $K$, simulates through `optimal_iterations`, and reports probabilities. |
-| Boyer search for unknown $K$ | Samples $t$ from increasing intervals, measures and verifies the pattern, then repeats if needed. | [miter_oracle.py](./miter_oracle.py): `_search_unknown_k`, called by Grover and SKW. The factor $6/5$ is the schedule implementation used in the code. |
-| Marked coin and shift $S\ket{d,x}=\ket{d,x\oplus e_d}$, $U_F=SC_F$ | SKW applies the Grover coin outside the solutions and $-I$ on solutions, then shifts by one bit. | [qw_skw.py](./qw_skw.py): `_grover_coin`, `_applica_coin_marcata_skw_miter`, `_applica_shift`, `_circuit_at_miter_iteration`. |
-| SKW search evolution | Spectral estimate of SKW steps; with unknown $K$, increasing intervals and position/neighbor verification. | [qw_skw.py](./qw_skw.py): `run_skw_miter`; the non-enumeration branch checks the pattern and its $L$ neighbors, while the enumeration branch uses the scan described in section 3.4. |
+| $g_f(x)=\bigvee_j(C_j(x)\oplus C_{f,j}(x))$ | Un pattern rileva il fault se almeno un'uscita cambia. | [miter_oracle.py](./miter_oracle.py): `evaluate_miter_assignment` verifica un pattern classico; `append_miter_phase_oracle` calcola il predicato reversibilmente. |
+| $O(\sqrt{N/K})$ | Complessita' ideale in chiamate all'oracolo, non tempo CPU; nel runner $N=2^L$ dopo la riduzione al cono. | [grover.py](./grover.py): ogni `_append_grover_miter_iteration` include il costo del miter. La simulazione statevector e il wall-clock hanno costi ulteriori. |
+| Stato uniforme e oracolo di fase | Tutti i pattern partono con ampiezza uguale; il predicato applica fase $-1$ alle soluzioni. | [grover.py](./grover.py): `_initial_miter_circuit`, `_append_grover_miter_iteration`; [miter_oracle.py](./miter_oracle.py): `append_miter_phase_oracle`. |
+| Oracolo CNF strutturale: $U_C^\dagger O_\land U_C$ | I vincoli Tseitin sono soddisfatti dai segnali calcolati reversibilmente; l'oracolo marca la clausola di differenza e pulisce le ancilla. | [miter_oracle.py](./miter_oracle.py): `build_miter_cnf`, `append_miter_phase_oracle` e `append_miter_bit_oracle`; usati da Grover, SKW e dalla verifica esatta. |
+| $D=2\ket{s}\bra{s}-I$ e $Q=DO_f$ | Diffusore e iterazione Grover. | [grover.py](./grover.py): `_diffuser` e `_append_grover_miter_iteration`; la circuiteria usa $-D$, cioè una fase globale irrilevante per le probabilita'. |
+| $P_k=\sin^2((2k+1)\theta)$, $\sin^2\theta=K/N$ e $k_{\mathrm{opt}}=\lfloor\pi/(4\theta)\rfloor$ | Iterazioni ottimali quando $K$ è noto. | [grover.py](./grover.py): ramo di `run_grover_miter` con un set completo gia' fornito; i Blocchi 2–4 ottengono quel set con ricerca quantistica iterativa. |
+| Ricerca di Boyer per $K$ ignoto | Estrae $t$ in intervalli crescenti, misura e verifica il pattern; il budget finito restituisce `aborted` per il singolo algoritmo. Se entrambi gli algoritmi falliscono, la pipeline esegue la verifica quantistica esatta della CNF. | [miter_oracle.py](./miter_oracle.py): `_search_unknown_k`, `_boyer_attempt_budget` e `search_miter_exact_quantum`. |
+| Moneta marcata e shift $S\ket{d,x}=\ket{d,x\oplus e_d}$, $U_F=SC_F$ | SKW applica la moneta di Grover fuori dalle soluzioni e $-I$ sulle soluzioni, poi sposta di un bit. | [qw_skw.py](./qw_skw.py): `_grover_coin`, `_applica_coin_marcata_skw_miter`, `_applica_shift`, `_circuit_at_miter_iteration`. |
+| Evoluzione della ricerca SKW | Stima spettrale dei passi SKW; con $K$ ignoto, intervalli crescenti e verifica di posizione e vicini. | [qw_skw.py](./qw_skw.py): `run_skw_miter`; il ramo senza enumerazione verifica il pattern e i $L$ vicini, il ramo con enumerazione usa la scansione descritta nella sezione 3.4. |
 
-**Two distinct Python paths:** `run_pipeline.py` calls `run_grover_miter` and `run_skw_miter`, which use the miter exported by Rust and accept `solution_assignments=None` for the unknown-$K$ mode.
-The DIMACS functions `run_grover` and `run_skw` are standalone comparison runners: they call `_soluzioni` and classically enumerate assignments to determine $K$. They are not called by the ATPG pipeline and are not controlled by the Rust `--enumerate-solutions` flag. Structural construction of the CNF oracle does not itself enumerate the truth table; it is the DIMACS runners' calculation of $K$ that enumerates solutions.
+**Percorsi Python:** `run_pipeline.py` chiama `run_grover_miter` e `run_skw_miter` con `solution_assignments=None`; nessun runner chiede a Rust la lista dei modelli. I Blocchi 2–4 invocano invece la ricerca iterativa `enumerate_miter_solutions_quantum` sullo stesso oracolo reversibile. Le funzioni DIMACS `run_grover` e `run_skw` sono runner autonomi di confronto e non fanno parte delle pipeline ATPG.
 
-### 2.2 Uniform state
+### 2.2 Stato uniforme
 
-The uniform state is
+Lo stato uniforme è
 
 $$
 |s\rangle=H^{\otimes L}|0^L\rangle
        =\frac{1}{\sqrt N}\sum_{x\in\{0,1\}^L}|x\rangle.
 $$
 
-`_initial_miter_circuit` applies a Hadamard to each of the first `n_vars` qubits. The miter work qubits remain initialized to $|0\rangle$; therefore, before the search, every pattern has amplitude $1/\sqrt N$ and probability $1/N$.
+`_initial_miter_circuit` applica una Hadamard a ciascuno dei primi `n_vars` qubit. I qubit di lavoro del miter restano inizializzati a $|0\rangle$;  quindi, prima della ricerca, ogni pattern ha ampiezza $1/\sqrt N$ e probabilità $1/N$.
 
-### 2.3 Phase oracle: reversible miter, marking, and cleanup
+### 2.3 Oracolo di fase: miter reversibile, marcatura e pulizia
 
-The theoretical oracle is
+L'oracolo teorico è
 
 $$
 O_f|x\rangle=(-1)^{g_f(x)}|x\rangle
@@ -287,154 +280,154 @@ O_f|x\rangle=(-1)^{g_f(x)}|x\rangle
 \Pi_f=\sum_{x\in\mathcal S}|x\rangle\langle x|.
 $$
 
-Its implementation in the ATPG path is `append_miter_phase_oracle` in [`miter_oracle.py`](./miter_oracle.py), called by `_append_grover_miter_iteration` in [`grover.py`](./grover.py).
-The steps correspond to reversible computation of the predicate and the phase oracle:
+La sua realizzazione nel percorso ATPG è `append_miter_phase_oracle` in [`miter_oracle.py`](./miter_oracle.py), chiamata da `_append_grover_miter_iteration` in [`grover.py`](./grover.py). 
+I passaggi corrispondono al calcolo reversibile del predicato e alla phase oracle:
 
-1. **Compute both circuits.** The gates in `good` and `faulty` are traversed in topological order. Each gate output is computed into a new work ancilla.
-`_append_compute_gate` translates the logic gates into reversible operations:
-   - `BUF` into **CNOT**;
-   - `NOT` into **X** and **CNOT**;
-   - `AND`, `NAND`, `OR`, and `NOR` into **MCX**, with optional **X** gates on controls or target;
-   - `XOR` and `XNOR` into **CNOT** and, for XNOR, a **target inversion**.
-   - Constants are left at zero (`CONST0`) or set using **X** (`CONST1`).
+1. **Calcolo dei due circuiti.** Si percorrono i gate di `good` e `faulty` nell'ordine topologico. Ogni uscita di gate viene calcolata in un'ancilla di lavoro nuova.
+`_append_compute_gate` traduce le porte logiche in    operazioni reversibili: 
+   - `BUF` in **CNOT**;
+   - `NOT` in **X** e **CNOT**; 
+   - `AND`, `NAND`,`OR` e `NOR` in **MCX** con eventuali **X** sui controlli o sul target; 
+   - `XOR` e `XNOR` in **CNOT** e, per XNOR, un'**inversione del target**. 
+   - Le costanti sono lasciate a zero (`CONST0`) o impostate con **X** (`CONST1`).
   
-2. **Output XOR.** For each corresponding output pair, two CNOT gates compute the value $C_j(x)\oplus C_{f,j}(x)$ into the `difference` ancilla.
-3. **Detection OR.** An additional `detection_flag` ancilla receives the OR of all `difference` bits. It therefore contains exactly $g_f(x)$.
-4. **Phase marking.** With no coin controls, `qc.z(detection_flag)` multiplies branches with a flag of one by $-1$. This implements $O_f|x\rangle=(-1)^{g_f(x)}|x\rangle$ without measuring the flag.
-5. **Uncompute.** The OR and output XORs are undone, and the gates of both circuits are applied in reverse order. The phase remains on the input register, while all ancilla return to $|0\rangle$.
+2. **XOR delle uscite.** Per ogni coppia di uscite corrispondenti, due CNOT calcolano nell'ancilla `difference` il valore $C_j(x)\oplus C_{f,j}(x)$.
+3. **OR di rilevazione.** Un'ulteriore ancilla `detection_flag` riceve l'OR di tutti i bit `difference`. Essa contiene quindi proprio $g_f(x)$.
+4. **Marcatura di fase.** Senza controlli di moneta, `qc.z(detection_flag)` moltiplica per $-1$ i rami con flag uguale a uno. Questo implementa $O_f|x\rangle=(-1)^{g_f(x)}|x\rangle$, senza misurare il flag.
+5. **Uncompute.** Si annulla l'OR, si annullano gli XOR delle uscite e si applicano i gate dei due circuiti in ordine inverso. La fase resta sul registro degli ingressi, mentre tutte le ancilla tornano a $|0\rangle$.
 
-The number of ancilla required by `required_miter_ancillas` is
+Il numero di ancilla richiesto da `required_miter_ancillas` è
 $$
 |G|+|G_f|+q+1,
 $$
-that is, one for each gate in the two miters, one for each output XOR, and one for the flag. Thus, it is the reversible computation, not the search, that depends on the number of gates in the miter.
+cioè una per ogni gate dei due miter, una per ogni XOR d'uscita e una per il flag. È quindi il calcolo reversibile, non la ricerca, a dipendere dal numero di gate del miter.
 
-The structural CNF oracle
-$O_F^{\mathrm{str}}=U_C^\dagger O_\land U_C$. In `grover.py`, it is implemented by the separate path for DIMACS formulas:
-`_compute_clauses` computes each clause into an ancilla, `_mark_all_clauses` applies the controlled marking of their conjunction, and `_phase_oracle_cnf` performs compute–mark–uncompute. **`run_pipeline.py` does not use this path**: instead, it marks the ATPG predicate through the miter described above.
+L'oracolo CNF strutturale
+$O_F^{\mathrm{str}}=U_C^\dagger O_\land U_C$. In `grover.py` è realizzato dal percorso separato per formule DIMACS:
+`_compute_clauses` calcola ogni clausola in un'ancilla, `_mark_all_clauses` applica la marcatura controllata della congiunzione e `_phase_oracle_cnf` esegue compute–mark–uncompute. **`run_pipeline.py` non usa quel percorso**: marca invece il predicato ATPG tramite il miter appena descritto.
 
-In the DIMACS path, the steps correspond in more detail to
+Nel percorso DIMACS i passaggi corrispondono più nel dettaglio a
 $O_F^{\mathrm{str}}=U_C^\dagger O_\land U_C$:
 
-1. `_clause_false_pattern` derives from the clause syntax the unique
-   configuration that makes it false: a positive literal $x_i$ is false
-   when $x_i=0$, and a negative literal $\neg x_i$ is false when $x_i=1$.
-2. `_compute_clauses` applies X to controls that must be zero and an
-   MCX to the corresponding ancilla. Since `_initial_circuit` prepares the ancilla
-   in $|1^m\rangle$, the target becomes
-   $1\oplus\neg C_j(x)=C_j(x)$. The X gates on the controls are then undone.
-3. `_mark_all_clauses` applies Z if there is only one clause; with multiple
-   clauses, it uses H–MCX–H to apply a negative phase only when all
-   ancilla are one, that is, when $F(x)=\bigwedge_j C_j(x)=1$.
-4. `_phase_oracle_cnf` repeats `_compute_clauses` to undo the intermediate
-   results. The gates used are self-inverse, so this second
-   application is $U_C^\dagger=U_C$. The phase
-   $(-1)^{F(x)}$ remains, while the ancilla return to $|1^m\rangle$.
+1. `_clause_false_pattern` ricava dalla sintassi della clausola l'unica
+   configurazione che la rende falsa: un letterale positivo $x_i$ è falso
+   per $x_i=0$, uno negativo $\neg x_i$ per $x_i=1$.
+2. `_compute_clauses` applica X ai controlli che devono valere zero e una
+   MCX sulla rispettiva ancilla. Poiché `_initial_circuit` prepara le ancilla
+   a $|1^m\rangle$, il target diventa
+   $1\oplus\neg C_j(x)=C_j(x)$. Le X sui controlli vengono poi annullate.
+3. `_mark_all_clauses` applica una Z se c'è una sola clausola; con più
+   clausole usa H–MCX–H per applicare una fase negativa solo quando tutte le
+   ancilla valgono uno, cioè quando $F(x)=\bigwedge_j C_j(x)=1$.
+4. `_phase_oracle_cnf` ripete `_compute_clauses` per annullare i risultati
+   intermedi. Le porte usate sono auto-inverse, quindi questa seconda
+   applicazione è $U_C^\dagger=U_C$. Rimane la fase
+   $(-1)^{F(x)}$, mentre le ancilla tornano a $|1^m\rangle$.
 
-### 2.4 Diffuser and iteration
+### 2.4 Diffusore e iterazione
 
-The mathematical diffuser is
+Il diffusore matematico è
 
 $$
 D=2|s\rangle\langle s|-I.
 $$
 
-`_diffuser` synthesizes it using Hadamard and X gates on each search qubit, an MCZ (H–MCX–H on the last qubit), and the inverse X and Hadamard gates. With this decomposition, the circuit implements $I-2|s\rangle\langle s|=-D$, i.e. the diffuser up to a global phase of $-1$. A global phase does not change measured probabilities.
+`_diffuser` lo sintetizza con Hadamard e X su ogni qubit di ricerca, una MCZ (H–MCX–H sull'ultimo qubit) e le porte X e Hadamard inverse. Con questa decomposizione il circuito realizza $I-2|s\rangle\langle s|=-D$, cioè il diffusore a meno di una fase globale $-1$. Una fase globale non cambia le probabilità misurate.
 
-`_append_grover_miter_iteration` applies the oracle first and then the diffuser:
+`_append_grover_miter_iteration` applica prima l'oracolo e poi il diffusore:
 
 $$
 Q=DO_f.
 $$
 
-This is the mathematical iteration; the Python circuit uses $Q_{\mathrm{impl}}=(-D)O_f=-Q$. The factor $-1$ is a global phase per iteration, so even after $k$ iterations it changes the statevector only by $(-1)^k$, without changing any probabilities. The sequence therefore implements the same two reflections: the oracle changes the sign of marked amplitudes; the diffuser reflects them about the mean and amplifies them.
-Let
+Questa è l'iterazione matematica; il circuito Python usa $Q_{\mathrm{impl}}=(-D)O_f=-Q$. Il fattore $-1$ è una fase globale per iterazione, quindi anche dopo $k$ iterazioni cambia lo statevector solo per $(-1)^k$, senza cambiare alcuna probabilità. La sequenza realizza dunque le stesse due riflessioni: l'oracolo cambia il segno delle ampiezze marcate; il diffusore le riflette rispetto alla media e le amplifica.
+Ponendo
 $$
-\sin\theta=\sqrt{K/N}.
+\sin\theta=\sqrt{K/N},
 $$
-The ideal probability after $k$ iterations is
+la probabilità ideale dopo $k$ iterazioni è
 $$
 P_k=\sin^2((2k+1)\theta),
 \qquad
 k_{\mathrm{opt}}=\left\lfloor\frac{\pi}{4\theta}\right\rfloor.
 $$
-`run_grover_miter` computes `theta` and this iteration limit, then simulates the states for $k=0,\ldots,k_{\mathrm{opt}}$ and stores the `best_iteration` with the highest observed probability. If $K=0$ or $K=N$,
-it sets the iteration count to zero: there is no search to amplify.
+`run_grover_miter` calcola proprio `theta` e questo limite di iterazioni, poi simula gli stati per $k=0,\ldots,k_{\mathrm{opt}}$ e conserva il valore di `best_iteration` con probabilità osservata più alta. Se $K=0$ o $K=N$,
+imposta zero iterazioni: non c'è una ricerca da amplificare.
 
-### 2.5 Returned probability and assignment
+### 2.5 Probabilità e assegnamento restituiti
 
-`_success_probability` sums the probabilities of basis states whose input register corresponds to an element of $\mathcal S$. The ancilla are returned to zero by uncomputation; calculating the marginal probability over positions makes the grouping of basis states by assignment explicit. The code masks the $L$ least significant bits of the statevector, which Qiskit uses here for the input qubits; the returned string follows the input order in `good.inputs`. Then `run_grover_miter` calculates the probability of each solution and returns the most probable one as `best_assignment`.
+`_success_probability` somma le probabilità dei basis state il cui registro degli ingressi corrisponde a un elemento di $\mathcal S$. Le ancilla sono riportate a zero dall'uncompute; il calcolo della probabilità marginale sulla posizione rende esplicito il raggruppamento dei basis state per assegnamento. Il codice maschera i $L$ bit meno significativi dello statevector, che Qiskit usa qui per i qubit di ingresso; la stringa restituita segue l'ordine degli ingressi in `good.inputs`. Successivamente `run_grover_miter` calcola la probabilità di ciascuna soluzione e riporta quella più probabile come `best_assignment`.
 
-The ideal complexity is $O(\sqrt{2^p/K_{\mathrm{full}}})$ oracle calls. After cone reduction, the code operates in $O(\sqrt{2^L/K_{\mathrm{cone}}})$; the two ratios coincide when the excluded inputs are don't-cares. This is query complexity, not wall-clock time: the runner reconstructs and simulates circuits, and each query includes the miter computation and uncomputation.
+La complessità ideale è $O(\sqrt{2^p/K_{\mathrm{full}}})$ chiamate all'oracolo. Dopo la riduzione al cono il codice opera in $O(\sqrt{2^L/K_{\mathrm{cone}}})$; i due rapporti coincidono quando gli ingressi esclusi sono don't care. È complessità di query, non tempo wall-clock: il runner ricostruisce e simula circuiti e ogni query contiene il calcolo e l'uncompute del miter.
 
-## Part III — SKW quantum walk: hypercube dynamics in Python
+## Parte III - Quantum walk SKW: la dinamica sull'ipercubo in Python
 
-The theoretical model is SKW, implemented here in the ATPG pipeline path with a reversible miter oracle, not a generic CNF formula.
+Il modello teorico è lo SKW, implementato qui nel percorso della pipeline ATPG con oracolo reversibile del miter, non una formula CNF generica.
 
-### 3.1 Position, coin, and initial state
+### 3.1 Posizione, moneta e stato iniziale
 
-The position is a pattern $x\in\{0,1\}^L$, i.e. a vertex of the hypercube with $N=2^L$. The coin register selects one of the $L$ directions $d$, each corresponding to flipping an input.
-It takes $c=\lceil\log_2 L\rceil$ qubits to encode the directions.
-When $L$ is not a power of two, codes from $L$ to $2^c-1$ are unused coin states.
+La posizione è un pattern $x\in\{0,1\}^L$, cioè un vertice dell'ipercubo con $N=2^L$. Il registro moneta sceglie una delle $L$ direzioni $d$, ciascuna corrispondente all'inversione di un ingresso.
+Servono $c=\lceil\log_2 L\rceil$ qubit per codificare le  direzioni.
+Quando $L$ non è una potenza di due, i codici da $L$ a $2^c-1$ sono stati di moneta inutilizzati.
 
-`_grover_coin(L)` constructs the vector
+`_grover_coin(L)` costruisce il vettore
 $$
 |s_C\rangle=\frac{1}{\sqrt L}\sum_{d=0}^{L-1}|d\rangle
 $$
-and the reflection
+e la riflessione
 $$
 G_C=2|s_C\rangle\langle s_C|-I_C.
 $$
-The code uses direction indices from 0 to $L-1$. Invalid coin components
-are initialized to zero. `_grover_coin` also returns the matrix for $G_C$, but the miter runner uses the vector $|s_C\rangle$ to synthesize the operator using the
-conjugation described in section 3.2.
+Il codice usa indici di direzione da 0 a $L-1$. Le componenti di moneta
+non valide sono inizializzate a zero. `_grover_coin` restituisce anche la matrice di $G_C$, ma il runner miter usa il vettore $|s_C\rangle$ per sintetizzare l'operatore con la
+coniugazione descritta nella sezione 3.2.
 
-`_prepara_stato_miter` applies Hadamard gates to the positions and `prepare_state` to the coin, obtaining
+`_prepara_stato_miter` applica Hadamard alle posizioni e `prepare_state` alla moneta, ottenendo
 $$
 |\psi_0\rangle=|s\rangle|s_C\rangle,
 \qquad
 |s\rangle=\frac{1}{\sqrt N}\sum_x|x\rangle.
 $$
-The miter ancilla are added in the state $|0\rangle$.
+Le ancilla del miter sono aggiunte in $|0\rangle$. 
 
-The physical order of qubits in Qiskit is position first, then coin; this changes only the index encoding, not the mathematical tensor product of the registers.
+L'ordine fisico dei qubit in Qiskit è prima posizione e poi moneta; ciò cambia solo la codifica degli indici, non il prodotto matematico dei registri.
 
-### 3.2 SKW marked coin
+### 3.2 Moneta marcata SKW
 
-The solution-controlled coin is defined as:
+La moneta controllata dalla soluzione è definita da:
 
 $$
 C_F=G_C\otimes(I-\Pi_F)-I_C\otimes\Pi_F,
 \qquad U_F=SC_F.
 $$
 
-Thus, at a nonsolution position, the coin acts as $G_C$; at a marked position, it acts as $-I_C$. The `_applica_coin_marcata_skw_miter` function implements this choice with the following sequence:
+Quindi, per una posizione non soluzione, la moneta agisce come $G_C$; per una posizione marcata, agisce come $-I_C$. La funzione `_applica_coin_marcata_skw_miter` realizza questa scelta con la seguente sequenza:
 
-1. `StatePreparation(coin_state).inverse()` applies $A_C^\dagger$, which maps $|s_C\rangle$ to $|0^c\rangle$.
-2. `append_miter_phase_oracle(..., coin_zero_controls=coin_qubits)` applies the ATPG predicate phase **only** if the pattern detects the fault and all coin qubits are zero. Temporary X gates on the coin qubits turn the control on $|0^c\rangle$ into an MCX control on
-   $|1^c\rangle$; H–MCX–H on the flag implements the controlled phase.
-3. `DiagonalGate` applies $R_0=2|0^c\rangle\langle0^c|-I_C$: phase $+1$ on the zero code and $-1$ on all other codes.
-4. `StatePreparation(coin_state)` applies $A_C$ and returns the register to its original basis.
+1. `StatePreparation(coin_state).inverse()` applica $A_C^\dagger$, che porta $|s_C\rangle$ a $|0^c\rangle$.
+2. `append_miter_phase_oracle(..., coin_zero_controls=coin_qubits)` applica la fase del predicato ATPG **solo** se il pattern rileva il fault e tutti i qubit di moneta sono zero. Le X temporanee sui qubit di moneta    trasformano il controllo su $|0^c\rangle$ in un controllo MCX su
+   $|1^c\rangle$; l'H–MCX–H sul flag realizza la fase controllata.
+3. `DiagonalGate` applica $R_0=2|0^c\rangle\langle0^c|-I_C$: fase $+1$ sul codice zero e $-1$ sugli altri codici.
+4. `StatePreparation(coin_state)` applica $A_C$ e riporta il registro alla base originale.
 
-The sequence demonstrates equivalence with the SKW coin. If $x$ is unmarked, step 2 introduces no phase and
+La sequenza dimostra l'equivalenza con la moneta SKW. Se $x$ non è marcato, il passo 2 non introduce fase e
 $$
 A_C R_0 A_C^\dagger
 =2|s_C\rangle\langle s_C|-I_C
 =G_C.
 $$
-If $x$ is marked, step 2 adds $-1$ on the zero code, while
-$R_0$ equals $+1$ on that code and $-1$ on all others:
-the product is $-I_C$. Conjugation by $A_C$ does not change
-this identity. Thus, the code implements $G_C$ at unmarked vertices and
-$-I_C$ at marked vertices, as in the equation above.
+Se $x$ è marcato, il passo 2 aggiunge $-1$ sul codice zero, mentre
+$R_0$ vale $+1$ proprio su quel codice e $-1$ su tutti gli altri:
+il prodotto è $-I_C$. La coniugazione per $A_C$ non cambia
+quest'identità. Così il codice realizza $G_C$ sui vertici non marcati e
+$-I_C$ sui vertici marcati, come nell'equazione mostrata sopra.
 
-The flag and ancilla used to compute the fault are then uncomputed
-inside `append_miter_phase_oracle`: fault information remains
-in the branch phase, not in the work registers.
+Il flag e le ancilla usati per calcolare il fault vengono poi uncomputed
+all'interno di `append_miter_phase_oracle`: l'informazione del fault resta
+nella fase del ramo, non nei registri di lavoro.
 
-### 3.3 Shift on the hypercube
+### 3.3 Shift sull'ipercubo
 
-The mathematical shift is
+Lo shift matematico è
 
 $$
 S|d,x\rangle=|d,x\oplus e_d\rangle,
@@ -442,43 +435,42 @@ S|d,x\rangle=|d,x\oplus e_d\rangle,
 S=\sum_{d=0}^{L-1}|d\rangle\langle d|\otimes X_d.
 $$
 
-`_applica_shift` iterates through each valid direction $d$, checks that the coin register contains the binary code for $d$, and applies an MCX to position qubit $d$. Zero-valued controls are implemented with temporary X gates before and after the MCX. For that coin code, exactly the bit $x_d$ is flipped, i.e. $x\mapsto x\oplus e_d$.
-The code does not change positions when the coin contains an unused code $d\ge L$; these codes remain unpopulated when starting from $|s_C\rangle$.
+`_applica_shift` scorre ogni direzione valida $d$, controlla che il registro moneta contenga il codice binario di $d$ e applica una MCX al qubit di posizione $d$. I controlli a zero vengono realizzati con X temporanee prima e dopo la MCX. Per quel codice moneta viene quindi invertito esattamente il bit $x_d$, ossia $x\mapsto x\oplus e_d$.
+Il codice non modifica le posizioni quando la moneta contiene un codice inutilizzato $d\ge L$; tali codici restano non popolati partendo da $|s_C\rangle$.
 
-### 3.4 Walk step, iterations, and probability
+### 3.4 Passo di walk, iterazioni e probabilità
 
-`run_skw_miter` builds the initial state and repeats `_applica_coin_marcata_skw_miter` and `_applica_shift`, in that order. This order corresponds exactly to
+`run_skw_miter` costruisce lo stato iniziale e ripete, nell'ordine, `_applica_coin_marcata_skw_miter` e `_applica_shift`. L'ordine corrisponde esattamente a
 $$
 |\psi_t\rangle=U_F^t|\psi_0\rangle,
 \qquad U_F=SC_F,
 $$
-because operators act from right to left: first the marked coin $C_F$, then the shift $S$.
+poiché gli operatori agiscono da destra verso sinistra: prima la moneta marcata $C_F$, poi lo shift $S$.
 
-The probability of a position $x$ is the sum of probabilities over all coin directions and all ancilla. `_probabilita_soluzioni` extracts this marginal using the $L$ least significant bits of the statevector and sums the terms for which the pattern belongs to $\mathcal S$.
-With enumeration enabled, `run_skw_miter` evaluates the total success probability at each iteration and returns the individual solution with the highest probability. Without enumeration, it chooses $t$ using Boyer's increasing-interval schedule, measures a position, and classically verifies that position and its $L$ distance-1 neighbors. If none detects the fault, it retries with a new $t$; it does not return an exact probability.
+La probabilità di una posizione $x$ è la somma delle probabilità su tutte le direzioni della moneta e su tutte le ancilla. `_probabilita_soluzioni` estrae questa marginale usando i $L$ bit meno significativi dello state vector e somma i termini per cui il pattern appartiene a $\mathcal S$.
+Con un set completo fornito, `run_skw_miter` valuta la probabilità totale di successo per ogni iterazione e restituisce la soluzione individuale con probabilità maggiore. Il Blocco 1, che non enumera il set, sceglie $t$ con il calendario di Boyer a intervalli crescenti, misura una posizione e verifica quella posizione e i suoi $L$ vicini a distanza 1. Se nessuno rileva il fault, ripete con un nuovo $t$; non restituisce una probabilità esatta.
 
-For isolated solutions, the spectral estimate is
+Per soluzioni isolate si usa la stima spettrale
 $$
 \Lambda_L\simeq2,\qquad
 t^\star=\frac{\pi}{4}\sqrt{\frac{N\Lambda_L}{K}}
        \simeq\frac{\pi}{4}\sqrt{\frac{2N}{K}},\qquad
 p^\star\simeq\frac{1}{\Lambda_L}\simeq\frac12.
 $$
-The secular equation `eq:secolare_ipercubo` is not solved, and the code does not calculate $\Lambda_L$. Instead, the two branches of `run_skw_miter` use different methods:
+L'equazione secolare `eq:secolare_ipercubo` non viene risolta e il codice non calcola $\Lambda_L$. I due rami di  `run_skw_miter` usano invece metodi diversi:
 
-**With `--enumerate-solutions`**, $K$ is known from the Rust list. For $0<K<N$, the runner uses the scale
+**Con il set completo prodotto dalla ricerca quantistica**, $K$ è noto. Per $0<K<N$ il runner usa la scala
 $$
 t_{\mathrm{scale}}=\frac{\pi}{2}\sqrt{\frac{N}{2K}},
 \qquad
 t_{\max}=\left\lceil1.5\,t_{\mathrm{scale}}\right\rceil.
 $$
-This window is an implementation choice:
-the runner simulates every integer $t$ from zero through `t_max`, calculates the total probability over the list elements, and reports the observed maximum as `best_iteration`. For isolated solutions, it uses the approximation $\Lambda_L\simeq2$; it does not model the specific geometry. For a test cube of dimension $c$, it uses $\Lambda_c\simeq2L/(L-c)$, which can change both the iteration count and probability relative to the isolated-solution model. The code does not calculate $c$ or $\Lambda_c$; test-cube geometry is covered in Block 2. If $K=0$ or $K=N$, the runner skips the formula and sets the iteration count to zero.
+Questa finestra è una scelta implementativa:
+il runner simula ogni intero $t$ da zero a `t_max`, calcola la probabilita' totale sugli elementi della lista e riporta il massimo osservato come `best_iteration`. Per soluzioni isolate usa l'approssimazione $\Lambda_L\simeq2$; non modella la geometria particolare. Per un test cube di dimensione $c$ si usa $\Lambda_c\simeq2L/(L-c)$, che puo' cambiare sia i passi sia la probabilita' rispetto al modello di soluzioni isolate. Il codice non calcola $c$ nè $\Lambda_c$; la geometria dei test cube è oggetto del Blocco 2. Se $K=0$ o $K=N$, il runner evita la formula e imposta zero iterazioni.
 
-**Without enumeration**, $K$ and the exact probability are unavailable: `_search_unknown_k` chooses $t$ from increasing intervals up to $\lceil(\pi/2)\sqrt{N/2}\rceil$, the estimate for $K=1$. At each attempt, `run_skw_miter` measures a position $x$, checks $g_f(x)$ and, if it is not a solution, tries $g_f(x\oplus e_d)$ for all $L$ directions. If none of these checks detects the fault, it chooses a new $t$. The limit comes from the isolated-solution estimate; it is not an estimate of $K$ and does not solve the
-secular equation. This mode assumes $K>0$.
+**Nel Blocco 1**, $K$ e la probabilita' esatta non sono disponibili: `_search_unknown_k` sceglie $t$ con intervalli crescenti fino a $\lceil(\pi/2)\sqrt{N/2}\rceil$, la stima per $K=1$. A ogni tentativo `run_skw_miter` misura una posizione $x$, verifica $g_f(x)$ e, se non è soluzione, prova $g_f(x\oplus e_d)$ per tutte le $L$ direzioni. Se nessuna verifica rileva il fault, sceglie un nuovo $t$ entro un budget limitato: il runner restituisce `search_status="aborted"`, che non dimostra $K=0$. Se anche Grover termina senza trovare un pattern, `run_pipeline.py` avvia la verifica quantistica esatta CNF su tutti gli ingressi, che conclude `found` oppure `undetectable` dopo al massimo $2^L$ interrogazioni.
 
-In the result without enumeration, `sampled_assignment` is the measured position; `best_assignment` and `detected_assignment` are the pattern that passed classical verification.
-For SKW, `sample_detected` indicates whether the measured pattern itself detects the fault; `neighbor_detected` indicates whether it was found among the neighbors. `iteration_interval` reports $[0,m-1]$ for the successful attempt, and `search_attempts` includes the successful attempt.
+Nel risultato del runner senza enumerazione, `sampled_assignment` è l'ultima posizione misurata; `best_assignment` e `detected_assignment` sono il pattern che ha superato la verifica classica, se trovato. Il suo `search_status` vale `found` oppure `aborted`; quest'ultimo non equivale a `undetectable`. La classificazione finale della pipeline include la verifica quantistica esatta del dominio.
+Per SKW, `sample_detected` indica se il pattern misurato stesso rileva il fault; `neighbor_detected` indica se è stato trovato in uno dei vicini. `iteration_interval` riporta $[0,m-1]$ per il tentativo riuscito e `search_attempts` conta anche il tentativo riuscito.
 
-Finally, `validate_skw` and `_skw_reference` in [`qw_skw.py`](./qw_skw.py) provide an independent comparison of SKW dynamics on small instances: the first function compares the Qiskit statevector with an explicit evolution of the marked coin and shift, while the second directly implements these two transformations. This validates the quantum circuit and is distinct from the Rust simulation that provides the ATPG detecting patterns.
+Infine, `validate_skw` e `_skw_reference` in [`qw_skw.py`](./qw_skw.py) forniscono un confronto indipendente della dinamica SKW su istanze piccole: la prima funzione confronta lo statevector Qiskit con un'evoluzione esplicita di moneta marcata e shift, la seconda implementa direttamente queste due trasformazioni. È una verifica del circuito quantistico, distinta dalla simulazione Rust che fornisce i pattern di rilevamento ATPG.

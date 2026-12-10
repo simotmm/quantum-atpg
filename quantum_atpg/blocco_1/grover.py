@@ -30,7 +30,9 @@ from qiskit_aer import AerSimulator
 from qw_skw import _parse_dimacs, _soluzioni
 from miter_oracle import (
     BooleanCircuit,
+    _boyer_attempt_budget,
     append_miter_phase_oracle,
+    enumerate_miter_solutions_exact_quantum,
     evaluate_miter_assignment,
     required_miter_ancillas,
     sample_input_assignment,
@@ -277,6 +279,7 @@ def _append_grover_miter_iteration(
     faulty: BooleanCircuit,
     n_vars: int,
     n_ancillas: int,
+    excluded_assignments: Sequence[int] = (),
 ) -> None:
     append_miter_phase_oracle(
         qc,
@@ -284,6 +287,7 @@ def _append_grover_miter_iteration(
         faulty,
         input_qubits=list(range(n_vars)),
         workspace_qubits=list(range(n_vars, n_vars + n_ancillas)),
+        excluded_assignments=excluded_assignments,
     )
     _diffuser(qc, list(range(n_vars)))
 
@@ -440,18 +444,36 @@ def run_grover_miter(
     solution_assignments: Optional[Sequence[int]],
     simulator: str = "aer",
     aer_method: str = "statevector",
+    excluded_assignments: Sequence[int] = (),
 ) -> Dict[str, object]:
     """Run Grover on a reversible miter, optionally using known solutions."""
 
     n_vars = len(good.inputs)
     n_states = 1 << n_vars
-    n_ancillas = required_miter_ancillas(good, faulty)
+    exclusions = validate_miter_solutions(
+        good,
+        faulty,
+        excluded_assignments,
+    )
+    if solution_assignments is not None and exclusions:
+        raise ValueError(
+            "Non si possono combinare soluzioni note ed esclusioni "
+            "nella stessa ricerca di Grover."
+        )
+    n_ancillas = required_miter_ancillas(good, faulty) + (
+        1 if exclusions else 0
+    )
     if solution_assignments is None:
         def sample(iterations: int) -> int:
             qc = _initial_miter_circuit(n_vars, n_ancillas)
             for _ in range(iterations):
                 _append_grover_miter_iteration(
-                    qc, good, faulty, n_vars, n_ancillas
+                    qc,
+                    good,
+                    faulty,
+                    n_vars,
+                    n_ancillas,
+                    exclusions,
                 )
             return sample_input_assignment(
                 _simula(qc, simulator, aer_method),
@@ -461,10 +483,13 @@ def run_grover_miter(
         def verify(assignment: int) -> Optional[int]:
             return (
                 assignment
-                if evaluate_miter_assignment(good, faulty, assignment)
+                if assignment not in exclusions
+                and evaluate_miter_assignment(good, faulty, assignment)
                 else None
             )
 
+        maximum_interval = max(1, math.ceil(math.sqrt(n_states)))
+        maximum_attempts = _boyer_attempt_budget(maximum_interval)
         (
             sampled_iteration,
             sampled_assignment,
@@ -472,10 +497,51 @@ def run_grover_miter(
             attempts_used,
             interval,
         ) = _search_unknown_k(
-            max(1, math.ceil(math.sqrt(n_states))),
+            maximum_interval,
             sample,
             verify,
+            maximum_attempts,
         )
+
+        if detected_assignment is None:
+            sampled_text = (
+                "".join(
+                    str((sampled_assignment >> bit) & 1)
+                    for bit in range(n_vars)
+                )
+                if sampled_assignment is not None
+                else None
+            )
+            return {
+                "oracle": "miter",
+                "simulator": simulator,
+                "aer_method": aer_method if simulator == "aer" else None,
+                "n_variables": n_vars,
+                "n_outputs": len(good.outputs),
+                "n_miter_ancillas": n_ancillas,
+                "n_states": n_states,
+                "n_solutions": None,
+                "solution_assignments": None,
+                "optimal_iterations": None,
+                "best_iteration": None,
+                "sampled_iteration": sampled_iteration,
+                "iteration_strategy": "boyer_increasing_intervals",
+                "iteration_interval": [0, interval - 1],
+                "search_attempts": attempts_used,
+                "max_search_attempts": maximum_attempts,
+                "search_status": "aborted",
+                "success_probability": None,
+                "best_assignment": None,
+                "detected_assignment": None,
+                "sampled_assignment": sampled_text,
+                "sample_detected": False,
+                "solution_probabilities": {},
+                "history": [],
+                "warning": (
+                    "Budget di ricerca esaurito; il fault non e' classificato "
+                    "come undetectable."
+                ),
+            }
 
         assignment_text = "".join(
             str((sampled_assignment >> bit) & 1)
@@ -501,6 +567,8 @@ def run_grover_miter(
             "iteration_strategy": "boyer_increasing_intervals",
             "iteration_interval": [0, interval - 1],
             "search_attempts": attempts_used,
+            "max_search_attempts": maximum_attempts,
+            "search_status": "found",
             "success_probability": None,
             "best_assignment": detected_text,
             "detected_assignment": detected_text,
@@ -596,6 +664,94 @@ def run_grover_miter(
             "La simulazione statevector e' esponenziale ed e' adatta solo a istanze piccole."
             if n_vars >= 20 else None
         ),
+    }
+
+
+def enumerate_miter_solutions_quantum(
+    good: BooleanCircuit,
+    faulty: BooleanCircuit,
+    simulator: str = "aer",
+    aer_method: str = "statevector",
+) -> Dict[str, object]:
+    """Enumerate all miter solutions with iterative Grover and exact completion.
+
+    Each Grover round excludes witnesses already found. If bounded Boyer
+    search aborts, a deterministic reversible-oracle scan checks the remaining
+    input basis states so the returned set is complete.
+    """
+
+    n_variables = len(good.inputs)
+    n_states = 1 << n_variables
+    solutions: list[int] = []
+    search_calls = 0
+    grover_solutions = 0
+    exact_queries = 0
+
+    while len(solutions) < n_states:
+        search_calls += 1
+        result = run_grover_miter(
+            good,
+            faulty,
+            None,
+            simulator=simulator,
+            aer_method=aer_method,
+            excluded_assignments=solutions,
+        )
+        search_status = result.get("search_status")
+        if search_status == "found":
+            assignment_text = result.get("detected_assignment")
+            if not isinstance(assignment_text, str):
+                raise RuntimeError(
+                    "Grover ha riportato found senza un assegnamento."
+                )
+            if len(assignment_text) != n_variables or any(
+                bit not in "01" for bit in assignment_text
+            ):
+                raise RuntimeError(
+                    "Grover ha restituito un assegnamento non valido."
+                )
+            assignment = sum(
+                int(bit) << index
+                for index, bit in enumerate(assignment_text)
+            )
+            if (
+                assignment in solutions
+                or not evaluate_miter_assignment(
+                    good,
+                    faulty,
+                    assignment,
+                )
+            ):
+                raise RuntimeError(
+                    "Grover ha restituito un assegnamento duplicato o "
+                    "non rilevante."
+                )
+            solutions.append(assignment)
+            grover_solutions += 1
+            continue
+
+        if search_status != "aborted":
+            raise RuntimeError(
+                f"Esito Grover inatteso durante l'enumerazione: "
+                f"{search_status!r}."
+            )
+
+        remaining, exact_queries = enumerate_miter_solutions_exact_quantum(
+            good,
+            faulty,
+            excluded_assignments=solutions,
+        )
+        solutions.extend(remaining)
+        break
+
+    ordered_solutions = sorted(solutions)
+    return {
+        "solution_assignments": ordered_solutions,
+        "n_solutions": len(ordered_solutions),
+        "quantum_search_calls": search_calls,
+        "grover_solutions_found": grover_solutions,
+        "exact_completion_queries": exact_queries,
+        "completion_method": "iterative_grover_with_exact_oracle_completion",
     }
 
 

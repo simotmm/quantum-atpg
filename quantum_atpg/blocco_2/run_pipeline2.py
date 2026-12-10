@@ -14,6 +14,7 @@ if str(BLOCK_1_DIR) not in sys.path:
     sys.path.insert(0, str(BLOCK_1_DIR))
 
 from atpg_rust_bridge import RustMiter, load_miter_from_atpg_rust
+from grover import enumerate_miter_solutions_quantum
 
 from skw_analysis import analyze_skw
 from test_cube_analysis import analyze_solution_geometry, enumerate_test_cubes
@@ -72,14 +73,23 @@ def analyze_fault(
     max_secular_solutions: int,
     max_steps: int,
 ) -> dict[str, Any]:
-    if miter.solution_assignments is None:
-        raise RuntimeError(
-            "Rust non ha restituito gli assegnamenti: il Blocco 2 richiede "
-            "l'enumerazione esplicita."
-        )
-
     n_variables = len(miter.good.inputs)
-    assignments = tuple(miter.solution_assignments)
+    enumeration_start = perf_counter()
+    quantum_enumeration = enumerate_miter_solutions_quantum(
+        miter.good,
+        miter.faulty,
+    )
+    quantum_enumeration_seconds = perf_counter() - enumeration_start
+    raw_assignments = quantum_enumeration.get("solution_assignments")
+    if not isinstance(raw_assignments, list) or any(
+        not isinstance(assignment, int) or isinstance(assignment, bool)
+        for assignment in raw_assignments
+    ):
+        raise RuntimeError(
+            "L'enumerazione quantistica non ha restituito un insieme "
+            "valido di assegnamenti."
+        )
+    assignments = tuple(raw_assignments)
     cubes = enumerate_test_cubes(n_variables, assignments)
     geometry = analyze_solution_geometry(n_variables, assignments, cubes)
 
@@ -101,14 +111,22 @@ def analyze_fault(
         "fault_number": fault_number,
         "fault": miter.fault,
         "status": "analyzed",
+        "detectability": "detectable" if assignments else "undetectable",
         "miter_seconds": miter_seconds,
         "n_variables": n_variables,
         "n_positions": 1 << n_variables,
         "solution_count": len(assignments),
+        "solution_source": "iterative_grover_with_exact_quantum_completion",
         "solution_assignments": [
             _assignment_string(assignment, n_variables)
             for assignment in assignments
         ],
+        "quantum_enumeration_seconds": quantum_enumeration_seconds,
+        "quantum_enumeration": {
+            key: value
+            for key, value in quantum_enumeration.items()
+            if key != "solution_assignments"
+        },
         "test_cubes": [
             cube.to_json(miter.good.inputs)
             for cube in cubes
@@ -138,7 +156,7 @@ def _load_fault(
     miter = load_miter_from_atpg_rust(
         benchmark,
         fault_index=fault_index,
-        enumerate_solutions=True,
+        enumerate_solutions=False,
     )
     return miter, perf_counter() - start
 
@@ -292,6 +310,10 @@ def print_summary(report: dict[str, Any], output_path: Path) -> None:
         fault.get("status") == "not_observable_at_primary_outputs"
         for fault in faults
     )
+    undetectable_count = sum(
+        fault.get("detectability") == "undetectable"
+        for fault in faults
+    )
     other_count = len(faults) - analyzed_count - unobservable_count
 
     print("Riepilogo esecuzione Blocco 2")
@@ -301,6 +323,7 @@ def print_summary(report: dict[str, Any], output_path: Path) -> None:
     print(
         f"Fault riportati: {len(faults)} | "
         f"analizzati: {analyzed_count} | "
+        f"undetectable: {undetectable_count} | "
         f"non osservabili: {unobservable_count} | "
         f"altri stati: {other_count}"
     )
@@ -313,8 +336,13 @@ def print_summary(report: dict[str, Any], output_path: Path) -> None:
     print("-" * 105)
 
     for fault in faults:
-        status = fault.get("status", "sconosciuto")
-        if status == "analyzed":
+        analysis_status = fault.get("status", "sconosciuto")
+        status = (
+            fault.get("detectability", analysis_status)
+            if analysis_status == "analyzed"
+            else analysis_status
+        )
+        if analysis_status == "analyzed":
             skw = fault.get("skw", {})
             secular = skw.get("secular_prediction", {})
             simulation = skw.get("simulation", {})

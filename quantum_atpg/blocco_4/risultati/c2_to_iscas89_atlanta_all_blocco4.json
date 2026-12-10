@@ -1,7 +1,7 @@
 {
   "format_version": 1,
   "block": 4,
-  "benchmark": "C:\\Users\\Studio\\Desktop\\tesi\\atpg\\atpg_rust\\benchmarks\\converted_to_atlanta_iscas89\\c2_to_iscas89_atlanta.bench",
+  "benchmark": "C:\\Users\\by_si\\Desktop\\tesi\\atpg\\atpg_rust\\benchmarks\\converted_to_atlanta_iscas89\\c2_to_iscas89_atlanta.bench",
   "total_faults": 4,
   "faults_reported": 4,
   "faults_analyzed": 4,
@@ -23,10 +23,12 @@
         "wire": "X"
       },
       "status": "analyzed",
-      "miter_seconds": 0.1192087999661453,
+      "detectability": "detectable",
+      "miter_seconds": 0.3457715999975335,
       "n_variables": 3,
       "n_positions": 8,
       "solution_count": 5,
+      "solution_source": "iterative_grover_with_exact_quantum_completion",
       "solution_assignments": [
         "000",
         "100",
@@ -34,6 +36,14 @@
         "110",
         "111"
       ],
+      "quantum_enumeration": {
+        "n_solutions": 5,
+        "quantum_search_calls": 6,
+        "grover_solutions_found": 5,
+        "exact_completion_queries": 3,
+        "completion_method": "iterative_grover_with_exact_oracle_completion"
+      },
+      "quantum_enumeration_seconds": 2.56648590000259,
       "test_cube_count": 2,
       "test_cubes": [
         {
@@ -205,9 +215,9 @@
             "t_count_from_compiled_clifford_t_gates": 49,
             "t_count_from_rotation_synthesis_estimate": 0,
             "t_depth_estimate": 49,
-            "serial_depth_upper_bound": 66,
+            "serial_depth_upper_bound": 65,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 66,
+            "compiled_depth": 65,
             "arbitrary_rotation_count": 0
           },
           "skw": {
@@ -228,9 +238,9 @@
             "t_count_from_compiled_clifford_t_gates": 88,
             "t_count_from_rotation_synthesis_estimate": 5760,
             "t_depth_estimate": 5848,
-            "serial_depth_upper_bound": 268,
+            "serial_depth_upper_bound": 267,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 268,
+            "compiled_depth": 267,
             "arbitrary_rotation_count": 72
           }
         },
@@ -253,9 +263,9 @@
             "t_count_from_compiled_clifford_t_gates": 74,
             "t_count_from_rotation_synthesis_estimate": 3840,
             "t_depth_estimate": 3914,
-            "serial_depth_upper_bound": 183,
+            "serial_depth_upper_bound": 182,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 183,
+            "compiled_depth": 182,
             "arbitrary_rotation_count": 48,
             "coin_qubits": 2,
             "coin_directions": 4
@@ -278,9 +288,9 @@
             "t_count_from_compiled_clifford_t_gates": 88,
             "t_count_from_rotation_synthesis_estimate": 5760,
             "t_depth_estimate": 5848,
-            "serial_depth_upper_bound": 268,
+            "serial_depth_upper_bound": 267,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 268,
+            "compiled_depth": 267,
             "arbitrary_rotation_count": 72,
             "coin_qubits": 2,
             "coin_directions": 3
@@ -304,9 +314,9 @@
             "t_count_from_compiled_clifford_t_gates": 8583,
             "t_count_from_rotation_synthesis_estimate": 366080,
             "t_depth_estimate": 374663,
-            "serial_depth_upper_bound": 22258,
+            "serial_depth_upper_bound": 22257,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 22258,
+            "compiled_depth": 22257,
             "arbitrary_rotation_count": 4576,
             "coin_qubits": 2,
             "coin_directions": 3
@@ -331,15 +341,25 @@
         "wire": "X"
       },
       "status": "analyzed",
-      "miter_seconds": 0.11570969998138025,
+      "detectability": "detectable",
+      "miter_seconds": 0.3539591000007931,
       "n_variables": 3,
       "n_positions": 8,
       "solution_count": 3,
+      "solution_source": "iterative_grover_with_exact_quantum_completion",
       "solution_assignments": [
         "001",
         "101",
         "011"
       ],
+      "quantum_enumeration": {
+        "n_solutions": 3,
+        "quantum_search_calls": 4,
+        "grover_solutions_found": 3,
+        "exact_completion_queries": 5,
+        "completion_method": "iterative_grover_with_exact_oracle_completion"
+      },
+      "quantum_enumeration_seconds": 2.5514892999999574,
       "test_cube_count": 2,
       "test_cubes": [
         {
@@ -508,9 +528,9 @@
             "t_count_from_compiled_clifford_t_gates": 49,
             "t_count_from_rotation_synthesis_estimate": 0,
             "t_depth_estimate": 49,
-            "serial_depth_upper_bound": 66,
+            "serial_depth_upper_bound": 65,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 66,
+            "compiled_depth": 65,
             "arbitrary_rotation_count": 0
           },
           "skw": {
@@ -531,9 +551,9 @@
             "t_count_from_compiled_clifford_t_gates": 88,
             "t_count_from_rotation_synthesis_estimate": 5760,
             "t_depth_estimate": 5848,
-            "serial_depth_upper_bound": 268,
+            "serial_depth_upper_bound": 267,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 268,
+            "compiled_depth": 267,
             "arbitrary_rotation_count": 72
           }
         },
@@ -556,9 +576,9 @@
             "t_count_from_compiled_clifford_t_gates": 74,
             "t_count_from_rotation_synthesis_estimate": 3840,
             "t_depth_estimate": 3914,
-            "serial_depth_upper_bound": 183,
+            "serial_depth_upper_bound": 182,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 183,
+            "compiled_depth": 182,
             "arbitrary_rotation_count": 48,
             "coin_qubits": 2,
             "coin_directions": 4
@@ -581,9 +601,9 @@
             "t_count_from_compiled_clifford_t_gates": 88,
             "t_count_from_rotation_synthesis_estimate": 5760,
             "t_depth_estimate": 5848,
-            "serial_depth_upper_bound": 268,
+            "serial_depth_upper_bound": 267,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 268,
+            "compiled_depth": 267,
             "arbitrary_rotation_count": 72,
             "coin_qubits": 2,
             "coin_directions": 3
@@ -607,9 +627,9 @@
             "t_count_from_compiled_clifford_t_gates": 8583,
             "t_count_from_rotation_synthesis_estimate": 366080,
             "t_depth_estimate": 374663,
-            "serial_depth_upper_bound": 22258,
+            "serial_depth_upper_bound": 22257,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 22258,
+            "compiled_depth": 22257,
             "arbitrary_rotation_count": 4576,
             "coin_qubits": 2,
             "coin_directions": 3
@@ -634,15 +654,25 @@
         "wire": "E"
       },
       "status": "analyzed",
-      "miter_seconds": 0.1146551999845542,
+      "detectability": "detectable",
+      "miter_seconds": 0.3415603999965242,
       "n_variables": 3,
       "n_positions": 8,
       "solution_count": 3,
+      "solution_source": "iterative_grover_with_exact_quantum_completion",
       "solution_assignments": [
         "000",
         "100",
         "010"
       ],
+      "quantum_enumeration": {
+        "n_solutions": 3,
+        "quantum_search_calls": 4,
+        "grover_solutions_found": 3,
+        "exact_completion_queries": 5,
+        "completion_method": "iterative_grover_with_exact_oracle_completion"
+      },
+      "quantum_enumeration_seconds": 2.606671200002893,
       "test_cube_count": 2,
       "test_cubes": [
         {
@@ -811,9 +841,9 @@
             "t_count_from_compiled_clifford_t_gates": 63,
             "t_count_from_rotation_synthesis_estimate": 0,
             "t_depth_estimate": 63,
-            "serial_depth_upper_bound": 84,
+            "serial_depth_upper_bound": 85,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 84,
+            "compiled_depth": 85,
             "arbitrary_rotation_count": 0
           },
           "skw": {
@@ -834,9 +864,9 @@
             "t_count_from_compiled_clifford_t_gates": 102,
             "t_count_from_rotation_synthesis_estimate": 5760,
             "t_depth_estimate": 5862,
-            "serial_depth_upper_bound": 277,
+            "serial_depth_upper_bound": 278,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 277,
+            "compiled_depth": 278,
             "arbitrary_rotation_count": 72
           }
         },
@@ -859,9 +889,9 @@
             "t_count_from_compiled_clifford_t_gates": 88,
             "t_count_from_rotation_synthesis_estimate": 3840,
             "t_depth_estimate": 3928,
-            "serial_depth_upper_bound": 201,
+            "serial_depth_upper_bound": 202,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 201,
+            "compiled_depth": 202,
             "arbitrary_rotation_count": 48,
             "coin_qubits": 2,
             "coin_directions": 4
@@ -884,9 +914,9 @@
             "t_count_from_compiled_clifford_t_gates": 102,
             "t_count_from_rotation_synthesis_estimate": 5760,
             "t_depth_estimate": 5862,
-            "serial_depth_upper_bound": 277,
+            "serial_depth_upper_bound": 278,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 277,
+            "compiled_depth": 278,
             "arbitrary_rotation_count": 72,
             "coin_qubits": 2,
             "coin_directions": 3
@@ -910,9 +940,9 @@
             "t_count_from_compiled_clifford_t_gates": 8597,
             "t_count_from_rotation_synthesis_estimate": 366080,
             "t_depth_estimate": 374677,
-            "serial_depth_upper_bound": 22267,
+            "serial_depth_upper_bound": 22268,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 22267,
+            "compiled_depth": 22268,
             "arbitrary_rotation_count": 4576,
             "coin_qubits": 2,
             "coin_directions": 3
@@ -937,13 +967,23 @@
         "wire": "D"
       },
       "status": "analyzed",
-      "miter_seconds": 0.11460470000747591,
+      "detectability": "detectable",
+      "miter_seconds": 0.37680420000106096,
       "n_variables": 3,
       "n_positions": 8,
       "solution_count": 1,
+      "solution_source": "iterative_grover_with_exact_quantum_completion",
       "solution_assignments": [
         "111"
       ],
+      "quantum_enumeration": {
+        "n_solutions": 1,
+        "quantum_search_calls": 2,
+        "grover_solutions_found": 1,
+        "exact_completion_queries": 7,
+        "completion_method": "iterative_grover_with_exact_oracle_completion"
+      },
+      "quantum_enumeration_seconds": 1.8888580999991973,
       "test_cube_count": 1,
       "test_cubes": [
         {
@@ -1101,9 +1141,9 @@
             "t_count_from_compiled_clifford_t_gates": 49,
             "t_count_from_rotation_synthesis_estimate": 0,
             "t_depth_estimate": 49,
-            "serial_depth_upper_bound": 66,
+            "serial_depth_upper_bound": 65,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 66,
+            "compiled_depth": 65,
             "arbitrary_rotation_count": 0
           },
           "skw": {
@@ -1124,9 +1164,9 @@
             "t_count_from_compiled_clifford_t_gates": 88,
             "t_count_from_rotation_synthesis_estimate": 5760,
             "t_depth_estimate": 5848,
-            "serial_depth_upper_bound": 268,
+            "serial_depth_upper_bound": 267,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 268,
+            "compiled_depth": 267,
             "arbitrary_rotation_count": 72
           }
         },
@@ -1149,9 +1189,9 @@
             "t_count_from_compiled_clifford_t_gates": 74,
             "t_count_from_rotation_synthesis_estimate": 3840,
             "t_depth_estimate": 3914,
-            "serial_depth_upper_bound": 183,
+            "serial_depth_upper_bound": 182,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 183,
+            "compiled_depth": 182,
             "arbitrary_rotation_count": 48,
             "coin_qubits": 2,
             "coin_directions": 4
@@ -1174,9 +1214,9 @@
             "t_count_from_compiled_clifford_t_gates": 88,
             "t_count_from_rotation_synthesis_estimate": 5760,
             "t_depth_estimate": 5848,
-            "serial_depth_upper_bound": 268,
+            "serial_depth_upper_bound": 267,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 268,
+            "compiled_depth": 267,
             "arbitrary_rotation_count": 72,
             "coin_qubits": 2,
             "coin_directions": 3
@@ -1200,9 +1240,9 @@
             "t_count_from_compiled_clifford_t_gates": 8583,
             "t_count_from_rotation_synthesis_estimate": 366080,
             "t_depth_estimate": 374663,
-            "serial_depth_upper_bound": 22248,
+            "serial_depth_upper_bound": 22247,
             "extra_clean_ancillas_for_mcx": 0,
-            "compiled_depth": 22248,
+            "compiled_depth": 22247,
             "arbitrary_rotation_count": 4576,
             "coin_qubits": 2,
             "coin_directions": 3

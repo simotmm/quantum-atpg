@@ -1,29 +1,29 @@
-# Block 3: quantum walks with guided coins
+# Blocco 3: quantum walk con monete guidate
 
-This folder implements **Block 3** of the work plan: it compares three modifications to coined quantum walks on the hypercube using real ATPG miters:
+Questa cartella implementa il **Blocco 3** del piano di lavoro: confronta tre modifiche al quantum walk coined sull'ipercubo usando i miter ATPG reali:
 
-1. **Lackadaisical** walk, with a weighted loop direction;
-2. walk with a **static weighted coin**, with priorities derived from **SCOAP**;
-3. walk with a **position-dependent coin**, guided by miter output
-   mismatches.
+1. walk **lackadaisical**, con una direzione di loop pesata;
+2. walk con **moneta statica pesata**, con priorita' derivate da **SCOAP**;
+3. walk con **moneta dipendente dalla posizione**, guidata dai mismatch
+   d'uscita del miter.
 
-Each variant is compared over the same time window with the SKW walk from Block 2 and the exact theoretical Grover probability. The report also includes a WalkSAT baseline on the miter CNF. The quantum simulation is a classical propagation of the amplitude state; it does not execute a circuit on quantum hardware.
+Ogni variante viene confrontata, sulla stessa finestra temporale, con il walk SKW del Blocco 2 e con la probabilita' teorica esatta di Grover. Il report include inoltre un baseline WalkSAT sulla CNF del miter. La simulazione quantistica è una propagazione classica dello stato di ampiezza: non esegue un circuito su hardware quantistico.
 
-## 1. Specification and operational choices
+## 1. Specifica e scelte operative
 
-The qualitative description of the three variants does not specify the loop weight, the aggregation formula for SCOAP values, or a numerical rule for converting miter bits into directional weights. To make the code reproducible, this Block defines these choices explicitly:
+La descrizione qualitativa delle tre varianti non fissa il peso del loop, la formula di aggregazione dei valori SCOAP o una regola numerica per trasformare i bit del miter in pesi direzionali. Per rendere il codice riproducibile, questo Blocco definisce tali scelte in modo esplicito:
 
-| Coin variant | Operational choice in this code |
+| Variante moneta | Scelta operativa in questo codice |
 |---|---|
-| Lackadaisical | Default loop weight $\ell=1$, configurable via CLI |
-| Static weighted | SCOAP on both circuits; weight inversely proportional to the mean of `CC0`, `CC1`, and `CO` |
-| Guided | The signal is the number of differing outputs between the fault-free and faulty circuits; each direction receives a bias based on its increase at the neighboring vertex |
+| Lackadaisical | Loop weight $\ell=1$ come default, modificabile da CLI |
+| Statica pesata | SCOAP su entrambi i circuiti; peso inversamente proporzionale alla media di `CC0`, `CC1` e `CO` |
+| Guidata | Il segnale è il numero di uscite discordanti tra circuito corretto e guasto; ogni direzione riceve un bias in base al suo incremento sul vicino |
 
-These rules are an **operationalization** of the proposed variants, not numerical formulas specified previously. They are not interpreted as evidence of improvement: the output measures results on the analyzed instances and may show a negative outcome.
+Queste regole sono una **operazionalizzazione** delle varianti proposte, non formule numeriche prescritte in precedenza. Non vengono interpretate come evidenza di un miglioramento: l'output misura il risultato sulle istanze analizzate e puo' mostrare un esito negativo.
 
-## 2. Getting started
+## 2. Avvio
 
-From PowerShell, prepare the environment and check Rust:
+Da PowerShell, prepara l'ambiente e verifica Rust:
 
 ```powershell
 cd C:\Users\Studio\Desktop\tesi\quantum_atpg\blocco_3
@@ -33,17 +33,18 @@ cd C:\Users\Studio\Desktop\tesi\atpg\atpg_rust
 cargo test
 ```
 
-The command with no arguments uses C17, analyzes all faults, and runs all
-three variants:
+Il comando senza argomenti usa C17, analizza tutti i fault ed esegue tutte e
+tre le varianti:
 
 ```powershell
 cd C:\Users\Studio\Desktop\tesi\quantum_atpg\blocco_3
 .\venv\Scripts\python.exe .\run_pipeline3.py
 ```
 
-It produces three JSON files, one per variant, and a fourth JSON file with the final comparison in the `blocco_3\risultati\` folder. It also prints a summary.
+Produce tre JSON, uno per variante, e un quarto JSON con il confronto finale
+nella cartella `blocco_3\risultati\`. Scrive inoltre il riepilogo a schermo.
 
-To run only one variant:
+Per eseguire una variante soltanto:
 
 ```powershell
 .\venv\Scripts\python.exe .\run_pipeline3.py 17 1 --variant guided
@@ -51,18 +52,18 @@ To run only one variant:
 .\venv\Scripts\python.exe .\run_pipeline3.py 17 1 --variant lackadaisical
 ```
 
-The benchmark can be specified by its converted ISCAS number or by a `.bench` path. Faults are numbered starting at 1; if omitted, all faults in the circuit are analyzed. A fault that is unobservable at the primary outputs is reported explicitly.
+Il benchmark puo' essere indicato con il numero ISCAS convertito oppure con un percorso `.bench`. Il fault è numerato a partire da 1; se si omette, sono analizzati tutti i fault del circuito. Un fault non osservabile sulle uscite primarie è riportato esplicitamente.
 
-## 3. Common model
+## 3. Modello comune
 
-For fault $f$, the miter compares the outputs of the fault-free circuit $C$ and the faulty circuit $C_f$. The inputs are those in the reduced cone:
+Per il fault $f$, il miter confronta gli output del circuito corretto $C$ e del circuito guasto $C_f$. Gli ingressi sono quelli del cono ridotto:
 
 $$
 L=|\texttt{miter.good.inputs}|,\qquad N=2^L,\qquad
 S_f=\{x:g_f(x)=1\},\qquad K=|S_f|.
 $$
 
-The SKW marking remains the one from Block 2:
+La marcatura SKW resta quella del Blocco 2:
 
 $$
 C_{\mathrm{walk}}(x)=
@@ -74,24 +75,24 @@ C_{\mathrm{walk}}(x)=
 U_f=S\,C_f.
 $$
 
-For a normalized directional coin $|w_x\rangle$, the unmarked coin is a reflection. The flip-flop shift moves the vertex in direction $d$:
+Per una moneta direzionale normalizzata $|w_x\rangle$, la moneta non marcata è una riflessione. Lo shift flip-flop muove il vertice nella direzione $d$:
 
 $$
 S|d,x\rangle=|d,x\oplus e_d\rangle.
 $$
 
-In the numerical implementations, the state is stored as complex amplitudes `psi[x, d]`. Each iteration applies the local coin and then the shift; the report measures
+Nelle implementazioni numeriche lo stato viene memorizzato come ampiezze complesse `psi[x, d]`. Ogni iterazione applica la moneta locale, quindi lo shift; il report misura
 
 $$
 P_f(t)=\sum_{x\in S_f}\sum_d|\psi_t[x,d]|^2.
 $$
 
-The initial state for the first two variants is uniform over positions and prepared in the chosen coin state.
-For the position-dependent coin, the uniform SKW coin is instead used as the shared initial state, so that no vertex-specific information is prepared in advance.
+Lo stato iniziale per le prime due varianti è uniforme sulle posizioni e preparato nello stato della moneta scelta. 
+Per la moneta dipendente dalla posizione si usa invece la moneta uniforme SKW come stato iniziale comune, per non preparare gia' informazione specifica di ciascun vertice.
 
-## 4. Lackadaisical variant
+## 4. Variante lackadaisical
 
-An additional coin index $d=L$ represents the loop: its shift leaves the position unchanged. The parameter $\ell>0$ is the loop weight. The coin state used for reflection and initialization is
+Si aggiunge un indice di moneta $d=L$ che rappresenta il cappio: il relativo shift lascia invariata la posizione. Il parametro $\ell>0$ è il peso del loop. Lo stato di moneta usato per la riflessione e per l'inizializzazione è
 
 $$
 |w_\ell\rangle=
@@ -99,26 +100,26 @@ $$
 \left(\sum_{d=0}^{L-1}|d\rangle+\sqrt{\ell}|L\rangle\right).
 $$
 
-The coin at unmarked vertices is
+La moneta nei vertici non marcati è
 
 $$
 G_\ell=2|w_\ell\rangle\langle w_\ell|-I_{L+1}.
 $$
 
-The loop shifts to itself, while the other $L$ directions perform $x\mapsto x\oplus e_d$. The CLI uses `--loop-weight 1` by default; other values change both the reflection and the initial probability on the loop.
+Il loop viene shiftato su se stesso, mentre le altre $L$ direzioni eseguono $x\mapsto x\oplus e_d$. La CLI usa `--loop-weight 1` come default; valori diversi cambiano sia la riflessione sia la probabilita' iniziale sul loop.
 
-## 5. Static coin weighted by SCOAP
+## 5. Moneta statica pesata da SCOAP
 
-For each circuit (fault-free and faulty), the code computes the SCOAP controllability costs `CC0`, `CC1`, and observability cost `CO` on the cone wires. Primary inputs start with `CC0=CC1=1`; the standard recurrences for `AND`/`OR` gates and their complements, `NOT`/`BUF`, constants, and `XOR`/`XNOR` are applied in topological order. `CO` starts at zero at the outputs and is propagated backward, adding the costs of non-controlling values on side inputs.
+Per ogni circuito (corretto e guasto) il codice calcola i costi SCOAP di controllabilita' `CC0`, `CC1` e osservabilita' `CO` sui fili del cono. Gli ingressi primari partono da `CC0=CC1=1`; le ricorrenze standard per porte `AND`/`OR` e le loro complementate, `NOT`/`BUF`, costanti e `XOR`/`XNOR` vengono applicate in ordine topologico. `CO` parte da zero alle uscite e viene propagato all'indietro, aggiungendo i costi dei valori non-controlling degli ingressi laterali.
 
-For an input $d$, the aggregated difficulty is the mean of the six `CC0`, `CC1`, and `CO` values from both circuits:
+Per un ingresso $d$, la difficolta' aggregata è la media dei sei valori `CC0`, `CC1`, `CO` dei due circuiti:
 
 $$
 D_d=\frac{1}{6}\sum_{C'\in\{C,C_f\}}
        \big(CC0_{C'}(d)+CC1_{C'}(d)+CO_{C'}(d)\big).
 $$
 
-The weight and coin are:
+Il peso e la moneta sono:
 
 $$
 \rho_d=\frac{1}{1+D_d},\qquad
@@ -126,78 +127,78 @@ w_d=\sqrt{\frac{\rho_d}{\sum_j\rho_j}},\qquad
 G_C^w=2|w\rangle\langle w|-I_C.
 $$
 
-The same vector $|w\rangle$ is used at every vertex and initialized in the coin register; therefore, the free walk maintains the product state that is uniform over positions and has $|w\rangle$ in the coin register. If a SCOAP metric is infinite
-for a structurally unobservable input, the code replaces it, only for calculating the weights, with a finite value greater than the maximum observed value.
+Lo stesso vettore $|w\rangle$ viene usato in ogni vertice e inizializzato sul registro moneta; dunque il walk libero mantiene lo stato prodotto uniforme sulle posizioni e $|w\rangle$ sulla moneta. Se una metrica SCOAP è infinita
+per un ingresso strutturalmente non osservabile, il codice la sostituisce, solo per il calcolo dei pesi, con un valore finito maggiore del massimo osservato.
 
-The definition of `D_d` and the inverse transformation are choices made by this code: the text identifies the cone/SCOAP as a possible source of weights but does not specify this particular aggregation.
+La definizione di `D_d` e la trasformazione inversa sono scelte di questo codice: il testo indica cono/SCOAP come fonte possibile dei pesi, ma non seleziona questa particolare aggregazione.
 
-## 6. Position-guided coin
+## 6. Moneta guidata dalla posizione
 
-The miter exposes one mismatch bit for each pair of outputs. For an assignment $x$, define the classical number of mismatches:
+Il miter espone un bit di mismatch per ogni coppia di uscite. Per un assegnamento $x$, definiamo il numero classico di mismatch:
 
 $$
 m(x)=\sum_{j=1}^{q}[C_j(x)\ne C_{f,j}(x)].
 $$
 
-The ATPG condition is $m(x)>0$. For each unmarked vertex and direction $d$, the chosen directional score is:
+La condizione ATPG è $m(x)>0$. Per ogni vertice non marcato e direzione $d$, il punteggio direzionale scelto è:
 
 $$
 q_d(x)=1+\max\left(0,m(x\oplus e_d)-m(x)\right),\qquad
 w_d(x)=\sqrt{\frac{q_d(x)}{\sum_rq_r(x)}}.
 $$
 
-The unit term keeps the weight nonzero even in directions that do not increase the number of mismatches. At marked vertices, the SKW coin $-I_C$ remains active; the guided coin is used at unmarked vertices. The rows of `coin_states` are normalized even at marked vertices, although there the reflection replaces the guided coin.
-This rule is a reproducible local heuristic: no cost function or rule for quantitatively distributing the bias is specified. In particular, the miter's output mismatches are used as available signals; they are not claimed to be CNF clauses, and the runner does not claim to construct a reversible controlled circuit for the coin.
+Il termine unitario mantiene un peso non nullo anche nelle direzioni che non aumentano il numero di mismatch. Nei vertici marcati resta attiva la moneta $-I_C$ della ricerca SKW; la moneta guidata viene usata nei vertici non marcati. Le righe di `coin_states` sono normalizzate anche nei vertici marcati, sebbene in questi la riflessione sostituisca la moneta guidata.
+Questa regola è una euristica locale riproducibile: non sono definite una funzione di costo o una regola per distribuire quantitativamente il bias. In particolare, si usano i mismatch alle uscite del miter come segnali disponibili; non si afferma che siano clausole CNF o che il runner costruisca un circuito reversibile controllato per la moneta.
 
-## 7. Baselines and comparison
+## 7. Baseline e confronto
 
-For each fault and over the same window $t=0,\ldots,T$, the report compares:
+Per ogni fault e nella stessa finestra $t=0,\ldots,T$ il report confronta:
 
-- **SKW walk**: `simulate_skw` simulation reused from Block 2, using the   actual miter solutions;
-- **Grover**: probability calculated from the exact formula   $P_G(t)=\sin^2((2t+1)\theta)$, where   $\theta=\arcsin\sqrt{K/N}$;
-- **WalkSAT**: classical baseline. `walksat_baseline.py` builds a Tseitin CNF equivalent to the two circuits and the condition that at least one output differs, then runs WalkSAT with an initial assignment and random choices reproducible from the seed. It reports success, average flips, and the number of CNF variables and clauses.
+- **Walk SKW**: simulazione `simulate_skw` riusata dal Blocco 2, con le   soluzioni reali del miter;
+- **Grover**: probabilita' calcolata dalla formula esatta   $P_G(t)=\sin^2((2t+1)\theta)$, dove   $\theta=\arcsin\sqrt{K/N}$;
+- **WalkSAT**: baseline classico. `walksat_baseline.py` costruisce una CNF Tseitin equivalente ai due circuiti e alla condizione che almeno un output differisca, poi esegue WalkSAT con assegnamento iniziale e scelte casuali riproducibili dal seed. Riporta successo, flip medi e numero di variabili e clausole CNF.
 
-The quantum comparison reports the maximum probability observed within `--max-steps`; it does not compare the coins at equal gate or T-count cost (this is done in Block 4). WalkSAT results are reported in terms of success and classical flips: a WalkSAT flip does not have the same cost as a quantum iteration.
+Il confronto quantistico riporta la massima probabilita' osservata entro `--max-steps`; non confronta le monete a parita' di costo in porte o T-count (verrà fatto nel blocco 4). Il risultato WalkSAT è riportato in termini di successo e flip classici: un flip WalkSAT non ha lo stesso costo di una iterazione quantistica.
 
-## 8. Pipeline and code mapping
+## 8. Pipeline e corrispondenza col codice
 
-For each fault:
+Per ogni fault:
 
-1. `get_benchmark` resolves the circuit number or `.bench` path.
-2. `load_fault_exports` calls Rust once with    `enumerate_solutions=True`; the same miter is then reused by all variants.
-3. `enumerate_test_cubes` and `analyze_solution_geometry` reuse Block 2 to report maximal cubes and solution adjacency.
-4. `_base_fault_report` computes the SKW, Grover, and WalkSAT baselines.
-5. `main_lackadaisical`, `main_static_weighted`, or `main_guided` runs the corresponding coin and produces a report for that variant.
-6. Without `--variant`, `main` calls all three entry points, writes the three reports, and generates the comparison JSON.
+1. `get_benchmark` risolve il numero circuito o il percorso `.bench`.
+2. `load_fault_exports` esporta da Rust solo il miter con `enumerate_solutions=False`, poi usa la ricerca quantistica iterativa di Grover per ottenere l'intero insieme dei test. I test già trovati sono esclusi dai round successivi; un completamento esatto con l'oracolo reversibile copre i casi residui e certifica anche l'insieme vuoto. Lo stesso miter e lo stesso insieme quantistico sono riutilizzati da tutte le varianti.
+3. `enumerate_test_cubes` e `analyze_solution_geometry` riusano il Blocco 2 per riportare i cubi massimali e l'adiacenza delle soluzioni.
+4. `_base_fault_report` calcola i baseline SKW, Grover e WalkSAT.
+5. `main_lackadaisical`, `main_static_weighted` o `main_guided` esegue la rispettiva moneta e produce un report per variante.
+6. Senza `--variant`, `main` chiama tutti e tre i main, scrive i tre report e genera il JSON di confronto.
 
-| Operation | Code |
+| Operazione | Codice |
 |---|---|
-| Rust miter JSON export | [`atpg_rust_bridge.py`](../blocco_1/atpg_rust_bridge.py) |
-| Mismatch bit for each output | [`evaluate_miter_output_mismatches`](../blocco_1/miter_oracle.py) |
-| Test-cube enumeration and solution graph | [`test_cube_analysis.py`](../blocco_2/test_cube_analysis.py) |
-| SKW walk and Grover probability | [`skw_analysis.py`](../blocco_2/skw_analysis.py), `run_pipeline3.py` |
-| Coin states, SCOAP, and dynamics for the three variants | [`guided_walks.py`](./guided_walks.py) |
-| Tseitin CNF and WalkSAT baseline | [`walksat_baseline.py`](./walksat_baseline.py) |
-| CLI, three `main_*` functions, JSON, and summaries | [`run_pipeline3.py`](./run_pipeline3.py) |
+| Esportazione JSON del miter Rust | [`atpg_rust_bridge.py`](../blocco_1/atpg_rust_bridge.py) |
+| Bit mismatch a ogni uscita | [`evaluate_miter_output_mismatches`](../blocco_1/miter_oracle.py) |
+| Enumerazione test cube e grafo delle soluzioni | [`test_cube_analysis.py`](../blocco_2/test_cube_analysis.py) |
+| Walk SKW e probabilita' di Grover | [`skw_analysis.py`](../blocco_2/skw_analysis.py), `run_pipeline3.py` |
+| Stati coin, SCOAP e dinamica per le tre varianti | [`guided_walks.py`](./guided_walks.py) |
+| Tseitin CNF e baseline WalkSAT | [`walksat_baseline.py`](./walksat_baseline.py) |
+| CLI, tre funzioni `main_*`, JSON e riepiloghi | [`run_pipeline3.py`](./run_pipeline3.py) |
 
-## 9. CLI, limits, and JSON files
+## 9. CLI, limiti e file JSON
 
-The main options are:
+Le opzioni principali sono:
 
-| Argument | Default | Meaning |
+| Argomento | Default | Significato |
 |---|---:|---|
-| `benchmark` | `17` | ISCAS number or `.bench` path |
-| `fault` | all | Fault numbered from 1; if omitted, all faults are analyzed |
-| `--variant` | all | `lackadaisical`, `static_weighted`, or `guided` |
-| `--loop-weight` | `1.0` | Positive lackadaisical loop weight $\ell$ |
-| `--max-walk-inputs` | `12` | Above this $L$, skips the two state-vector quantum walks; analytical Grover and WalkSAT are still computed |
-| `--max-steps` | `100` | Shared maximum horizon for quantum walks and WalkSAT |
-| `--walksat-trials` | `16` | WalkSAT trials per fault |
-| `--walksat-noise` | `0.2` | Probability of choosing a random literal in the unsatisfied clause |
-| `--seed` | `0` | Seed for reproducible WalkSAT trials |
-| `--output-dir` | `blocco_3/risultati` | Folder for JSON reports |
+| `benchmark` | `17` | Numero ISCAS o percorso `.bench` |
+| `fault` | tutti | Fault numerato da 1; se omesso li analizza tutti |
+| `--variant` | tutte | `lackadaisical`, `static_weighted` o `guided` |
+| `--loop-weight` | `1.0` | Peso $\ell$ del loop lackadaisical, positivo |
+| `--max-walk-inputs` | `12` | Sopra questo $L$ salta i due quantum walk a vettore di stato; Grover analitico e WalkSAT restano calcolati |
+| `--max-steps` | `100` | Orizzonte massimo comune per quantum walk e WalkSAT |
+| `--walksat-trials` | `16` | Prove WalkSAT per fault |
+| `--walksat-noise` | `0.2` | Probabilita' di scegliere un literal casuale nella clausola insoddisfatta |
+| `--seed` | `0` | Seed per le prove WalkSAT (resa riproducibile) |
+| `--output-dir` | `blocco_3/risultati` | Cartella dei report JSON |
 
-Example for C17, fault 1, guided variant only:
+Esempio per C17, fault 1, sola variante guidata:
 
 ```powershell
 .\venv\Scripts\python.exe .\run_pipeline3.py 17 1 `
@@ -208,27 +209,28 @@ Example for C17, fault 1, guided variant only:
   --seed 7
 ```
 
-Without `--variant`, the following files are created for each fault selection:
+Senza `--variant`, per ogni selezione di fault vengono creati:
 
 - `..._lackadaisical_blocco3.json`;
 - `..._static_weighted_blocco3.json`;
 - `..._guided_blocco3.json`;
 - `..._comparison_blocco3.json`.
 
-Each variant JSON contains the configuration, fault, $L$, $N$, $K$, detecting assignments, test cubes, geometry, coin metadata, per-iteration probabilities, best probabilities for each walk, and baselines.
-The `comparison` JSON summarizes the quantum variant with the maximum probability per fault, SKW/Grover probabilities, and WalkSAT statistics.
-The on-screen summary shows the same main comparisons.
+Ogni JSON di variante contiene configurazione, fault, esito di rilevabilità (`detectable`/`undetectable`), $L$, $N$, $K$, assegnamenti di rilevamento, test cube, geometria, metadati della moneta, probabilita' per iterazione, migliori probabilita' per walk e i baseline.
+Il JSON `comparison` riassume la variante quantistica con probabilita' massima per fault, le probabilita' SKW/Grover e le statistiche WalkSAT.
+Il riepilogo a schermo mostra i medesimi confronti principali.
 
-Rust limits explicit enumeration to cones with at most 20 inputs. The default of 12 inputs is a configurable practical limit for the memory and runtime of the two exact quantum walks; above the threshold, the corresponding fields report
-`walk_input_limit`, while the Grover formula and WalkSAT baseline are still computed.
-The simulation does not include the reversible miter circuit's ancilla.
+Il completamento quantistico dell'insieme dei test può richiedere fino a
+$2^L$ interrogazioni. Il default di 12 ingressi è un limite pratico configurabile per la memoria e il tempo dei due quantum walk esatti; sopra soglia i relativi campi riportano
+`walk_input_limit`, mentre la formula di Grover e il baseline WalkSAT continuano a essere calcolati. 
+La simulazione non include le ancilla del circuito reversibile del miter.
 
-## 10. Tests
+## 10. Test
 
-From the `blocco_3` folder:
+Dalla cartella `blocco_3`:
 
 ```powershell
 .\venv\Scripts\python.exe -m unittest discover -s .\tests -v
 ```
 
-The tests verify coin normalization and dynamics, the orientation of the guided bias, output mismatches, equivalence between the Tseitin CNF projection and the ATPG predicate, and the CLI defaults.
+I test verificano normalizzazione e dinamica delle monete, orientamento del bias guidato, mismatch d'uscita, equivalenza della proiezione della CNF Tseitin al predicato ATPG e opzioni predefinite della CLI.

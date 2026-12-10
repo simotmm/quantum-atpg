@@ -2,7 +2,7 @@
   "format_version": 1,
   "block": 3,
   "report_type": "variant_comparison",
-  "benchmark": "C:\\Users\\by_si\\Desktop\\tesi quantum atpg\\atpg\\atpg_rust\\benchmarks\\converted_to_atlanta_iscas89\\c17_to_iscas89_atlanta.bench",
+  "benchmark": "C:\\Users\\by_si\\Desktop\\tesi\\atpg\\atpg_rust\\benchmarks\\converted_to_atlanta_iscas89\\c17_to_iscas89_atlanta.bench",
   "total_faults": 16,
   "variants": [
     "lackadaisical",

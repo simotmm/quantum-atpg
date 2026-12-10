@@ -21,6 +21,7 @@ for import_dir in (BLOCK_1_DIR, BLOCK_2_DIR):
         sys.path.insert(0, str(import_dir))
 
 from atpg_rust_bridge import RustMiter, load_miter_from_atpg_rust
+from grover import enumerate_miter_solutions_quantum
 from guided_walks import (
     guided_coin_states,
     lackadaisical_coin_state,
@@ -42,6 +43,9 @@ class FaultExport:
     miter_seconds: float | None
     status: str
     reason: str | None = None
+    solution_assignments: tuple[int, ...] | None = None
+    quantum_enumeration: dict[str, object] | None = None
+    quantum_enumeration_seconds: float | None = None
 
 
 def get_benchmark(circuit_or_path: str) -> Path:
@@ -96,9 +100,32 @@ def _load_one_fault(benchmark: Path, fault_index: int) -> tuple[RustMiter, float
     miter = load_miter_from_atpg_rust(
         benchmark,
         fault_index=fault_index,
-        enumerate_solutions=True,
+        enumerate_solutions=False,
     )
     return miter, perf_counter() - start
+
+
+def _enumerate_fault_solutions(
+    miter: RustMiter,
+) -> tuple[tuple[int, ...], dict[str, object], float]:
+    start = perf_counter()
+    result = enumerate_miter_solutions_quantum(miter.good, miter.faulty)
+    elapsed = perf_counter() - start
+    raw_assignments = result.get("solution_assignments")
+    if not isinstance(raw_assignments, list) or any(
+        not isinstance(assignment, int) or isinstance(assignment, bool)
+        for assignment in raw_assignments
+    ):
+        raise RuntimeError(
+            "L'enumerazione quantistica non ha restituito un insieme "
+            "valido di assegnamenti."
+        )
+    metadata = {
+        key: value
+        for key, value in result.items()
+        if key != "solution_assignments"
+    }
+    return tuple(raw_assignments), metadata, elapsed
 
 
 def load_fault_exports(
@@ -125,8 +152,19 @@ def load_fault_exports(
             )
         else:
             total_faults = miter.total_faults
+            assignments, enumeration, enumeration_seconds = (
+                _enumerate_fault_solutions(miter)
+            )
             exports.append(
-                FaultExport(fault_number, miter, elapsed, "exported")
+                FaultExport(
+                    fault_number,
+                    miter,
+                    elapsed,
+                    "exported",
+                    solution_assignments=assignments,
+                    quantum_enumeration=enumeration,
+                    quantum_enumeration_seconds=enumeration_seconds,
+                )
             )
         return total_faults, exports
 
@@ -154,8 +192,19 @@ def load_fault_exports(
             raise
 
         total_faults = miter.total_faults
+        assignments, enumeration, enumeration_seconds = (
+            _enumerate_fault_solutions(miter)
+        )
         exports.append(
-            FaultExport(fault_index + 1, miter, elapsed, "exported")
+            FaultExport(
+                fault_index + 1,
+                miter,
+                elapsed,
+                "exported",
+                solution_assignments=assignments,
+                quantum_enumeration=enumeration,
+                quantum_enumeration_seconds=enumeration_seconds,
+            )
         )
         fault_index += 1
 
@@ -212,12 +261,12 @@ def _base_fault_report(
         }
 
     miter = export.miter
-    if miter.solution_assignments is None:
+    if export.solution_assignments is None:
         raise RuntimeError(
-            "Rust non ha restituito gli assegnamenti: il Blocco 3 richiede "
-            "l'enumerazione esplicita."
+            "Il fault non contiene il risultato dell'enumerazione "
+            "quantistica."
         )
-    assignments = tuple(miter.solution_assignments)
+    assignments = export.solution_assignments
     n_variables = len(miter.good.inputs)
     cubes = enumerate_test_cubes(n_variables, assignments)
     geometry = analyze_solution_geometry(n_variables, assignments, cubes)
@@ -225,14 +274,18 @@ def _base_fault_report(
         "fault_number": export.fault_number,
         "fault": miter.fault,
         "status": "analyzed",
+        "detectability": "detectable" if assignments else "undetectable",
         "miter_seconds": export.miter_seconds,
         "n_variables": n_variables,
         "n_positions": 1 << n_variables,
         "solution_count": len(assignments),
+        "solution_source": "iterative_grover_with_exact_quantum_completion",
         "solution_assignments": [
             _assignment_string(value, n_variables)
             for value in assignments
         ],
+        "quantum_enumeration": export.quantum_enumeration,
+        "quantum_enumeration_seconds": export.quantum_enumeration_seconds,
         "test_cubes": [
             cube.to_json(miter.good.inputs)
             for cube in cubes
@@ -285,10 +338,10 @@ def _variant_result(
         return report
 
     miter = export.miter
-    if miter is None or miter.solution_assignments is None:
+    if miter is None or export.solution_assignments is None:
         raise RuntimeError("Esportazione miter incompleta.")
     n_variables = len(miter.good.inputs)
-    assignments = tuple(miter.solution_assignments)
+    assignments = export.solution_assignments
 
     if variant == "lackadaisical":
         coin = lackadaisical_coin_state(n_variables, args.loop_weight)
@@ -432,10 +485,10 @@ def print_variant_summary(
     )
     print(f"Risultati JSON: {output_path}")
     print(
-        f"{'Fault':>5} {'K':>5} {'Iter. best':>11} {'P walk':>10} "
+        f"{'Fault':>5} {'K':>5} {'Esito':<12} {'Iter. best':>11} {'P walk':>10} "
         f"{'P SKW':>10} {'P Grover':>10} {'WalkSAT':>9}"
     )
-    print("-" * 72)
+    print("-" * 86)
     for fault in report["faults"]:
         if fault.get("status") != "analyzed":
             print(f"{fault.get('fault_number', '-'):>5} {fault.get('status')}")
@@ -451,6 +504,7 @@ def print_variant_summary(
         print(
             f"{fault['fault_number']:>5} "
             f"{fault['solution_count']:>5} "
+            f"{fault['detectability']:<12} "
             f"{str(walk.get('best_iteration', 'N/D')):>11} "
             f"{_format_probability(walk_probability):>10} "
             f"{_format_probability(skw_probability):>10} "

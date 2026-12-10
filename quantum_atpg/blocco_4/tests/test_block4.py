@@ -3,6 +3,7 @@ from __future__ import annotations
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 from qiskit.quantum_info import Statevector
@@ -33,7 +34,8 @@ from resource_estimation import (
     equal_t_budget_comparison,
     estimate_fault_resources,
 )
-from run_pipeline4 import get_arguments
+from run_pipeline3 import FaultExport
+from run_pipeline4 import _analyze_fault, get_arguments
 
 
 class ResourceEstimationTests(unittest.TestCase):
@@ -66,6 +68,118 @@ class ResourceEstimationTests(unittest.TestCase):
             self.assertGreater(resources["t_count_estimate"], 0)
             self.assertGreater(resources["serial_depth_upper_bound"], 0)
 
+    def test_nary_xor_cnf_workspace_is_used_by_walk_compilation_and_estimation(self):
+        circuit = BooleanCircuit(
+            ("a", "b", "c"),
+            (LogicGate("XOR", ("a", "b", "c"), "y"),),
+            ("y",),
+        )
+        workspace = required_miter_ancillas(circuit, circuit)
+        coin_state = np.array(
+            [1 / np.sqrt(3), 1 / np.sqrt(3), 1 / np.sqrt(3), 0.0]
+        )
+
+        walk = _build_walk_step(
+            circuit,
+            circuit,
+            "static_weighted",
+            coin_state,
+            n_directions=3,
+        )
+        state = Statevector.from_instruction(walk)
+        work_start = 3 + 2
+        work_mask = (1 << workspace) - 1
+        dirty_work_probability = sum(
+            probability
+            for basis_state, probability in enumerate(state.probabilities())
+            if ((basis_state >> work_start) & work_mask) != 0
+        )
+
+        report = estimate_fault_resources(circuit, circuit)
+        self.assertEqual(workspace, 6)
+        self.assertEqual(walk.num_qubits, 3 + 2 + workspace)
+        self.assertAlmostEqual(float(dirty_work_probability), 0.0)
+        self.assertEqual(
+            report["common"]["miter_workspace_qubits"],
+            workspace,
+        )
+
+    def test_analysis_uses_quantum_assignments_from_fault_export(self):
+        miter = SimpleNamespace(
+            good=self.good,
+            faulty=self.faulty,
+            fault={"wire": "N1", "stuck_at": 0},
+        )
+        export = FaultExport(
+            1,
+            miter,
+            0.0,
+            "exported",
+            solution_assignments=(1, 2),
+            quantum_enumeration={
+                "quantum_search_calls": 3,
+                "exact_completion_queries": 2,
+            },
+            quantum_enumeration_seconds=0.1,
+        )
+
+        report = _analyze_fault(
+            export,
+            max_steps=2,
+            max_walk_inputs=0,
+            max_compile_inputs=0,
+            loop_weight=1.0,
+            rotation_precision=1e-8,
+        )
+
+        self.assertEqual(report["solution_count"], 2)
+        self.assertEqual(report["solution_assignments"], ["10", "01"])
+        self.assertEqual(
+            report["solution_source"],
+            "iterative_grover_with_exact_quantum_completion",
+        )
+        self.assertEqual(
+            report["quantum_enumeration"]["quantum_search_calls"],
+            3,
+        )
+
+    def test_undetectable_fault_is_reported_without_t_budget_division(self):
+        identical = BooleanCircuit(
+            ("a", "b"),
+            (),
+            ("a",),
+        )
+        miter = SimpleNamespace(
+            good=identical,
+            faulty=identical,
+            fault={"wire": "a", "stuck_at": 0},
+        )
+        export = FaultExport(
+            1,
+            miter,
+            0.0,
+            "exported",
+            solution_assignments=(),
+        )
+
+        report = _analyze_fault(
+            export,
+            max_steps=2,
+            max_walk_inputs=2,
+            max_compile_inputs=0,
+            loop_weight=1.0,
+            rotation_precision=1e-8,
+        )
+
+        self.assertEqual(report["status"], "analyzed")
+        self.assertEqual(report["detectability"], "undetectable")
+        self.assertEqual(report["solution_count"], 0)
+        self.assertEqual(report["test_cube_count"], 0)
+        self.assertEqual(
+            report["equal_t_budget_comparison"]["status"],
+            "unavailable_zero_grover_t_count",
+        )
+
     def test_equal_t_budget_limits_iterations_by_step_cost(self):
         result = equal_t_budget_comparison(
             {
@@ -84,6 +198,25 @@ class ResourceEstimationTests(unittest.TestCase):
         self.assertEqual(
             result["by_algorithm"]["guided"]["best_success_probability"],
             0.6,
+        )
+
+    def test_equal_t_budget_handles_zero_t_cost_variants(self):
+        result = equal_t_budget_comparison(
+            {
+                "grover": [0.2, 0.5],
+                "free_variant": [0.1, 0.3, 0.7],
+            },
+            {"grover": 2, "free_variant": 0},
+            max_reference_steps=1,
+        )
+
+        self.assertEqual(
+            result["by_algorithm"]["free_variant"]["steps_within_budget"],
+            2,
+        )
+        self.assertEqual(
+            result["by_algorithm"]["free_variant"]["best_success_probability"],
+            0.7,
         )
 
     def test_qiskit_compiles_a_complete_iteration_for_each_coin(self):

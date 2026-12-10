@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "benchmark": "C:\\Users\\by_si\\Desktop\\tesi quantum atpg\\atpg\\atpg_rust\\benchmarks\\converted_to_atlanta_iscas89\\c17_to_iscas89_atlanta.bench",
+  "benchmark": "C:\\Users\\by_si\\Desktop\\tesi\\atpg\\atpg_rust\\benchmarks\\converted_to_atlanta_iscas89\\c17_to_iscas89_atlanta.bench",
   "total_faults": 16,
   "faults_reported": 16,
   "faults": [
@@ -13,7 +13,7 @@
         "wire": "N23"
       },
       "status": "analyzed",
-      "miter_seconds": 0.43068810016848147,
+      "miter_seconds": 0.31727479999972275,
       "n_variables": 4,
       "n_positions": 16,
       "solution_count": 9,
@@ -148,7 +148,7 @@
         "wire": "N23"
       },
       "status": "analyzed",
-      "miter_seconds": 0.39427959988825023,
+      "miter_seconds": 0.2981851000004099,
       "n_variables": 4,
       "n_positions": 16,
       "solution_count": 7,
@@ -262,7 +262,7 @@
         "wire": "N16"
       },
       "status": "analyzed",
-      "miter_seconds": 0.395534300012514,
+      "miter_seconds": 0.2982830000037211,
       "n_variables": 4,
       "n_positions": 16,
       "solution_count": 3,
@@ -402,7 +402,7 @@
         "wire": "N19"
       },
       "status": "analyzed",
-      "miter_seconds": 0.3917944000568241,
+      "miter_seconds": 0.3212746000062907,
       "n_variables": 4,
       "n_positions": 16,
       "solution_count": 3,
@@ -542,7 +542,7 @@
         "wire": "N11"
       },
       "status": "analyzed",
-      "miter_seconds": 0.4017554000020027,
+      "miter_seconds": 0.3024087000012514,
       "n_variables": 4,
       "n_positions": 16,
       "solution_count": 2,
@@ -656,7 +656,7 @@
         "wire": "N22"
       },
       "status": "analyzed",
-      "miter_seconds": 0.4022255998570472,
+      "miter_seconds": 0.3205057000013767,
       "n_variables": 4,
       "n_positions": 16,
       "solution_count": 9,
@@ -807,7 +807,7 @@
         "wire": "N22"
       },
       "status": "analyzed",
-      "miter_seconds": 0.38943209988065064,
+      "miter_seconds": 0.3076269000011962,
       "n_variables": 4,
       "n_positions": 16,
       "solution_count": 7,
@@ -963,7 +963,7 @@
         "wire": "N16"
       },
       "status": "analyzed",
-      "miter_seconds": 0.40362580004148185,
+      "miter_seconds": 0.30619620000652503,
       "n_variables": 4,
       "n_positions": 16,
       "solution_count": 5,
@@ -1124,7 +1124,7 @@
         "wire": "N10"
       },
       "status": "analyzed",
-      "miter_seconds": 0.39625460002571344,
+      "miter_seconds": 0.30772560000332305,
       "n_variables": 4,
       "n_positions": 16,
       "solution_count": 3,
@@ -1264,7 +1264,7 @@
         "wire": "N3"
       },
       "status": "analyzed",
-      "miter_seconds": 0.3870971000287682,
+      "miter_seconds": 0.3013608000037493,
       "n_variables": 4,
       "n_positions": 16,
       "solution_count": 2,
@@ -1378,7 +1378,7 @@
         "wire": "N16"
       },
       "status": "analyzed",
-      "miter_seconds": 0.40267089987173676,
+      "miter_seconds": 0.30344390000391286,
       "n_variables": 5,
       "n_positions": 32,
       "solution_count": 19,
@@ -1609,7 +1609,7 @@
         "wire": "N16"
       },
       "status": "analyzed",
-      "miter_seconds": 0.39169370010495186,
+      "miter_seconds": 0.30901360000279965,
       "n_variables": 5,
       "n_positions": 32,
       "solution_count": 11,
@@ -1875,7 +1875,7 @@
         "wire": "N11"
       },
       "status": "analyzed",
-      "miter_seconds": 0.40093080000951886,
+      "miter_seconds": 0.30771549999917625,
       "n_variables": 5,
       "n_positions": 32,
       "solution_count": 4,
@@ -2016,7 +2016,7 @@
         "wire": "N11"
       },
       "status": "analyzed",
-      "miter_seconds": 0.38931660004891455,
+      "miter_seconds": 0.29524830000445945,
       "n_variables": 5,
       "n_positions": 32,
       "solution_count": 18,
@@ -2196,7 +2196,7 @@
         "wire": "N11"
       },
       "status": "analyzed",
-      "miter_seconds": 0.39330300013534725,
+      "miter_seconds": 0.333303799998248,
       "n_variables": 5,
       "n_positions": 32,
       "solution_count": 6,
@@ -2405,7 +2405,7 @@
         "wire": "N3"
       },
       "status": "analyzed",
-      "miter_seconds": 0.39271970000118017,
+      "miter_seconds": 0.30014159999700496,
       "n_variables": 5,
       "n_positions": 32,
       "solution_count": 6,

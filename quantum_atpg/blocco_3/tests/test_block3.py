@@ -3,6 +3,8 @@ from __future__ import annotations
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import numpy as np
 
@@ -25,7 +27,13 @@ from miter_oracle import (
     LogicGate,
     evaluate_miter_output_mismatches,
 )
-from run_pipeline3 import get_arguments
+from run_pipeline3 import (
+    FaultExport,
+    _base_fault_report,
+    _load_one_fault,
+    get_arguments,
+    load_fault_exports,
+)
 from walksat_baseline import miter_to_cnf, run_miter_walksat
 
 
@@ -41,6 +49,89 @@ class GuidedWalkTests(unittest.TestCase):
             (LogicGate("CONST0", (), "zero"),),
             ("zero",),
         )
+
+    def test_fault_loader_never_requests_rust_solution_enumeration(self):
+        benchmark = Path("c17.bench")
+        miter = SimpleNamespace(total_faults=1)
+
+        with patch(
+            "run_pipeline3.load_miter_from_atpg_rust",
+            return_value=miter,
+        ) as load_miter:
+            loaded, _ = _load_one_fault(benchmark, 0)
+
+        self.assertIs(loaded, miter)
+        load_miter.assert_called_once_with(
+            benchmark,
+            fault_index=0,
+            enumerate_solutions=False,
+        )
+
+    def test_fault_exports_attach_quantum_solution_assignments(self):
+        miter = SimpleNamespace(
+            good=self.good,
+            faulty=self.faulty,
+            total_faults=1,
+        )
+        quantum_result = {
+            "solution_assignments": [1],
+            "n_solutions": 1,
+            "quantum_search_calls": 2,
+            "grover_solutions_found": 1,
+            "exact_completion_queries": 1,
+            "completion_method": "iterative_grover_with_exact_oracle_completion",
+        }
+
+        with (
+            patch(
+                "run_pipeline3.load_miter_from_atpg_rust",
+                return_value=miter,
+            ) as load_miter,
+            patch(
+                "run_pipeline3.enumerate_miter_solutions_quantum",
+                return_value=quantum_result,
+            ),
+        ):
+            _, exports = load_fault_exports(Path("c17.bench"), 1)
+
+        load_miter.assert_called_once_with(
+            Path("c17.bench"),
+            fault_index=0,
+            enumerate_solutions=False,
+        )
+        self.assertEqual(exports[0].solution_assignments, (1,))
+        self.assertEqual(
+            exports[0].quantum_enumeration["quantum_search_calls"],
+            2,
+        )
+
+    def test_empty_quantum_solution_set_is_reported_as_undetectable(self):
+        identical = BooleanCircuit(
+            ("a", "b"),
+            (LogicGate("AND", ("a", "b"), "y"),),
+            ("y",),
+        )
+        miter = SimpleNamespace(
+            good=identical,
+            faulty=identical,
+            fault={"wire": "N1", "stuck_at": 0},
+        )
+        export = FaultExport(
+            1,
+            miter,
+            0.0,
+            "exported",
+            solution_assignments=(),
+            quantum_enumeration={},
+            quantum_enumeration_seconds=0.0,
+        )
+
+        report = _base_fault_report(export, 2, 4, 2, 0.2, 0)
+
+        self.assertEqual(report["status"], "analyzed")
+        self.assertEqual(report["detectability"], "undetectable")
+        self.assertEqual(report["solution_count"], 0)
+        self.assertEqual(report["test_cubes"], [])
 
     def test_miter_exposes_each_output_mismatch(self):
         self.assertEqual(

@@ -8,6 +8,7 @@ from typing import Any
 from miter_oracle import (
     BooleanCircuit,
     LogicGate,
+    build_miter_cnf,
     required_miter_ancillas,
 )
 
@@ -149,23 +150,19 @@ def _add_miter_phase_oracle(
     good: BooleanCircuit,
     faulty: BooleanCircuit,
 ) -> None:
-    for circuit in (good, faulty):
-        for gate in circuit.gates:
-            _add_boolean_gate(budget, gate)
-
-    n_outputs = len(good.outputs)
-    budget.cx += 2 * n_outputs
-    budget.x += 2 * n_outputs
-    budget.add_mcx(n_outputs)
-
+    cnf = build_miter_cnf(good, faulty)
+    for gate in cnf.computation_gates:
+        _add_boolean_gate(budget, gate)
+    detection_symbols = tuple(
+        cnf.variable_symbols[variable_id - 1]
+        for variable_id in cnf.detection_clause
+    )
+    detection_gate = LogicGate("OR", detection_symbols, "cnf_detected")
+    _add_boolean_gate(budget, detection_gate)
     budget.z += 1
-
-    budget.add_mcx(n_outputs)
-    budget.x += 2 * n_outputs
-    budget.cx += 2 * n_outputs
-    for circuit in (faulty, good):
-        for gate in reversed(circuit.gates):
-            _add_boolean_gate(budget, gate)
+    _add_boolean_gate(budget, detection_gate)
+    for gate in reversed(cnf.computation_gates):
+        _add_boolean_gate(budget, gate)
 
 
 def _add_mcz(
@@ -359,7 +356,7 @@ def estimate_fault_resources(
 
     return {
         "model": (
-            "reversible miter from BooleanCircuit plus logical X/CX/CCX, "
+            "Tseitin miter CNF projected onto primary inputs plus logical X/CX/CCX, "
             "state-preparation rotation, and flip-flop shift estimates"
         ),
         "assumptions": {
@@ -384,8 +381,8 @@ def estimate_fault_resources(
                 "up to c-1 internal controls"
             ),
             "miter_oracle": (
-                "each reversible gate output uses a fresh miter ancilla; "
-                "compute, output mismatch, phase marking, and uncompute"
+                "CNF auxiliary variables are reversibly computed from primary "
+                "inputs; mark the output-difference clause and uncompute"
             ),
         },
         "common": common,
@@ -403,10 +400,19 @@ def equal_t_budget_comparison(
         raise ValueError("max_reference_steps deve essere non negativo.")
     if "grover" not in probabilities or "grover" not in t_counts:
         raise ValueError("Il confronto richiede la baseline Grover.")
-    if any(value <= 0 for value in t_counts.values()):
-        raise ValueError("I T-count per passo devono essere positivi.")
+    if any(value < 0 for value in t_counts.values()):
+        raise ValueError("I T-count per passo non possono essere negativi.")
 
-    budget = max_reference_steps * t_counts["grover"]
+    reference_t_count = t_counts["grover"]
+    if reference_t_count == 0:
+        return {
+            "status": "unavailable_zero_grover_t_count",
+            "budget_t_count": 0,
+            "reference_steps": max_reference_steps,
+            "by_algorithm": {},
+        }
+
+    budget = max_reference_steps * reference_t_count
     result: dict[str, Any] = {
         "budget_t_count": budget,
         "reference_steps": max_reference_steps,
@@ -415,9 +421,14 @@ def equal_t_budget_comparison(
     for name, curve in probabilities.items():
         if not curve:
             continue
-        affordable_steps = min(
-            len(curve) - 1,
-            budget // t_counts[name],
+        algorithm_t_count = t_counts[name]
+        affordable_steps = (
+            len(curve) - 1
+            if algorithm_t_count == 0
+            else min(
+                len(curve) - 1,
+                budget // algorithm_t_count,
+            )
         )
         best_probability = max(curve[: affordable_steps + 1])
         result["by_algorithm"][name] = {

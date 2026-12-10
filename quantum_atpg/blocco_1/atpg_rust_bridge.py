@@ -201,6 +201,8 @@ def load_miter_from_atpg_rust(
     """Invoke Rust and adapt its JSON export.
 
     fault_index is zero-based.
+    enumerate_solutions is retained for manual diagnostics only; pipeline
+    entry points must always leave it disabled.
     """
 
     netlist = Path(netlist_path).expanduser().resolve()
@@ -286,9 +288,8 @@ def run_grover_miter_from_atpg_rust(
     simulator: str = "aer",
     aer_method: str = "statevector",
     rust_manifest: str | Path | None = None,
-    enumerate_solutions: bool = False,
 ) -> Dict[str, object]:
-    """Export a Rust fault miter and run Grover."""
+    """Export only the miter from Rust and run Grover without enumerating."""
 
     from grover import run_grover_miter
 
@@ -296,7 +297,7 @@ def run_grover_miter_from_atpg_rust(
         netlist_path,
         fault_index,
         rust_manifest,
-        enumerate_solutions,
+        enumerate_solutions=False,
     )
 
     result = run_grover_miter(
@@ -319,9 +320,8 @@ def run_skw_miter_from_atpg_rust(
     simulator: str = "aer",
     aer_method: str = "statevector",
     rust_manifest: str | Path | None = None,
-    enumerate_solutions: bool = False,
 ) -> Dict[str, object]:
-    """Export a Rust fault miter and run SKW."""
+    """Export only the miter from Rust and run SKW without enumerating."""
 
     from qw_skw import run_skw_miter
 
@@ -329,7 +329,7 @@ def run_skw_miter_from_atpg_rust(
         netlist_path,
         fault_index,
         rust_manifest,
-        enumerate_solutions,
+        enumerate_solutions=False,
     )
 
     result = run_skw_miter(
