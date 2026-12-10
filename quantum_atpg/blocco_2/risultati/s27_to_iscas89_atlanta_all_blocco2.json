@@ -1,0 +1,3497 @@
+{
+  "format_version": 1,
+  "refresh_status": "not_regenerated_in_current_validation",
+  "refresh_note": "Pre-existing report retained; full all-fault regeneration did not finish within the validation window.",
+  "benchmark": "C:\\Users\\Studio\\Desktop\\tesi\\atpg\\atpg_rust\\benchmarks\\converted_to_atlanta_iscas89\\s27_to_iscas89_atlanta.bench",
+  "total_faults": 13,
+  "faults_reported": 13,
+  "faults": [
+    {
+      "fault_number": 1,
+      "fault": {
+        "index": 0,
+        "site": null,
+        "stuck_at": 0,
+        "wire": "G8"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.1567018000059761,
+      "n_variables": 6,
+      "n_positions": 64,
+      "solution_count": 7,
+      "solution_assignments": [
+        "000010",
+        "010010",
+        "011010",
+        "000011",
+        "010011",
+        "001011",
+        "011011"
+      ],
+      "test_cubes": [
+        {
+          "pattern": "0--011",
+          "dimension": 2,
+          "size": 4,
+          "dont_care_inputs": [
+            "G1",
+            "G3"
+          ]
+        },
+        {
+          "pattern": "0-001-",
+          "dimension": 2,
+          "size": 4,
+          "dont_care_inputs": [
+            "G1",
+            "G7"
+          ]
+        },
+        {
+          "pattern": "01-01-",
+          "dimension": 2,
+          "size": 4,
+          "dont_care_inputs": [
+            "G3",
+            "G7"
+          ]
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 7,
+          "undirected_edges": 9,
+          "connected_components": 1,
+          "isolated_vertices": 0,
+          "average_degree": 2.5714285714285716,
+          "degree_distribution": {
+            "2": 3,
+            "3": 4
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 3,
+          "dimension_distribution": {
+            "2": 3
+          },
+          "overlapping_cube_pairs": 3,
+          "adjacent_cube_pairs": 3
+        }
+      },
+      "skw": {
+        "secular_prediction": {
+          "status": "solved",
+          "roots": [
+            {
+              "phase": -2.806854127682386,
+              "marked_uniform_overlap": 0.046349154600837626
+            },
+            {
+              "phase": -2.2467568631926076,
+              "marked_uniform_overlap": 0.23883318083832006
+            },
+            {
+              "phase": -2.2238634198791916,
+              "marked_uniform_overlap": 7.704890611904304e-32
+            },
+            {
+              "phase": -2.1053344820603392,
+              "marked_uniform_overlap": 0.058392446800322725
+            },
+            {
+              "phase": -1.8935126373348163,
+              "marked_uniform_overlap": 0.9517116096279069
+            },
+            {
+              "phase": -1.8486495950843667,
+              "marked_uniform_overlap": 3.227758864328878e-32
+            },
+            {
+              "phase": -1.784602870071236,
+              "marked_uniform_overlap": 0.10936722073737759
+            },
+            {
+              "phase": -1.7382444060145859,
+              "marked_uniform_overlap": 2.330451041517194e-32
+            },
+            {
+              "phase": -1.647049316122382,
+              "marked_uniform_overlap": 0.0340009513398932
+            },
+            {
+              "phase": -1.494543337467411,
+              "marked_uniform_overlap": 0.9937014643071462
+            },
+            {
+              "phase": -1.4033482475752073,
+              "marked_uniform_overlap": 1.5108433086462305e-31
+            },
+            {
+              "phase": -1.3569897835185576,
+              "marked_uniform_overlap": 0.029299402414578953
+            },
+            {
+              "phase": -1.2929430585054265,
+              "marked_uniform_overlap": 1.74775627679666e-33
+            },
+            {
+              "phase": -1.2480800162549772,
+              "marked_uniform_overlap": 0.0034510198360884693
+            },
+            {
+              "phase": -1.0362581715294539,
+              "marked_uniform_overlap": 0.9896591057705854
+            },
+            {
+              "phase": -0.917729233710602,
+              "marked_uniform_overlap": 1.301940453170934e-31
+            },
+            {
+              "phase": -0.894835790397186,
+              "marked_uniform_overlap": 0.0034300308908620986
+            },
+            {
+              "phase": -0.3347385259074068,
+              "marked_uniform_overlap": 0.9897885607117595
+            },
+            {
+              "phase": 0.3347385259074068,
+              "marked_uniform_overlap": 0.9897885607117599
+            },
+            {
+              "phase": 0.894835790397186,
+              "marked_uniform_overlap": 0.0034300308908621
+            },
+            {
+              "phase": 0.917729233710602,
+              "marked_uniform_overlap": 3.776786672884864e-32
+            },
+            {
+              "phase": 1.0362581715294539,
+              "marked_uniform_overlap": 0.9896591057705869
+            },
+            {
+              "phase": 1.2480800162549772,
+              "marked_uniform_overlap": 0.003451019836088476
+            },
+            {
+              "phase": 1.2929430585054265,
+              "marked_uniform_overlap": 6.24939873415005e-36
+            },
+            {
+              "phase": 1.3569897835185576,
+              "marked_uniform_overlap": 0.02929940241457886
+            },
+            {
+              "phase": 1.4033482475752073,
+              "marked_uniform_overlap": 1.2391452661929552e-32
+            },
+            {
+              "phase": 1.494543337467411,
+              "marked_uniform_overlap": 0.9937014643071462
+            },
+            {
+              "phase": 1.647049316122382,
+              "marked_uniform_overlap": 0.03400095133989334
+            },
+            {
+              "phase": 1.7382444060145859,
+              "marked_uniform_overlap": 6.936130129816761e-33
+            },
+            {
+              "phase": 1.784602870071236,
+              "marked_uniform_overlap": 0.10936722073737755
+            },
+            {
+              "phase": 1.8486495950843667,
+              "marked_uniform_overlap": 3.7155899195121486e-33
+            },
+            {
+              "phase": 1.893512637334816,
+              "marked_uniform_overlap": 0.9517116096279067
+            },
+            {
+              "phase": 2.1053344820603392,
+              "marked_uniform_overlap": 0.058392446800322656
+            },
+            {
+              "phase": 2.2238634198791916,
+              "marked_uniform_overlap": 1.7017936851372386e-30
+            },
+            {
+              "phase": 2.2467568631926076,
+              "marked_uniform_overlap": 0.23883318083831995
+            },
+            {
+              "phase": 2.806854127682386,
+              "marked_uniform_overlap": 0.0463491546008375
+            }
+          ],
+          "first_positive_phase": 0.3347385259074068,
+          "predicted_iterations": 5,
+          "effective_lambda": 3.9045110727716414,
+          "predicted_success_probability": 0.2561140130895169,
+          "prediction_note": "Il tempo usa la prima fase positiva; la probabilita' e' l'approssimazione di primo ordine p ~= 1/Lambda."
+        },
+        "simulation": {
+          "steps_simulated": 10,
+          "best_iteration_in_window": 4,
+          "best_success_probability_in_window": 0.48763288751714673,
+          "success_probability_at_predicted_iteration": 0.26546782121627793
+        }
+      }
+    },
+    {
+      "fault_number": 2,
+      "fault": {
+        "index": 1,
+        "site": null,
+        "stuck_at": 1,
+        "wire": "G8"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.12753459997475147,
+      "n_variables": 6,
+      "n_positions": 64,
+      "solution_count": 21,
+      "solution_assignments": [
+        "000000",
+        "100000",
+        "010000",
+        "110000",
+        "011000",
+        "111000",
+        "100010",
+        "110010",
+        "111010",
+        "000001",
+        "100001",
+        "010001",
+        "110001",
+        "001001",
+        "101001",
+        "011001",
+        "111001",
+        "100011",
+        "110011",
+        "101011",
+        "111011"
+      ],
+      "test_cubes": [
+        {
+          "pattern": "---001",
+          "dimension": 3,
+          "size": 8,
+          "dont_care_inputs": [
+            "G0",
+            "G1",
+            "G3"
+          ]
+        },
+        {
+          "pattern": "--000-",
+          "dimension": 3,
+          "size": 8,
+          "dont_care_inputs": [
+            "G0",
+            "G1",
+            "G7"
+          ]
+        },
+        {
+          "pattern": "-1-00-",
+          "dimension": 3,
+          "size": 8,
+          "dont_care_inputs": [
+            "G0",
+            "G3",
+            "G7"
+          ]
+        },
+        {
+          "pattern": "1--0-1",
+          "dimension": 3,
+          "size": 8,
+          "dont_care_inputs": [
+            "G1",
+            "G3",
+            "G6"
+          ]
+        },
+        {
+          "pattern": "1-00--",
+          "dimension": 3,
+          "size": 8,
+          "dont_care_inputs": [
+            "G1",
+            "G6",
+            "G7"
+          ]
+        },
+        {
+          "pattern": "11-0--",
+          "dimension": 3,
+          "size": 8,
+          "dont_care_inputs": [
+            "G3",
+            "G6",
+            "G7"
+          ]
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 21,
+          "undirected_edges": 41,
+          "connected_components": 1,
+          "isolated_vertices": 0,
+          "average_degree": 3.9047619047619047,
+          "degree_distribution": {
+            "3": 6,
+            "4": 11,
+            "5": 4
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 6,
+          "dimension_distribution": {
+            "3": 6
+          },
+          "overlapping_cube_pairs": 15,
+          "adjacent_cube_pairs": 15
+        }
+      },
+      "skw": {
+        "secular_prediction": {
+          "status": "solved",
+          "roots": [
+            {
+              "phase": -2.613064546317486,
+              "marked_uniform_overlap": 0.013856490630524987
+            },
+            {
+              "phase": -2.23230472785583,
+              "marked_uniform_overlap": 0.06214306644675184
+            },
+            {
+              "phase": -2.175294762659804,
+              "marked_uniform_overlap": 0.046703873767784045
+            },
+            {
+              "phase": -2.1207290439960103,
+              "marked_uniform_overlap": 1.7808389779936697e-33
+            },
+            {
+              "phase": -2.103169081700293,
+              "marked_uniform_overlap": 9.511131900445504e-33
+            },
+            {
+              "phase": -1.9879623670816402,
+              "marked_uniform_overlap": 0.0048305792459346596
+            },
+            {
+              "phase": -1.8893823436727546,
+              "marked_uniform_overlap": 0.2739280079778417
+            },
+            {
+              "phase": -1.8633436891189072,
+              "marked_uniform_overlap": 0.09445721457758414
+            },
+            {
+              "phase": -1.8514934698482803,
+              "marked_uniform_overlap": 2.9139721376500405e-30
+            },
+            {
+              "phase": -1.7914874244294223,
+              "marked_uniform_overlap": 5.879454717751865e-31
+            },
+            {
+              "phase": -1.7612420050894357,
+              "marked_uniform_overlap": 2.0973438652679675e-31
+            },
+            {
+              "phase": -1.7382444060145859,
+              "marked_uniform_overlap": 3.086499021379028e-33
+            },
+            {
+              "phase": -1.7249536166046324,
+              "marked_uniform_overlap": 0.03076047790996714
+            },
+            {
+              "phase": -1.7052891620802928,
+              "marked_uniform_overlap": 0.03334060915025098
+            },
+            {
+              "phase": -1.6271338827400634,
+              "marked_uniform_overlap": 1.7381964279751962e-30
+            },
+            {
+              "phase": -1.5856209239825265,
+              "marked_uniform_overlap": 0.055011931325815104
+            },
+            {
+              "phase": -1.5559717296072666,
+              "marked_uniform_overlap": 0.7924519065560096
+            },
+            {
+              "phase": -1.5144587708497301,
+              "marked_uniform_overlap": 3.0050537202747523e-31
+            },
+            {
+              "phase": -1.4363034915095008,
+              "marked_uniform_overlap": 0.043837331440715444
+            },
+            {
+              "phase": -1.4166390369851607,
+              "marked_uniform_overlap": 0.29178503072257644
+            },
+            {
+              "phase": -1.4033482475752073,
+              "marked_uniform_overlap": 3.0257201582481945e-33
+            },
+            {
+              "phase": -1.3803506485003574,
+              "marked_uniform_overlap": 9.324362675102632e-32
+            },
+            {
+              "phase": -1.3501052291603708,
+              "marked_uniform_overlap": 7.706775943049377e-32
+            },
+            {
+              "phase": -1.2900991837415128,
+              "marked_uniform_overlap": 2.441093854719822e-31
+            },
+            {
+              "phase": -1.2782489644708863,
+              "marked_uniform_overlap": 0.023929970260355968
+            },
+            {
+              "phase": -1.2522103099170385,
+              "marked_uniform_overlap": 0.059190627530192656
+            },
+            {
+              "phase": -1.153630286508153,
+              "marked_uniform_overlap": 0.9393300498033312
+            },
+            {
+              "phase": -1.0384235718895005,
+              "marked_uniform_overlap": 2.929422717266061e-31
+            },
+            {
+              "phase": -1.0208636095937833,
+              "marked_uniform_overlap": 8.905451186014755e-32
+            },
+            {
+              "phase": -0.9662978909299897,
+              "marked_uniform_overlap": 0.010989031906981033
+            },
+            {
+              "phase": -0.9092879257339637,
+              "marked_uniform_overlap": 0.071299755248842
+            },
+            {
+              "phase": -0.5285281072723076,
+              "marked_uniform_overlap": 0.9388276783103531
+            },
+            {
+              "phase": 0.5285281072723074,
+              "marked_uniform_overlap": 0.938827678310352
+            },
+            {
+              "phase": 0.9092879257339634,
+              "marked_uniform_overlap": 0.07129975524884205
+            },
+            {
+              "phase": 0.9662978909299895,
+              "marked_uniform_overlap": 0.010989031906981016
+            },
+            {
+              "phase": 1.0208636095937833,
+              "marked_uniform_overlap": 2.161538859232698e-31
+            },
+            {
+              "phase": 1.0384235718895005,
+              "marked_uniform_overlap": 6.933527948921004e-31
+            },
+            {
+              "phase": 1.153630286508153,
+              "marked_uniform_overlap": 0.9393300498033327
+            },
+            {
+              "phase": 1.2522103099170385,
+              "marked_uniform_overlap": 0.05919062753019274
+            },
+            {
+              "phase": 1.2782489644708863,
+              "marked_uniform_overlap": 0.023929970260356113
+            },
+            {
+              "phase": 1.2900991837415128,
+              "marked_uniform_overlap": 5.01093684565203e-31
+            },
+            {
+              "phase": 1.3501052291603708,
+              "marked_uniform_overlap": 5.567177388331983e-32
+            },
+            {
+              "phase": 1.3803506485003574,
+              "marked_uniform_overlap": 2.394415038628059e-31
+            },
+            {
+              "phase": 1.4033482475752073,
+              "marked_uniform_overlap": 3.0818934625747896e-31
+            },
+            {
+              "phase": 1.4166390369851607,
+              "marked_uniform_overlap": 0.29178503072257633
+            },
+            {
+              "phase": 1.4363034915095008,
+              "marked_uniform_overlap": 0.04383733144071579
+            },
+            {
+              "phase": 1.5144587708497297,
+              "marked_uniform_overlap": 2.115023813988157e-31
+            },
+            {
+              "phase": 1.5559717296072666,
+              "marked_uniform_overlap": 0.7924519065560102
+            },
+            {
+              "phase": 1.5856209239825265,
+              "marked_uniform_overlap": 0.05501193132581387
+            },
+            {
+              "phase": 1.6271338827400634,
+              "marked_uniform_overlap": 5.324794882466789e-34
+            },
+            {
+              "phase": 1.7052891620802928,
+              "marked_uniform_overlap": 0.03334060915025055
+            },
+            {
+              "phase": 1.7249536166046324,
+              "marked_uniform_overlap": 0.0307604779099671
+            },
+            {
+              "phase": 1.7382444060145859,
+              "marked_uniform_overlap": 5.566656176192547e-32
+            },
+            {
+              "phase": 1.7612420050894357,
+              "marked_uniform_overlap": 1.4741416725068218e-33
+            },
+            {
+              "phase": 1.7914874244294223,
+              "marked_uniform_overlap": 2.1240069749500967e-32
+            },
+            {
+              "phase": 1.8514934698482803,
+              "marked_uniform_overlap": 1.2374397902648887e-30
+            },
+            {
+              "phase": 1.8633436891189068,
+              "marked_uniform_overlap": 0.09445721457758417
+            },
+            {
+              "phase": 1.8893823436727546,
+              "marked_uniform_overlap": 0.2739280079778427
+            },
+            {
+              "phase": 1.9879623670816402,
+              "marked_uniform_overlap": 0.00483057924593474
+            },
+            {
+              "phase": 2.103169081700293,
+              "marked_uniform_overlap": 5.8318491747207835e-33
+            },
+            {
+              "phase": 2.1207290439960103,
+              "marked_uniform_overlap": 3.9000187175286452e-31
+            },
+            {
+              "phase": 2.175294762659804,
+              "marked_uniform_overlap": 0.04670387376778406
+            },
+            {
+              "phase": 2.23230472785583,
+              "marked_uniform_overlap": 0.062143066446750946
+            },
+            {
+              "phase": 2.613064546317486,
+              "marked_uniform_overlap": 0.013856490630524923
+            }
+          ],
+          "first_positive_phase": 0.5285281072723074,
+          "predicted_iterations": 3,
+          "effective_lambda": 4.698542242522655,
+          "predicted_success_probability": 0.21283196965855058,
+          "prediction_note": "Il tempo usa la prima fase positiva; la probabilita' e' l'approssimazione di primo ordine p ~= 1/Lambda."
+        },
+        "simulation": {
+          "steps_simulated": 10,
+          "best_iteration_in_window": 9,
+          "best_success_probability_in_window": 0.6855869036217257,
+          "success_probability_at_predicted_iteration": 0.34664351851851855
+        }
+      }
+    },
+    {
+      "fault_number": 3,
+      "fault": {
+        "index": 2,
+        "site": null,
+        "stuck_at": 1,
+        "wire": "G14"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.12440140004036948,
+      "n_variables": 6,
+      "n_positions": 64,
+      "solution_count": 7,
+      "solution_assignments": [
+        "100010",
+        "110010",
+        "111010",
+        "100011",
+        "110011",
+        "101011",
+        "111011"
+      ],
+      "test_cubes": [
+        {
+          "pattern": "1--011",
+          "dimension": 2,
+          "size": 4,
+          "dont_care_inputs": [
+            "G1",
+            "G3"
+          ]
+        },
+        {
+          "pattern": "1-001-",
+          "dimension": 2,
+          "size": 4,
+          "dont_care_inputs": [
+            "G1",
+            "G7"
+          ]
+        },
+        {
+          "pattern": "11-01-",
+          "dimension": 2,
+          "size": 4,
+          "dont_care_inputs": [
+            "G3",
+            "G7"
+          ]
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 7,
+          "undirected_edges": 9,
+          "connected_components": 1,
+          "isolated_vertices": 0,
+          "average_degree": 2.5714285714285716,
+          "degree_distribution": {
+            "2": 3,
+            "3": 4
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 3,
+          "dimension_distribution": {
+            "2": 3
+          },
+          "overlapping_cube_pairs": 3,
+          "adjacent_cube_pairs": 3
+        }
+      },
+      "skw": {
+        "secular_prediction": {
+          "status": "solved",
+          "roots": [
+            {
+              "phase": -2.806854127682386,
+              "marked_uniform_overlap": 0.046349154600837626
+            },
+            {
+              "phase": -2.2467568631926076,
+              "marked_uniform_overlap": 0.23883318083832006
+            },
+            {
+              "phase": -2.2238634198791916,
+              "marked_uniform_overlap": 7.704890611904304e-32
+            },
+            {
+              "phase": -2.1053344820603392,
+              "marked_uniform_overlap": 0.058392446800322725
+            },
+            {
+              "phase": -1.8935126373348163,
+              "marked_uniform_overlap": 0.9517116096279069
+            },
+            {
+              "phase": -1.8486495950843667,
+              "marked_uniform_overlap": 3.227758864328878e-32
+            },
+            {
+              "phase": -1.784602870071236,
+              "marked_uniform_overlap": 0.10936722073737759
+            },
+            {
+              "phase": -1.7382444060145859,
+              "marked_uniform_overlap": 2.330451041517194e-32
+            },
+            {
+              "phase": -1.647049316122382,
+              "marked_uniform_overlap": 0.0340009513398932
+            },
+            {
+              "phase": -1.494543337467411,
+              "marked_uniform_overlap": 0.9937014643071462
+            },
+            {
+              "phase": -1.4033482475752073,
+              "marked_uniform_overlap": 1.5108433086462305e-31
+            },
+            {
+              "phase": -1.3569897835185576,
+              "marked_uniform_overlap": 0.029299402414578953
+            },
+            {
+              "phase": -1.2929430585054265,
+              "marked_uniform_overlap": 1.74775627679666e-33
+            },
+            {
+              "phase": -1.2480800162549772,
+              "marked_uniform_overlap": 0.0034510198360884693
+            },
+            {
+              "phase": -1.0362581715294539,
+              "marked_uniform_overlap": 0.9896591057705854
+            },
+            {
+              "phase": -0.917729233710602,
+              "marked_uniform_overlap": 1.301940453170934e-31
+            },
+            {
+              "phase": -0.894835790397186,
+              "marked_uniform_overlap": 0.0034300308908620986
+            },
+            {
+              "phase": -0.3347385259074068,
+              "marked_uniform_overlap": 0.9897885607117595
+            },
+            {
+              "phase": 0.3347385259074068,
+              "marked_uniform_overlap": 0.9897885607117599
+            },
+            {
+              "phase": 0.894835790397186,
+              "marked_uniform_overlap": 0.0034300308908621
+            },
+            {
+              "phase": 0.917729233710602,
+              "marked_uniform_overlap": 3.776786672884864e-32
+            },
+            {
+              "phase": 1.0362581715294539,
+              "marked_uniform_overlap": 0.9896591057705869
+            },
+            {
+              "phase": 1.2480800162549772,
+              "marked_uniform_overlap": 0.003451019836088476
+            },
+            {
+              "phase": 1.2929430585054265,
+              "marked_uniform_overlap": 6.24939873415005e-36
+            },
+            {
+              "phase": 1.3569897835185576,
+              "marked_uniform_overlap": 0.02929940241457886
+            },
+            {
+              "phase": 1.4033482475752073,
+              "marked_uniform_overlap": 1.2391452661929552e-32
+            },
+            {
+              "phase": 1.494543337467411,
+              "marked_uniform_overlap": 0.9937014643071462
+            },
+            {
+              "phase": 1.647049316122382,
+              "marked_uniform_overlap": 0.03400095133989334
+            },
+            {
+              "phase": 1.7382444060145859,
+              "marked_uniform_overlap": 6.936130129816761e-33
+            },
+            {
+              "phase": 1.784602870071236,
+              "marked_uniform_overlap": 0.10936722073737755
+            },
+            {
+              "phase": 1.8486495950843667,
+              "marked_uniform_overlap": 3.7155899195121486e-33
+            },
+            {
+              "phase": 1.893512637334816,
+              "marked_uniform_overlap": 0.9517116096279067
+            },
+            {
+              "phase": 2.1053344820603392,
+              "marked_uniform_overlap": 0.058392446800322656
+            },
+            {
+              "phase": 2.2238634198791916,
+              "marked_uniform_overlap": 1.7017936851372386e-30
+            },
+            {
+              "phase": 2.2467568631926076,
+              "marked_uniform_overlap": 0.23883318083831995
+            },
+            {
+              "phase": 2.806854127682386,
+              "marked_uniform_overlap": 0.0463491546008375
+            }
+          ],
+          "first_positive_phase": 0.3347385259074068,
+          "predicted_iterations": 5,
+          "effective_lambda": 3.9045110727716414,
+          "predicted_success_probability": 0.2561140130895169,
+          "prediction_note": "Il tempo usa la prima fase positiva; la probabilita' e' l'approssimazione di primo ordine p ~= 1/Lambda."
+        },
+        "simulation": {
+          "steps_simulated": 10,
+          "best_iteration_in_window": 4,
+          "best_success_probability_in_window": 0.48763288751714673,
+          "success_probability_at_predicted_iteration": 0.26546782121627793
+        }
+      }
+    },
+    {
+      "fault_number": 4,
+      "fault": {
+        "index": 3,
+        "site": null,
+        "stuck_at": 0,
+        "wire": "G17"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.12752870004624128,
+      "n_variables": 6,
+      "n_positions": 64,
+      "solution_count": 53,
+      "solution_assignments": [
+        "000000",
+        "100000",
+        "010000",
+        "110000",
+        "011000",
+        "111000",
+        "000100",
+        "100100",
+        "010100",
+        "110100",
+        "001100",
+        "101100",
+        "011100",
+        "111100",
+        "100010",
+        "110010",
+        "111010",
+        "000110",
+        "100110",
+        "010110",
+        "110110",
+        "001110",
+        "101110",
+        "011110",
+        "111110",
+        "000001",
+        "100001",
+        "010001",
+        "110001",
+        "001001",
+        "101001",
+        "011001",
+        "111001",
+        "000101",
+        "100101",
+        "010101",
+        "110101",
+        "001101",
+        "101101",
+        "011101",
+        "111101",
+        "100011",
+        "110011",
+        "101011",
+        "111011",
+        "000111",
+        "100111",
+        "010111",
+        "110111",
+        "001111",
+        "101111",
+        "011111",
+        "111111"
+      ],
+      "test_cubes": [
+        {
+          "pattern": "----01",
+          "dimension": 4,
+          "size": 16,
+          "dont_care_inputs": [
+            "G0",
+            "G1",
+            "G3",
+            "G5"
+          ]
+        },
+        {
+          "pattern": "--0-0-",
+          "dimension": 4,
+          "size": 16,
+          "dont_care_inputs": [
+            "G0",
+            "G1",
+            "G5",
+            "G7"
+          ]
+        },
+        {
+          "pattern": "-1--0-",
+          "dimension": 4,
+          "size": 16,
+          "dont_care_inputs": [
+            "G0",
+            "G3",
+            "G5",
+            "G7"
+          ]
+        },
+        {
+          "pattern": "1----1",
+          "dimension": 4,
+          "size": 16,
+          "dont_care_inputs": [
+            "G1",
+            "G3",
+            "G5",
+            "G6"
+          ]
+        },
+        {
+          "pattern": "1-0---",
+          "dimension": 4,
+          "size": 16,
+          "dont_care_inputs": [
+            "G1",
+            "G5",
+            "G6",
+            "G7"
+          ]
+        },
+        {
+          "pattern": "11----",
+          "dimension": 4,
+          "size": 16,
+          "dont_care_inputs": [
+            "G3",
+            "G5",
+            "G6",
+            "G7"
+          ]
+        },
+        {
+          "pattern": "---1--",
+          "dimension": 5,
+          "size": 32,
+          "dont_care_inputs": [
+            "G0",
+            "G1",
+            "G3",
+            "G6",
+            "G7"
+          ]
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 53,
+          "undirected_edges": 142,
+          "connected_components": 1,
+          "isolated_vertices": 0,
+          "average_degree": 5.3584905660377355,
+          "degree_distribution": {
+            "4": 6,
+            "5": 22,
+            "6": 25
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 7,
+          "dimension_distribution": {
+            "4": 6,
+            "5": 1
+          },
+          "overlapping_cube_pairs": 21,
+          "adjacent_cube_pairs": 21
+        }
+      },
+      "skw": {
+        "secular_prediction": {
+          "status": "solved",
+          "roots": [
+            {
+              "phase": -2.1196787885461186,
+              "marked_uniform_overlap": 0.015325099728742655
+            },
+            {
+              "phase": -1.8973659245749275,
+              "marked_uniform_overlap": 0.021819611220794958
+            },
+            {
+              "phase": -1.7382444060145863,
+              "marked_uniform_overlap": 5.181891063886968e-31
+            },
+            {
+              "phase": -1.6884231759953927,
+              "marked_uniform_overlap": 0.022924858583470587
+            },
+            {
+              "phase": -1.4531694775944008,
+              "marked_uniform_overlap": 0.1182932197644798
+            },
+            {
+              "phase": -1.4033482475752077,
+              "marked_uniform_overlap": 7.234181763742882e-31
+            },
+            {
+              "phase": -1.2442267290148634,
+              "marked_uniform_overlap": 0.026056991097036596
+            },
+            {
+              "phase": -1.0219138650436745,
+              "marked_uniform_overlap": 0.45674321276736946
+            },
+            {
+              "phase": 1.0219138650436745,
+              "marked_uniform_overlap": 0.4567432127673702
+            },
+            {
+              "phase": 1.2442267290148634,
+              "marked_uniform_overlap": 0.02605699109703604
+            },
+            {
+              "phase": 1.4033482475752068,
+              "marked_uniform_overlap": 4.875299490676792e-31
+            },
+            {
+              "phase": 1.4531694775944008,
+              "marked_uniform_overlap": 0.1182932197644798
+            },
+            {
+              "phase": 1.6884231759953927,
+              "marked_uniform_overlap": 0.022924858583470417
+            },
+            {
+              "phase": 1.7382444060145859,
+              "marked_uniform_overlap": 2.4443012904079594e-33
+            },
+            {
+              "phase": 1.8973659245749288,
+              "marked_uniform_overlap": 0.021819611220795444
+            },
+            {
+              "phase": 2.1196787885461195,
+              "marked_uniform_overlap": 0.01532509972874259
+            }
+          ],
+          "first_positive_phase": 1.0219138650436745,
+          "predicted_iterations": 2,
+          "effective_lambda": 3.1719570915002695,
+          "predicted_success_probability": 0.3152627766244533,
+          "prediction_note": "Il tempo usa la prima fase positiva; la probabilita' e' l'approssimazione di primo ordine p ~= 1/Lambda."
+        },
+        "simulation": {
+          "steps_simulated": 10,
+          "best_iteration_in_window": 8,
+          "best_success_probability_in_window": 0.8510848193437313,
+          "success_probability_at_predicted_iteration": 0.8119212962962965
+        }
+      }
+    },
+    {
+      "fault_number": 5,
+      "fault": {
+        "index": 4,
+        "site": null,
+        "stuck_at": 1,
+        "wire": "G17"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.1276302000042051,
+      "n_variables": 6,
+      "n_positions": 64,
+      "solution_count": 11,
+      "solution_assignments": [
+        "001000",
+        "101000",
+        "000010",
+        "010010",
+        "001010",
+        "101010",
+        "011010",
+        "000011",
+        "010011",
+        "001011",
+        "011011"
+      ],
+      "test_cubes": [
+        {
+          "pattern": "-010-0",
+          "dimension": 2,
+          "size": 4,
+          "dont_care_inputs": [
+            "G0",
+            "G6"
+          ]
+        },
+        {
+          "pattern": "0--01-",
+          "dimension": 3,
+          "size": 8,
+          "dont_care_inputs": [
+            "G1",
+            "G3",
+            "G7"
+          ]
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 11,
+          "undirected_edges": 16,
+          "connected_components": 1,
+          "isolated_vertices": 0,
+          "average_degree": 2.909090909090909,
+          "degree_distribution": {
+            "2": 3,
+            "3": 7,
+            "5": 1
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 2,
+          "dimension_distribution": {
+            "2": 1,
+            "3": 1
+          },
+          "overlapping_cube_pairs": 1,
+          "adjacent_cube_pairs": 1
+        }
+      },
+      "skw": {
+        "secular_prediction": {
+          "status": "solved",
+          "roots": [
+            {
+              "phase": -2.724998022453331,
+              "marked_uniform_overlap": 0.012057011277023648
+            },
+            {
+              "phase": -2.2803540537264952,
+              "marked_uniform_overlap": 0.01555209049924936
+            },
+            {
+              "phase": -2.253375688494242,
+              "marked_uniform_overlap": 8.965066121008948e-32
+            },
+            {
+              "phase": -2.2238634198791916,
+              "marked_uniform_overlap": 1.934224232526638e-32
+            },
+            {
+              "phase": -2.1398570525860183,
+              "marked_uniform_overlap": 0.0016447870026175433
+            },
+            {
+              "phase": -2.065789209316467,
+              "marked_uniform_overlap": 0.06919889892271254
+            },
+            {
+              "phase": -1.8878054917022533,
+              "marked_uniform_overlap": 0.17529252572703588
+            },
+            {
+              "phase": -1.8664493167248661,
+              "marked_uniform_overlap": 0.11416477583675912
+            },
+            {
+              "phase": -1.8486495950843667,
+              "marked_uniform_overlap": 5.19245242116975e-33
+            },
+            {
+              "phase": -1.7882373533722324,
+              "marked_uniform_overlap": 1.817796776459243e-32
+            },
+            {
+              "phase": -1.7490131040155608,
+              "marked_uniform_overlap": 0.009256650433018427
+            },
+            {
+              "phase": -1.7382444060145863,
+              "marked_uniform_overlap": 1.3327435215159672e-31
+            },
+            {
+              "phase": -1.6578465593310634,
+              "marked_uniform_overlap": 0.12318432661599614
+            },
+            {
+              "phase": -1.6181451037666688,
+              "marked_uniform_overlap": 0.06465797030497643
+            },
+            {
+              "phase": -1.5234475498231244,
+              "marked_uniform_overlap": 0.8109987283320473
+            },
+            {
+              "phase": -1.4837460942587302,
+              "marked_uniform_overlap": 0.06720722725250453
+            },
+            {
+              "phase": -1.4033482475752073,
+              "marked_uniform_overlap": 7.973139321175489e-31
+            },
+            {
+              "phase": -1.3925795495742324,
+              "marked_uniform_overlap": 0.15037315493867467
+            },
+            {
+              "phase": -1.3533553002175607,
+              "marked_uniform_overlap": 1.1468714331669096e-32
+            },
+            {
+              "phase": -1.2929430585054265,
+              "marked_uniform_overlap": 8.147633464193471e-33
+            },
+            {
+              "phase": -1.275143336864927,
+              "marked_uniform_overlap": 0.011871100210806129
+            },
+            {
+              "phase": -1.2537871618875398,
+              "marked_uniform_overlap": 0.07452403640988231
+            },
+            {
+              "phase": -1.0758034442733266,
+              "marked_uniform_overlap": 0.885305368065627
+            },
+            {
+              "phase": -1.0017356010037748,
+              "marked_uniform_overlap": 0.00819603042139038
+            },
+            {
+              "phase": -0.917729233710602,
+              "marked_uniform_overlap": 1.9451892438311082e-32
+            },
+            {
+              "phase": -0.8882169650955514,
+              "marked_uniform_overlap": 7.673438594593488e-31
+            },
+            {
+              "phase": -0.8612385998632983,
+              "marked_uniform_overlap": 0.09325674333343383
+            },
+            {
+              "phase": -0.41659463113646245,
+              "marked_uniform_overlap": 0.9371456905348362
+            },
+            {
+              "phase": 0.41659463113646245,
+              "marked_uniform_overlap": 0.9371456905348353
+            },
+            {
+              "phase": 0.8612385998632983,
+              "marked_uniform_overlap": 0.09325674333343383
+            },
+            {
+              "phase": 0.8882169650955514,
+              "marked_uniform_overlap": 3.071856682599856e-31
+            },
+            {
+              "phase": 0.917729233710602,
+              "marked_uniform_overlap": 1.5139088300737368e-31
+            },
+            {
+              "phase": 1.0017356010037748,
+              "marked_uniform_overlap": 0.008196030421390273
+            },
+            {
+              "phase": 1.0758034442733266,
+              "marked_uniform_overlap": 0.8853053680656265
+            },
+            {
+              "phase": 1.2537871618875398,
+              "marked_uniform_overlap": 0.07452403640988203
+            },
+            {
+              "phase": 1.2751433368649274,
+              "marked_uniform_overlap": 0.011871100210806236
+            },
+            {
+              "phase": 1.2929430585054265,
+              "marked_uniform_overlap": 1.385947806427405e-31
+            },
+            {
+              "phase": 1.3533553002175607,
+              "marked_uniform_overlap": 1.0828106845601073e-31
+            },
+            {
+              "phase": 1.3925795495742324,
+              "marked_uniform_overlap": 0.15037315493867523
+            },
+            {
+              "phase": 1.4033482475752073,
+              "marked_uniform_overlap": 2.2475075829529874e-31
+            },
+            {
+              "phase": 1.4837460942587302,
+              "marked_uniform_overlap": 0.06720722725250501
+            },
+            {
+              "phase": 1.5234475498231244,
+              "marked_uniform_overlap": 0.8109987283320478
+            },
+            {
+              "phase": 1.6181451037666688,
+              "marked_uniform_overlap": 0.06465797030497736
+            },
+            {
+              "phase": 1.657846559331063,
+              "marked_uniform_overlap": 0.12318432661599696
+            },
+            {
+              "phase": 1.7382444060145859,
+              "marked_uniform_overlap": 2.3604678880896062e-32
+            },
+            {
+              "phase": 1.7490131040155608,
+              "marked_uniform_overlap": 0.009256650433018454
+            },
+            {
+              "phase": 1.7882373533722324,
+              "marked_uniform_overlap": 1.2415601408759072e-31
+            },
+            {
+              "phase": 1.8486495950843667,
+              "marked_uniform_overlap": 1.1739446084575222e-31
+            },
+            {
+              "phase": 1.8664493167248661,
+              "marked_uniform_overlap": 0.11416477583675848
+            },
+            {
+              "phase": 1.8878054917022533,
+              "marked_uniform_overlap": 0.17529252572703716
+            },
+            {
+              "phase": 2.065789209316467,
+              "marked_uniform_overlap": 0.06919889892271215
+            },
+            {
+              "phase": 2.1398570525860183,
+              "marked_uniform_overlap": 0.001644787002617559
+            },
+            {
+              "phase": 2.2238634198791916,
+              "marked_uniform_overlap": 4.930549928817841e-32
+            },
+            {
+              "phase": 2.253375688494242,
+              "marked_uniform_overlap": 9.134950694654946e-32
+            },
+            {
+              "phase": 2.2803540537264952,
+              "marked_uniform_overlap": 0.015552090499249674
+            },
+            {
+              "phase": 2.724998022453331,
+              "marked_uniform_overlap": 0.012057011277023699
+            }
+          ],
+          "first_positive_phase": 0.41659463113646245,
+          "predicted_iterations": 4,
+          "effective_lambda": 3.961369606525083,
+          "predicted_success_probability": 0.252437944278873,
+          "prediction_note": "Il tempo usa la prima fase positiva; la probabilita' e' l'approssimazione di primo ordine p ~= 1/Lambda."
+        },
+        "simulation": {
+          "steps_simulated": 10,
+          "best_iteration_in_window": 4,
+          "best_success_probability_in_window": 0.49343421353452205,
+          "success_probability_at_predicted_iteration": 0.49343421353452205
+        }
+      }
+    },
+    {
+      "fault_number": 6,
+      "fault": {
+        "index": 5,
+        "site": null,
+        "stuck_at": 0,
+        "wire": "G11"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.12822279997635633,
+      "n_variables": 6,
+      "n_positions": 64,
+      "solution_count": 11,
+      "solution_assignments": [
+        "001000",
+        "101000",
+        "000010",
+        "010010",
+        "001010",
+        "101010",
+        "011010",
+        "000011",
+        "010011",
+        "001011",
+        "011011"
+      ],
+      "test_cubes": [
+        {
+          "pattern": "-010-0",
+          "dimension": 2,
+          "size": 4,
+          "dont_care_inputs": [
+            "G0",
+            "G6"
+          ]
+        },
+        {
+          "pattern": "0--01-",
+          "dimension": 3,
+          "size": 8,
+          "dont_care_inputs": [
+            "G1",
+            "G3",
+            "G7"
+          ]
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 11,
+          "undirected_edges": 16,
+          "connected_components": 1,
+          "isolated_vertices": 0,
+          "average_degree": 2.909090909090909,
+          "degree_distribution": {
+            "2": 3,
+            "3": 7,
+            "5": 1
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 2,
+          "dimension_distribution": {
+            "2": 1,
+            "3": 1
+          },
+          "overlapping_cube_pairs": 1,
+          "adjacent_cube_pairs": 1
+        }
+      },
+      "skw": {
+        "secular_prediction": {
+          "status": "solved",
+          "roots": [
+            {
+              "phase": -2.724998022453331,
+              "marked_uniform_overlap": 0.012057011277023648
+            },
+            {
+              "phase": -2.2803540537264952,
+              "marked_uniform_overlap": 0.01555209049924936
+            },
+            {
+              "phase": -2.253375688494242,
+              "marked_uniform_overlap": 8.965066121008948e-32
+            },
+            {
+              "phase": -2.2238634198791916,
+              "marked_uniform_overlap": 1.934224232526638e-32
+            },
+            {
+              "phase": -2.1398570525860183,
+              "marked_uniform_overlap": 0.0016447870026175433
+            },
+            {
+              "phase": -2.065789209316467,
+              "marked_uniform_overlap": 0.06919889892271254
+            },
+            {
+              "phase": -1.8878054917022533,
+              "marked_uniform_overlap": 0.17529252572703588
+            },
+            {
+              "phase": -1.8664493167248661,
+              "marked_uniform_overlap": 0.11416477583675912
+            },
+            {
+              "phase": -1.8486495950843667,
+              "marked_uniform_overlap": 5.19245242116975e-33
+            },
+            {
+              "phase": -1.7882373533722324,
+              "marked_uniform_overlap": 1.817796776459243e-32
+            },
+            {
+              "phase": -1.7490131040155608,
+              "marked_uniform_overlap": 0.009256650433018427
+            },
+            {
+              "phase": -1.7382444060145863,
+              "marked_uniform_overlap": 1.3327435215159672e-31
+            },
+            {
+              "phase": -1.6578465593310634,
+              "marked_uniform_overlap": 0.12318432661599614
+            },
+            {
+              "phase": -1.6181451037666688,
+              "marked_uniform_overlap": 0.06465797030497643
+            },
+            {
+              "phase": -1.5234475498231244,
+              "marked_uniform_overlap": 0.8109987283320473
+            },
+            {
+              "phase": -1.4837460942587302,
+              "marked_uniform_overlap": 0.06720722725250453
+            },
+            {
+              "phase": -1.4033482475752073,
+              "marked_uniform_overlap": 7.973139321175489e-31
+            },
+            {
+              "phase": -1.3925795495742324,
+              "marked_uniform_overlap": 0.15037315493867467
+            },
+            {
+              "phase": -1.3533553002175607,
+              "marked_uniform_overlap": 1.1468714331669096e-32
+            },
+            {
+              "phase": -1.2929430585054265,
+              "marked_uniform_overlap": 8.147633464193471e-33
+            },
+            {
+              "phase": -1.275143336864927,
+              "marked_uniform_overlap": 0.011871100210806129
+            },
+            {
+              "phase": -1.2537871618875398,
+              "marked_uniform_overlap": 0.07452403640988231
+            },
+            {
+              "phase": -1.0758034442733266,
+              "marked_uniform_overlap": 0.885305368065627
+            },
+            {
+              "phase": -1.0017356010037748,
+              "marked_uniform_overlap": 0.00819603042139038
+            },
+            {
+              "phase": -0.917729233710602,
+              "marked_uniform_overlap": 1.9451892438311082e-32
+            },
+            {
+              "phase": -0.8882169650955514,
+              "marked_uniform_overlap": 7.673438594593488e-31
+            },
+            {
+              "phase": -0.8612385998632983,
+              "marked_uniform_overlap": 0.09325674333343383
+            },
+            {
+              "phase": -0.41659463113646245,
+              "marked_uniform_overlap": 0.9371456905348362
+            },
+            {
+              "phase": 0.41659463113646245,
+              "marked_uniform_overlap": 0.9371456905348353
+            },
+            {
+              "phase": 0.8612385998632983,
+              "marked_uniform_overlap": 0.09325674333343383
+            },
+            {
+              "phase": 0.8882169650955514,
+              "marked_uniform_overlap": 3.071856682599856e-31
+            },
+            {
+              "phase": 0.917729233710602,
+              "marked_uniform_overlap": 1.5139088300737368e-31
+            },
+            {
+              "phase": 1.0017356010037748,
+              "marked_uniform_overlap": 0.008196030421390273
+            },
+            {
+              "phase": 1.0758034442733266,
+              "marked_uniform_overlap": 0.8853053680656265
+            },
+            {
+              "phase": 1.2537871618875398,
+              "marked_uniform_overlap": 0.07452403640988203
+            },
+            {
+              "phase": 1.2751433368649274,
+              "marked_uniform_overlap": 0.011871100210806236
+            },
+            {
+              "phase": 1.2929430585054265,
+              "marked_uniform_overlap": 1.385947806427405e-31
+            },
+            {
+              "phase": 1.3533553002175607,
+              "marked_uniform_overlap": 1.0828106845601073e-31
+            },
+            {
+              "phase": 1.3925795495742324,
+              "marked_uniform_overlap": 0.15037315493867523
+            },
+            {
+              "phase": 1.4033482475752073,
+              "marked_uniform_overlap": 2.2475075829529874e-31
+            },
+            {
+              "phase": 1.4837460942587302,
+              "marked_uniform_overlap": 0.06720722725250501
+            },
+            {
+              "phase": 1.5234475498231244,
+              "marked_uniform_overlap": 0.8109987283320478
+            },
+            {
+              "phase": 1.6181451037666688,
+              "marked_uniform_overlap": 0.06465797030497736
+            },
+            {
+              "phase": 1.657846559331063,
+              "marked_uniform_overlap": 0.12318432661599696
+            },
+            {
+              "phase": 1.7382444060145859,
+              "marked_uniform_overlap": 2.3604678880896062e-32
+            },
+            {
+              "phase": 1.7490131040155608,
+              "marked_uniform_overlap": 0.009256650433018454
+            },
+            {
+              "phase": 1.7882373533722324,
+              "marked_uniform_overlap": 1.2415601408759072e-31
+            },
+            {
+              "phase": 1.8486495950843667,
+              "marked_uniform_overlap": 1.1739446084575222e-31
+            },
+            {
+              "phase": 1.8664493167248661,
+              "marked_uniform_overlap": 0.11416477583675848
+            },
+            {
+              "phase": 1.8878054917022533,
+              "marked_uniform_overlap": 0.17529252572703716
+            },
+            {
+              "phase": 2.065789209316467,
+              "marked_uniform_overlap": 0.06919889892271215
+            },
+            {
+              "phase": 2.1398570525860183,
+              "marked_uniform_overlap": 0.001644787002617559
+            },
+            {
+              "phase": 2.2238634198791916,
+              "marked_uniform_overlap": 4.930549928817841e-32
+            },
+            {
+              "phase": 2.253375688494242,
+              "marked_uniform_overlap": 9.134950694654946e-32
+            },
+            {
+              "phase": 2.2803540537264952,
+              "marked_uniform_overlap": 0.015552090499249674
+            },
+            {
+              "phase": 2.724998022453331,
+              "marked_uniform_overlap": 0.012057011277023699
+            }
+          ],
+          "first_positive_phase": 0.41659463113646245,
+          "predicted_iterations": 4,
+          "effective_lambda": 3.961369606525083,
+          "predicted_success_probability": 0.252437944278873,
+          "prediction_note": "Il tempo usa la prima fase positiva; la probabilita' e' l'approssimazione di primo ordine p ~= 1/Lambda."
+        },
+        "simulation": {
+          "steps_simulated": 10,
+          "best_iteration_in_window": 4,
+          "best_success_probability_in_window": 0.49343421353452205,
+          "success_probability_at_predicted_iteration": 0.49343421353452205
+        }
+      }
+    },
+    {
+      "fault_number": 7,
+      "fault": {
+        "index": 6,
+        "site": null,
+        "stuck_at": 1,
+        "wire": "G11"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.12584090000018477,
+      "n_variables": 6,
+      "n_positions": 64,
+      "solution_count": 53,
+      "solution_assignments": [
+        "000000",
+        "100000",
+        "010000",
+        "110000",
+        "011000",
+        "111000",
+        "000100",
+        "100100",
+        "010100",
+        "110100",
+        "001100",
+        "101100",
+        "011100",
+        "111100",
+        "100010",
+        "110010",
+        "111010",
+        "000110",
+        "100110",
+        "010110",
+        "110110",
+        "001110",
+        "101110",
+        "011110",
+        "111110",
+        "000001",
+        "100001",
+        "010001",
+        "110001",
+        "001001",
+        "101001",
+        "011001",
+        "111001",
+        "000101",
+        "100101",
+        "010101",
+        "110101",
+        "001101",
+        "101101",
+        "011101",
+        "111101",
+        "100011",
+        "110011",
+        "101011",
+        "111011",
+        "000111",
+        "100111",
+        "010111",
+        "110111",
+        "001111",
+        "101111",
+        "011111",
+        "111111"
+      ],
+      "test_cubes": [
+        {
+          "pattern": "----01",
+          "dimension": 4,
+          "size": 16,
+          "dont_care_inputs": [
+            "G0",
+            "G1",
+            "G3",
+            "G5"
+          ]
+        },
+        {
+          "pattern": "--0-0-",
+          "dimension": 4,
+          "size": 16,
+          "dont_care_inputs": [
+            "G0",
+            "G1",
+            "G5",
+            "G7"
+          ]
+        },
+        {
+          "pattern": "-1--0-",
+          "dimension": 4,
+          "size": 16,
+          "dont_care_inputs": [
+            "G0",
+            "G3",
+            "G5",
+            "G7"
+          ]
+        },
+        {
+          "pattern": "1----1",
+          "dimension": 4,
+          "size": 16,
+          "dont_care_inputs": [
+            "G1",
+            "G3",
+            "G5",
+            "G6"
+          ]
+        },
+        {
+          "pattern": "1-0---",
+          "dimension": 4,
+          "size": 16,
+          "dont_care_inputs": [
+            "G1",
+            "G5",
+            "G6",
+            "G7"
+          ]
+        },
+        {
+          "pattern": "11----",
+          "dimension": 4,
+          "size": 16,
+          "dont_care_inputs": [
+            "G3",
+            "G5",
+            "G6",
+            "G7"
+          ]
+        },
+        {
+          "pattern": "---1--",
+          "dimension": 5,
+          "size": 32,
+          "dont_care_inputs": [
+            "G0",
+            "G1",
+            "G3",
+            "G6",
+            "G7"
+          ]
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 53,
+          "undirected_edges": 142,
+          "connected_components": 1,
+          "isolated_vertices": 0,
+          "average_degree": 5.3584905660377355,
+          "degree_distribution": {
+            "4": 6,
+            "5": 22,
+            "6": 25
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 7,
+          "dimension_distribution": {
+            "4": 6,
+            "5": 1
+          },
+          "overlapping_cube_pairs": 21,
+          "adjacent_cube_pairs": 21
+        }
+      },
+      "skw": {
+        "secular_prediction": {
+          "status": "solved",
+          "roots": [
+            {
+              "phase": -2.1196787885461186,
+              "marked_uniform_overlap": 0.015325099728742655
+            },
+            {
+              "phase": -1.8973659245749275,
+              "marked_uniform_overlap": 0.021819611220794958
+            },
+            {
+              "phase": -1.7382444060145863,
+              "marked_uniform_overlap": 5.181891063886968e-31
+            },
+            {
+              "phase": -1.6884231759953927,
+              "marked_uniform_overlap": 0.022924858583470587
+            },
+            {
+              "phase": -1.4531694775944008,
+              "marked_uniform_overlap": 0.1182932197644798
+            },
+            {
+              "phase": -1.4033482475752077,
+              "marked_uniform_overlap": 7.234181763742882e-31
+            },
+            {
+              "phase": -1.2442267290148634,
+              "marked_uniform_overlap": 0.026056991097036596
+            },
+            {
+              "phase": -1.0219138650436745,
+              "marked_uniform_overlap": 0.45674321276736946
+            },
+            {
+              "phase": 1.0219138650436745,
+              "marked_uniform_overlap": 0.4567432127673702
+            },
+            {
+              "phase": 1.2442267290148634,
+              "marked_uniform_overlap": 0.02605699109703604
+            },
+            {
+              "phase": 1.4033482475752068,
+              "marked_uniform_overlap": 4.875299490676792e-31
+            },
+            {
+              "phase": 1.4531694775944008,
+              "marked_uniform_overlap": 0.1182932197644798
+            },
+            {
+              "phase": 1.6884231759953927,
+              "marked_uniform_overlap": 0.022924858583470417
+            },
+            {
+              "phase": 1.7382444060145859,
+              "marked_uniform_overlap": 2.4443012904079594e-33
+            },
+            {
+              "phase": 1.8973659245749288,
+              "marked_uniform_overlap": 0.021819611220795444
+            },
+            {
+              "phase": 2.1196787885461195,
+              "marked_uniform_overlap": 0.01532509972874259
+            }
+          ],
+          "first_positive_phase": 1.0219138650436745,
+          "predicted_iterations": 2,
+          "effective_lambda": 3.1719570915002695,
+          "predicted_success_probability": 0.3152627766244533,
+          "prediction_note": "Il tempo usa la prima fase positiva; la probabilita' e' l'approssimazione di primo ordine p ~= 1/Lambda."
+        },
+        "simulation": {
+          "steps_simulated": 10,
+          "best_iteration_in_window": 8,
+          "best_success_probability_in_window": 0.8510848193437313,
+          "success_probability_at_predicted_iteration": 0.8119212962962965
+        }
+      }
+    },
+    {
+      "fault_number": 8,
+      "fault": {
+        "index": 7,
+        "site": null,
+        "stuck_at": 0,
+        "wire": "G9"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.1273339000181295,
+      "n_variables": 6,
+      "n_positions": 64,
+      "solution_count": 21,
+      "solution_assignments": [
+        "000000",
+        "100000",
+        "010000",
+        "110000",
+        "011000",
+        "111000",
+        "100010",
+        "110010",
+        "111010",
+        "000001",
+        "100001",
+        "010001",
+        "110001",
+        "001001",
+        "101001",
+        "011001",
+        "111001",
+        "100011",
+        "110011",
+        "101011",
+        "111011"
+      ],
+      "test_cubes": [
+        {
+          "pattern": "---001",
+          "dimension": 3,
+          "size": 8,
+          "dont_care_inputs": [
+            "G0",
+            "G1",
+            "G3"
+          ]
+        },
+        {
+          "pattern": "--000-",
+          "dimension": 3,
+          "size": 8,
+          "dont_care_inputs": [
+            "G0",
+            "G1",
+            "G7"
+          ]
+        },
+        {
+          "pattern": "-1-00-",
+          "dimension": 3,
+          "size": 8,
+          "dont_care_inputs": [
+            "G0",
+            "G3",
+            "G7"
+          ]
+        },
+        {
+          "pattern": "1--0-1",
+          "dimension": 3,
+          "size": 8,
+          "dont_care_inputs": [
+            "G1",
+            "G3",
+            "G6"
+          ]
+        },
+        {
+          "pattern": "1-00--",
+          "dimension": 3,
+          "size": 8,
+          "dont_care_inputs": [
+            "G1",
+            "G6",
+            "G7"
+          ]
+        },
+        {
+          "pattern": "11-0--",
+          "dimension": 3,
+          "size": 8,
+          "dont_care_inputs": [
+            "G3",
+            "G6",
+            "G7"
+          ]
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 21,
+          "undirected_edges": 41,
+          "connected_components": 1,
+          "isolated_vertices": 0,
+          "average_degree": 3.9047619047619047,
+          "degree_distribution": {
+            "3": 6,
+            "4": 11,
+            "5": 4
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 6,
+          "dimension_distribution": {
+            "3": 6
+          },
+          "overlapping_cube_pairs": 15,
+          "adjacent_cube_pairs": 15
+        }
+      },
+      "skw": {
+        "secular_prediction": {
+          "status": "solved",
+          "roots": [
+            {
+              "phase": -2.613064546317486,
+              "marked_uniform_overlap": 0.013856490630524987
+            },
+            {
+              "phase": -2.23230472785583,
+              "marked_uniform_overlap": 0.06214306644675184
+            },
+            {
+              "phase": -2.175294762659804,
+              "marked_uniform_overlap": 0.046703873767784045
+            },
+            {
+              "phase": -2.1207290439960103,
+              "marked_uniform_overlap": 1.7808389779936697e-33
+            },
+            {
+              "phase": -2.103169081700293,
+              "marked_uniform_overlap": 9.511131900445504e-33
+            },
+            {
+              "phase": -1.9879623670816402,
+              "marked_uniform_overlap": 0.0048305792459346596
+            },
+            {
+              "phase": -1.8893823436727546,
+              "marked_uniform_overlap": 0.2739280079778417
+            },
+            {
+              "phase": -1.8633436891189072,
+              "marked_uniform_overlap": 0.09445721457758414
+            },
+            {
+              "phase": -1.8514934698482803,
+              "marked_uniform_overlap": 2.9139721376500405e-30
+            },
+            {
+              "phase": -1.7914874244294223,
+              "marked_uniform_overlap": 5.879454717751865e-31
+            },
+            {
+              "phase": -1.7612420050894357,
+              "marked_uniform_overlap": 2.0973438652679675e-31
+            },
+            {
+              "phase": -1.7382444060145859,
+              "marked_uniform_overlap": 3.086499021379028e-33
+            },
+            {
+              "phase": -1.7249536166046324,
+              "marked_uniform_overlap": 0.03076047790996714
+            },
+            {
+              "phase": -1.7052891620802928,
+              "marked_uniform_overlap": 0.03334060915025098
+            },
+            {
+              "phase": -1.6271338827400634,
+              "marked_uniform_overlap": 1.7381964279751962e-30
+            },
+            {
+              "phase": -1.5856209239825265,
+              "marked_uniform_overlap": 0.055011931325815104
+            },
+            {
+              "phase": -1.5559717296072666,
+              "marked_uniform_overlap": 0.7924519065560096
+            },
+            {
+              "phase": -1.5144587708497301,
+              "marked_uniform_overlap": 3.0050537202747523e-31
+            },
+            {
+              "phase": -1.4363034915095008,
+              "marked_uniform_overlap": 0.043837331440715444
+            },
+            {
+              "phase": -1.4166390369851607,
+              "marked_uniform_overlap": 0.29178503072257644
+            },
+            {
+              "phase": -1.4033482475752073,
+              "marked_uniform_overlap": 3.0257201582481945e-33
+            },
+            {
+              "phase": -1.3803506485003574,
+              "marked_uniform_overlap": 9.324362675102632e-32
+            },
+            {
+              "phase": -1.3501052291603708,
+              "marked_uniform_overlap": 7.706775943049377e-32
+            },
+            {
+              "phase": -1.2900991837415128,
+              "marked_uniform_overlap": 2.441093854719822e-31
+            },
+            {
+              "phase": -1.2782489644708863,
+              "marked_uniform_overlap": 0.023929970260355968
+            },
+            {
+              "phase": -1.2522103099170385,
+              "marked_uniform_overlap": 0.059190627530192656
+            },
+            {
+              "phase": -1.153630286508153,
+              "marked_uniform_overlap": 0.9393300498033312
+            },
+            {
+              "phase": -1.0384235718895005,
+              "marked_uniform_overlap": 2.929422717266061e-31
+            },
+            {
+              "phase": -1.0208636095937833,
+              "marked_uniform_overlap": 8.905451186014755e-32
+            },
+            {
+              "phase": -0.9662978909299897,
+              "marked_uniform_overlap": 0.010989031906981033
+            },
+            {
+              "phase": -0.9092879257339637,
+              "marked_uniform_overlap": 0.071299755248842
+            },
+            {
+              "phase": -0.5285281072723076,
+              "marked_uniform_overlap": 0.9388276783103531
+            },
+            {
+              "phase": 0.5285281072723074,
+              "marked_uniform_overlap": 0.938827678310352
+            },
+            {
+              "phase": 0.9092879257339634,
+              "marked_uniform_overlap": 0.07129975524884205
+            },
+            {
+              "phase": 0.9662978909299895,
+              "marked_uniform_overlap": 0.010989031906981016
+            },
+            {
+              "phase": 1.0208636095937833,
+              "marked_uniform_overlap": 2.161538859232698e-31
+            },
+            {
+              "phase": 1.0384235718895005,
+              "marked_uniform_overlap": 6.933527948921004e-31
+            },
+            {
+              "phase": 1.153630286508153,
+              "marked_uniform_overlap": 0.9393300498033327
+            },
+            {
+              "phase": 1.2522103099170385,
+              "marked_uniform_overlap": 0.05919062753019274
+            },
+            {
+              "phase": 1.2782489644708863,
+              "marked_uniform_overlap": 0.023929970260356113
+            },
+            {
+              "phase": 1.2900991837415128,
+              "marked_uniform_overlap": 5.01093684565203e-31
+            },
+            {
+              "phase": 1.3501052291603708,
+              "marked_uniform_overlap": 5.567177388331983e-32
+            },
+            {
+              "phase": 1.3803506485003574,
+              "marked_uniform_overlap": 2.394415038628059e-31
+            },
+            {
+              "phase": 1.4033482475752073,
+              "marked_uniform_overlap": 3.0818934625747896e-31
+            },
+            {
+              "phase": 1.4166390369851607,
+              "marked_uniform_overlap": 0.29178503072257633
+            },
+            {
+              "phase": 1.4363034915095008,
+              "marked_uniform_overlap": 0.04383733144071579
+            },
+            {
+              "phase": 1.5144587708497297,
+              "marked_uniform_overlap": 2.115023813988157e-31
+            },
+            {
+              "phase": 1.5559717296072666,
+              "marked_uniform_overlap": 0.7924519065560102
+            },
+            {
+              "phase": 1.5856209239825265,
+              "marked_uniform_overlap": 0.05501193132581387
+            },
+            {
+              "phase": 1.6271338827400634,
+              "marked_uniform_overlap": 5.324794882466789e-34
+            },
+            {
+              "phase": 1.7052891620802928,
+              "marked_uniform_overlap": 0.03334060915025055
+            },
+            {
+              "phase": 1.7249536166046324,
+              "marked_uniform_overlap": 0.0307604779099671
+            },
+            {
+              "phase": 1.7382444060145859,
+              "marked_uniform_overlap": 5.566656176192547e-32
+            },
+            {
+              "phase": 1.7612420050894357,
+              "marked_uniform_overlap": 1.4741416725068218e-33
+            },
+            {
+              "phase": 1.7914874244294223,
+              "marked_uniform_overlap": 2.1240069749500967e-32
+            },
+            {
+              "phase": 1.8514934698482803,
+              "marked_uniform_overlap": 1.2374397902648887e-30
+            },
+            {
+              "phase": 1.8633436891189068,
+              "marked_uniform_overlap": 0.09445721457758417
+            },
+            {
+              "phase": 1.8893823436727546,
+              "marked_uniform_overlap": 0.2739280079778427
+            },
+            {
+              "phase": 1.9879623670816402,
+              "marked_uniform_overlap": 0.00483057924593474
+            },
+            {
+              "phase": 2.103169081700293,
+              "marked_uniform_overlap": 5.8318491747207835e-33
+            },
+            {
+              "phase": 2.1207290439960103,
+              "marked_uniform_overlap": 3.9000187175286452e-31
+            },
+            {
+              "phase": 2.175294762659804,
+              "marked_uniform_overlap": 0.04670387376778406
+            },
+            {
+              "phase": 2.23230472785583,
+              "marked_uniform_overlap": 0.062143066446750946
+            },
+            {
+              "phase": 2.613064546317486,
+              "marked_uniform_overlap": 0.013856490630524923
+            }
+          ],
+          "first_positive_phase": 0.5285281072723074,
+          "predicted_iterations": 3,
+          "effective_lambda": 4.698542242522655,
+          "predicted_success_probability": 0.21283196965855058,
+          "prediction_note": "Il tempo usa la prima fase positiva; la probabilita' e' l'approssimazione di primo ordine p ~= 1/Lambda."
+        },
+        "simulation": {
+          "steps_simulated": 10,
+          "best_iteration_in_window": 9,
+          "best_success_probability_in_window": 0.6855869036217257,
+          "success_probability_at_predicted_iteration": 0.34664351851851855
+        }
+      }
+    },
+    {
+      "fault_number": 9,
+      "fault": {
+        "index": 8,
+        "site": null,
+        "stuck_at": 1,
+        "wire": "G15"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.12955380004132167,
+      "n_variables": 6,
+      "n_positions": 64,
+      "solution_count": 9,
+      "solution_assignments": [
+        "011000",
+        "111000",
+        "111010",
+        "001001",
+        "101001",
+        "011001",
+        "111001",
+        "101011",
+        "111011"
+      ],
+      "test_cubes": [
+        {
+          "pattern": "--1001",
+          "dimension": 2,
+          "size": 4,
+          "dont_care_inputs": [
+            "G0",
+            "G1"
+          ]
+        },
+        {
+          "pattern": "-1100-",
+          "dimension": 2,
+          "size": 4,
+          "dont_care_inputs": [
+            "G0",
+            "G7"
+          ]
+        },
+        {
+          "pattern": "1-10-1",
+          "dimension": 2,
+          "size": 4,
+          "dont_care_inputs": [
+            "G1",
+            "G6"
+          ]
+        },
+        {
+          "pattern": "1110--",
+          "dimension": 2,
+          "size": 4,
+          "dont_care_inputs": [
+            "G6",
+            "G7"
+          ]
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 9,
+          "undirected_edges": 12,
+          "connected_components": 1,
+          "isolated_vertices": 0,
+          "average_degree": 2.6666666666666665,
+          "degree_distribution": {
+            "2": 4,
+            "3": 4,
+            "4": 1
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 4,
+          "dimension_distribution": {
+            "2": 4
+          },
+          "overlapping_cube_pairs": 6,
+          "adjacent_cube_pairs": 6
+        }
+      },
+      "skw": {
+        "secular_prediction": {
+          "status": "solved",
+          "roots": [
+            {
+              "phase": -2.7624398484367676,
+              "marked_uniform_overlap": 0.03970421347711561
+            },
+            {
+              "phase": -2.26181441564483,
+              "marked_uniform_overlap": 0.3308635986276773
+            },
+            {
+              "phase": -2.253375688494242,
+              "marked_uniform_overlap": 1.9259527019578674e-30
+            },
+            {
+              "phase": -2.193272670734178,
+              "marked_uniform_overlap": 8.902677289487233e-32
+            },
+            {
+              "phase": -2.0868461413771797,
+              "marked_uniform_overlap": 0.0020886189772335727
+            },
+            {
+              "phase": -1.8929139286944037,
+              "marked_uniform_overlap": 0.8511406005536051
+            },
+            {
+              "phase": -1.8704412887044048,
+              "marked_uniform_overlap": 5.569756720424933e-30
+            },
+            {
+              "phase": -1.8087374516251051,
+              "marked_uniform_overlap": 3.115038533770474e-31
+            },
+            {
+              "phase": -1.7932906995147566,
+              "marked_uniform_overlap": 0.2571176886565533
+            },
+            {
+              "phase": -1.7882373533722324,
+              "marked_uniform_overlap": 3.2374883367536745e-29
+            },
+            {
+              "phase": -1.7029635190009484,
+              "marked_uniform_overlap": 7.230524526625432e-33
+            },
+            {
+              "phase": -1.6421478506705616,
+              "marked_uniform_overlap": 0.0014864963204729508
+            },
+            {
+              "phase": -1.4994448029192315,
+              "marked_uniform_overlap": 0.9346855486304112
+            },
+            {
+              "phase": -1.4386291345888451,
+              "marked_uniform_overlap": 2.604895481422189e-34
+            },
+            {
+              "phase": -1.3533553002175607,
+              "marked_uniform_overlap": 2.8666812706949468e-30
+            },
+            {
+              "phase": -1.348301954075037,
+              "marked_uniform_overlap": 0.13747114880554634
+            },
+            {
+              "phase": -1.3328552019646884,
+              "marked_uniform_overlap": 1.1391379849334697e-32
+            },
+            {
+              "phase": -1.2711513648853883,
+              "marked_uniform_overlap": 4.8151804480092134e-33
+            },
+            {
+              "phase": -1.24867872489539,
+              "marked_uniform_overlap": 0.00047343472830994226
+            },
+            {
+              "phase": -1.0547465122126138,
+              "marked_uniform_overlap": 0.9956345566939097
+            },
+            {
+              "phase": -0.9483199828556153,
+              "marked_uniform_overlap": 2.0979989250100374e-31
+            },
+            {
+              "phase": -0.8882169650955511,
+              "marked_uniform_overlap": 2.415893013906901e-30
+            },
+            {
+              "phase": -0.8797782379449635,
+              "marked_uniform_overlap": 0.03372137482249626
+            },
+            {
+              "phase": -0.37915280515302563,
+              "marked_uniform_overlap": 0.9649404200219275
+            },
+            {
+              "phase": 0.3791528051530255,
+              "marked_uniform_overlap": 0.9649404200219277
+            },
+            {
+              "phase": 0.8797782379449635,
+              "marked_uniform_overlap": 0.03372137482249635
+            },
+            {
+              "phase": 0.8882169650955511,
+              "marked_uniform_overlap": 2.3304276075940402e-30
+            },
+            {
+              "phase": 0.948319982855615,
+              "marked_uniform_overlap": 2.4743853395013815e-32
+            },
+            {
+              "phase": 1.0547465122126138,
+              "marked_uniform_overlap": 0.9956345566939099
+            },
+            {
+              "phase": 1.24867872489539,
+              "marked_uniform_overlap": 0.0004734347283099568
+            },
+            {
+              "phase": 1.2711513648853883,
+              "marked_uniform_overlap": 4.3334375899136973e-32
+            },
+            {
+              "phase": 1.3328552019646884,
+              "marked_uniform_overlap": 9.26491115585384e-33
+            },
+            {
+              "phase": 1.3483019540750365,
+              "marked_uniform_overlap": 0.13747114880554676
+            },
+            {
+              "phase": 1.3533553002175607,
+              "marked_uniform_overlap": 3.2549126362969556e-30
+            },
+            {
+              "phase": 1.4386291345888451,
+              "marked_uniform_overlap": 9.545390286869238e-33
+            },
+            {
+              "phase": 1.4994448029192315,
+              "marked_uniform_overlap": 0.9346855486304105
+            },
+            {
+              "phase": 1.6421478506705616,
+              "marked_uniform_overlap": 0.0014864963204729391
+            },
+            {
+              "phase": 1.7029635190009484,
+              "marked_uniform_overlap": 6.251534039947052e-32
+            },
+            {
+              "phase": 1.7882373533722324,
+              "marked_uniform_overlap": 2.608175599666633e-29
+            },
+            {
+              "phase": 1.7932906995147566,
+              "marked_uniform_overlap": 0.2571176886565533
+            },
+            {
+              "phase": 1.8087374516251051,
+              "marked_uniform_overlap": 2.076988800806221e-30
+            },
+            {
+              "phase": 1.8704412887044048,
+              "marked_uniform_overlap": 6.478875352692693e-31
+            },
+            {
+              "phase": 1.8929139286944037,
+              "marked_uniform_overlap": 0.8511406005536053
+            },
+            {
+              "phase": 2.0868461413771797,
+              "marked_uniform_overlap": 0.0020886189772335727
+            },
+            {
+              "phase": 2.193272670734178,
+              "marked_uniform_overlap": 3.397344653678747e-31
+            },
+            {
+              "phase": 2.253375688494242,
+              "marked_uniform_overlap": 1.4244787244959464e-30
+            },
+            {
+              "phase": 2.26181441564483,
+              "marked_uniform_overlap": 0.33086359862767717
+            },
+            {
+              "phase": 2.7624398484367676,
+              "marked_uniform_overlap": 0.039704213477115564
+            }
+          ],
+          "first_positive_phase": 0.3791528051530255,
+          "predicted_iterations": 4,
+          "effective_lambda": 3.912857031496855,
+          "predicted_success_probability": 0.2555677327207256,
+          "prediction_note": "Il tempo usa la prima fase positiva; la probabilita' e' l'approssimazione di primo ordine p ~= 1/Lambda."
+        },
+        "simulation": {
+          "steps_simulated": 10,
+          "best_iteration_in_window": 4,
+          "best_success_probability_in_window": 0.48933327617741196,
+          "success_probability_at_predicted_iteration": 0.48933327617741196
+        }
+      }
+    },
+    {
+      "fault_number": 10,
+      "fault": {
+        "index": 9,
+        "site": "G8->G15",
+        "stuck_at": 0,
+        "wire": "G8"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.1255850000306964,
+      "n_variables": 6,
+      "n_positions": 64,
+      "solution_count": 6,
+      "solution_assignments": [
+        "010010",
+        "011010",
+        "000011",
+        "010011",
+        "001011",
+        "011011"
+      ],
+      "test_cubes": [
+        {
+          "pattern": "0--011",
+          "dimension": 2,
+          "size": 4,
+          "dont_care_inputs": [
+            "G1",
+            "G3"
+          ]
+        },
+        {
+          "pattern": "01-01-",
+          "dimension": 2,
+          "size": 4,
+          "dont_care_inputs": [
+            "G3",
+            "G7"
+          ]
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 6,
+          "undirected_edges": 7,
+          "connected_components": 1,
+          "isolated_vertices": 0,
+          "average_degree": 2.3333333333333335,
+          "degree_distribution": {
+            "2": 4,
+            "3": 2
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 2,
+          "dimension_distribution": {
+            "2": 2
+          },
+          "overlapping_cube_pairs": 1,
+          "adjacent_cube_pairs": 1
+        }
+      },
+      "skw": {
+        "secular_prediction": {
+          "status": "solved",
+          "roots": [
+            {
+              "phase": -2.8235830911732824,
+              "marked_uniform_overlap": 6.242057994494978e-32
+            },
+            {
+              "phase": -2.2686568339515603,
+              "marked_uniform_overlap": 4.079484340633622e-31
+            },
+            {
+              "phase": -2.235119428890762,
+              "marked_uniform_overlap": 0.1940935287390107
+            },
+            {
+              "phase": -2.2238634198791916,
+              "marked_uniform_overlap": 4.7195824229259775e-33
+            },
+            {
+              "phase": -2.1209852060606975,
+              "marked_uniform_overlap": 6.240072857967522e-32
+            },
+            {
+              "phase": -1.8851969247759883,
+              "marked_uniform_overlap": 0.94281083177963
+            },
+            {
+              "phase": -1.8486495950843667,
+              "marked_uniform_overlap": 1.5492233799042262e-32
+            },
+            {
+              "phase": -1.8138231397754576,
+              "marked_uniform_overlap": 6.266883881561667e-32
+            },
+            {
+              "phase": -1.7614644071089103,
+              "marked_uniform_overlap": 0.11519011908337155
+            },
+            {
+              "phase": -1.7382444060145859,
+              "marked_uniform_overlap": 1.0980537830526154e-32
+            },
+            {
+              "phase": -1.6636213153340371,
+              "marked_uniform_overlap": 4.930380702907378e-32
+            },
+            {
+              "phase": -1.477971338255756,
+              "marked_uniform_overlap": 0.9854973662092006
+            },
+            {
+              "phase": -1.4033482475752073,
+              "marked_uniform_overlap": 1.6331228797715404e-32
+            },
+            {
+              "phase": -1.3801282464808833,
+              "marked_uniform_overlap": 7.707463121454075e-32
+            },
+            {
+              "phase": -1.3277695138143355,
+              "marked_uniform_overlap": 0.047248781010758446
+            },
+            {
+              "phase": -1.2929430585054265,
+              "marked_uniform_overlap": 7.788736397729712e-32
+            },
+            {
+              "phase": -1.2563957288138052,
+              "marked_uniform_overlap": 2.776911054641044e-32
+            },
+            {
+              "phase": -1.020607447529096,
+              "marked_uniform_overlap": 0.9999585457387824
+            },
+            {
+              "phase": -0.917729233710602,
+              "marked_uniform_overlap": 1.4531126796896555e-31
+            },
+            {
+              "phase": -0.9064732246990312,
+              "marked_uniform_overlap": 7.905147599715986e-34
+            },
+            {
+              "phase": -0.8729358196382326,
+              "marked_uniform_overlap": 0.009642397916617728
+            },
+            {
+              "phase": -0.31800956241651057,
+              "marked_uniform_overlap": 0.9865153521104532
+            },
+            {
+              "phase": 0.3180095624165107,
+              "marked_uniform_overlap": 0.9865153521104525
+            },
+            {
+              "phase": 0.8729358196382326,
+              "marked_uniform_overlap": 0.009642397916617718
+            },
+            {
+              "phase": 0.9064732246990312,
+              "marked_uniform_overlap": 8.10389277187018e-34
+            },
+            {
+              "phase": 0.917729233710602,
+              "marked_uniform_overlap": 1.4146120562373506e-31
+            },
+            {
+              "phase": 1.020607447529096,
+              "marked_uniform_overlap": 0.9999585457387826
+            },
+            {
+              "phase": 1.2563957288138052,
+              "marked_uniform_overlap": 6.990753897516604e-33
+            },
+            {
+              "phase": 1.2929430585054265,
+              "marked_uniform_overlap": 9.355243554091105e-33
+            },
+            {
+              "phase": 1.3277695138143355,
+              "marked_uniform_overlap": 0.04724878101075843
+            },
+            {
+              "phase": 1.3801282464808833,
+              "marked_uniform_overlap": 5.102152210549175e-35
+            },
+            {
+              "phase": 1.4033482475752073,
+              "marked_uniform_overlap": 2.038386427730697e-31
+            },
+            {
+              "phase": 1.477971338255756,
+              "marked_uniform_overlap": 0.9854973662092015
+            },
+            {
+              "phase": 1.6636213153340371,
+              "marked_uniform_overlap": 7.762110327795367e-34
+            },
+            {
+              "phase": 1.7382444060145859,
+              "marked_uniform_overlap": 4.662418943006218e-32
+            },
+            {
+              "phase": 1.7614644071089103,
+              "marked_uniform_overlap": 0.11519011908337132
+            },
+            {
+              "phase": 1.8138231397754576,
+              "marked_uniform_overlap": 1.9397517434226158e-36
+            },
+            {
+              "phase": 1.8486495950843667,
+              "marked_uniform_overlap": 1.3293897486600033e-31
+            },
+            {
+              "phase": 1.8851969247759883,
+              "marked_uniform_overlap": 0.9428108317796298
+            },
+            {
+              "phase": 2.1209852060606975,
+              "marked_uniform_overlap": 1.9262139310856398e-32
+            },
+            {
+              "phase": 2.2238634198791916,
+              "marked_uniform_overlap": 2.267114879170492e-33
+            },
+            {
+              "phase": 2.235119428890762,
+              "marked_uniform_overlap": 0.19409352873901065
+            },
+            {
+              "phase": 2.2686568339515603,
+              "marked_uniform_overlap": 1.0251078791822767e-33
+            },
+            {
+              "phase": 2.8235830911732824,
+              "marked_uniform_overlap": 1.2767542085602297e-32
+            }
+          ],
+          "first_positive_phase": 0.3180095624165107,
+          "predicted_iterations": 5,
+          "effective_lambda": 3.7080954881936443,
+          "predicted_success_probability": 0.2696802181022416,
+          "prediction_note": "Il tempo usa la prima fase positiva; la probabilita' e' l'approssimazione di primo ordine p ~= 1/Lambda."
+        },
+        "simulation": {
+          "steps_simulated": 10,
+          "best_iteration_in_window": 4,
+          "best_success_probability_in_window": 0.4808098994055784,
+          "success_probability_at_predicted_iteration": 0.26709120814916415
+        }
+      }
+    },
+    {
+      "fault_number": 11,
+      "fault": {
+        "index": 10,
+        "site": null,
+        "stuck_at": 0,
+        "wire": "G12"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.11799519998021424,
+      "n_variables": 6,
+      "n_positions": 64,
+      "solution_count": 3,
+      "solution_assignments": [
+        "001000",
+        "101000",
+        "101010"
+      ],
+      "test_cubes": [
+        {
+          "pattern": "-01000",
+          "dimension": 1,
+          "size": 2,
+          "dont_care_inputs": [
+            "G0"
+          ]
+        },
+        {
+          "pattern": "1010-0",
+          "dimension": 1,
+          "size": 2,
+          "dont_care_inputs": [
+            "G6"
+          ]
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 3,
+          "undirected_edges": 2,
+          "connected_components": 1,
+          "isolated_vertices": 0,
+          "average_degree": 1.3333333333333333,
+          "degree_distribution": {
+            "1": 2,
+            "2": 1
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 2,
+          "dimension_distribution": {
+            "1": 2
+          },
+          "overlapping_cube_pairs": 1,
+          "adjacent_cube_pairs": 1
+        }
+      },
+      "skw": {
+        "secular_prediction": {
+          "status": "solved",
+          "roots": [
+            {
+              "phase": -2.895244382595764,
+              "marked_uniform_overlap": 0.17753469762092028
+            },
+            {
+              "phase": -2.280889891766787,
+              "marked_uniform_overlap": 0.9310042406957292
+            },
+            {
+              "phase": -2.253375688494242,
+              "marked_uniform_overlap": 1.7749370367472766e-30
+            },
+            {
+              "phase": -2.1713670385119705,
+              "marked_uniform_overlap": 0.12009045922972678
+            },
+            {
+              "phase": -1.8429541477555276,
+              "marked_uniform_overlap": 0.9687485575809761
+            },
+            {
+              "phase": -1.7882373533722324,
+              "marked_uniform_overlap": 1.232595164407831e-32
+            },
+            {
+              "phase": -1.7150159102259637,
+              "marked_uniform_overlap": 0.0657353787974807
+            },
+            {
+              "phase": -1.4265767433638294,
+              "marked_uniform_overlap": 0.9935253451507997
+            },
+            {
+              "phase": -1.3533553002175607,
+              "marked_uniform_overlap": 0.0
+            },
+            {
+              "phase": -1.298638505834266,
+              "marked_uniform_overlap": 0.026054125608119323
+            },
+            {
+              "phase": -0.9702256150778226,
+              "marked_uniform_overlap": 0.9998027830099927
+            },
+            {
+              "phase": -0.8882169650955511,
+              "marked_uniform_overlap": 4.930380657631324e-32
+            },
+            {
+              "phase": -0.8607027618230063,
+              "marked_uniform_overlap": 0.005473110277284836
+            },
+            {
+              "phase": -0.24634827099402895,
+              "marked_uniform_overlap": 0.9909841641758865
+            },
+            {
+              "phase": 0.2463482709940289,
+              "marked_uniform_overlap": 0.9909841641758863
+            },
+            {
+              "phase": 0.8607027618230063,
+              "marked_uniform_overlap": 0.005473110277284836
+            },
+            {
+              "phase": 0.8882169650955511,
+              "marked_uniform_overlap": 2.4960052079258577e-31
+            },
+            {
+              "phase": 0.9702256150778226,
+              "marked_uniform_overlap": 0.9998027830099916
+            },
+            {
+              "phase": 1.298638505834266,
+              "marked_uniform_overlap": 0.026054125608119323
+            },
+            {
+              "phase": 1.3533553002175607,
+              "marked_uniform_overlap": 2.7733391199176196e-32
+            },
+            {
+              "phase": 1.4265767433638294,
+              "marked_uniform_overlap": 0.9935253451507999
+            },
+            {
+              "phase": 1.7150159102259637,
+              "marked_uniform_overlap": 0.06573537879748081
+            },
+            {
+              "phase": 1.7882373533722324,
+              "marked_uniform_overlap": 1.232595164407831e-32
+            },
+            {
+              "phase": 1.8429541477555276,
+              "marked_uniform_overlap": 0.9687485575809759
+            },
+            {
+              "phase": 2.1713670385119705,
+              "marked_uniform_overlap": 0.12009045922972689
+            },
+            {
+              "phase": 2.253375688494242,
+              "marked_uniform_overlap": 2.961309882489814e-30
+            },
+            {
+              "phase": 2.280889891766787,
+              "marked_uniform_overlap": 0.931004240695729
+            },
+            {
+              "phase": 2.895244382595764,
+              "marked_uniform_overlap": 0.17753469762092
+            }
+          ],
+          "first_positive_phase": 0.2463482709940289,
+          "predicted_iterations": 6,
+          "effective_lambda": 3.0895998478606708,
+          "predicted_success_probability": 0.32366650998265334,
+          "prediction_note": "Il tempo usa la prima fase positiva; la probabilita' e' l'approssimazione di primo ordine p ~= 1/Lambda."
+        },
+        "simulation": {
+          "steps_simulated": 12,
+          "best_iteration_in_window": 6,
+          "best_success_probability_in_window": 0.4754103407057413,
+          "success_probability_at_predicted_iteration": 0.4754103407057413
+        }
+      }
+    },
+    {
+      "fault_number": 12,
+      "fault": {
+        "index": 11,
+        "site": null,
+        "stuck_at": 1,
+        "wire": "G16"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.12038929999107495,
+      "n_variables": 6,
+      "n_positions": 64,
+      "solution_count": 3,
+      "solution_assignments": [
+        "000000",
+        "100000",
+        "100010"
+      ],
+      "test_cubes": [
+        {
+          "pattern": "-00000",
+          "dimension": 1,
+          "size": 2,
+          "dont_care_inputs": [
+            "G0"
+          ]
+        },
+        {
+          "pattern": "1000-0",
+          "dimension": 1,
+          "size": 2,
+          "dont_care_inputs": [
+            "G6"
+          ]
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 3,
+          "undirected_edges": 2,
+          "connected_components": 1,
+          "isolated_vertices": 0,
+          "average_degree": 1.3333333333333333,
+          "degree_distribution": {
+            "1": 2,
+            "2": 1
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 2,
+          "dimension_distribution": {
+            "1": 2
+          },
+          "overlapping_cube_pairs": 1,
+          "adjacent_cube_pairs": 1
+        }
+      },
+      "skw": {
+        "secular_prediction": {
+          "status": "solved",
+          "roots": [
+            {
+              "phase": -2.895244382595764,
+              "marked_uniform_overlap": 0.17753469762092028
+            },
+            {
+              "phase": -2.280889891766787,
+              "marked_uniform_overlap": 0.9310042406957292
+            },
+            {
+              "phase": -2.253375688494242,
+              "marked_uniform_overlap": 1.7749370367472766e-30
+            },
+            {
+              "phase": -2.1713670385119705,
+              "marked_uniform_overlap": 0.12009045922972678
+            },
+            {
+              "phase": -1.8429541477555276,
+              "marked_uniform_overlap": 0.9687485575809761
+            },
+            {
+              "phase": -1.7882373533722324,
+              "marked_uniform_overlap": 1.232595164407831e-32
+            },
+            {
+              "phase": -1.7150159102259637,
+              "marked_uniform_overlap": 0.0657353787974807
+            },
+            {
+              "phase": -1.4265767433638294,
+              "marked_uniform_overlap": 0.9935253451507997
+            },
+            {
+              "phase": -1.3533553002175607,
+              "marked_uniform_overlap": 0.0
+            },
+            {
+              "phase": -1.298638505834266,
+              "marked_uniform_overlap": 0.026054125608119323
+            },
+            {
+              "phase": -0.9702256150778226,
+              "marked_uniform_overlap": 0.9998027830099927
+            },
+            {
+              "phase": -0.8882169650955511,
+              "marked_uniform_overlap": 4.930380657631324e-32
+            },
+            {
+              "phase": -0.8607027618230063,
+              "marked_uniform_overlap": 0.005473110277284836
+            },
+            {
+              "phase": -0.24634827099402895,
+              "marked_uniform_overlap": 0.9909841641758865
+            },
+            {
+              "phase": 0.2463482709940289,
+              "marked_uniform_overlap": 0.9909841641758863
+            },
+            {
+              "phase": 0.8607027618230063,
+              "marked_uniform_overlap": 0.005473110277284836
+            },
+            {
+              "phase": 0.8882169650955511,
+              "marked_uniform_overlap": 2.4960052079258577e-31
+            },
+            {
+              "phase": 0.9702256150778226,
+              "marked_uniform_overlap": 0.9998027830099916
+            },
+            {
+              "phase": 1.298638505834266,
+              "marked_uniform_overlap": 0.026054125608119323
+            },
+            {
+              "phase": 1.3533553002175607,
+              "marked_uniform_overlap": 2.7733391199176196e-32
+            },
+            {
+              "phase": 1.4265767433638294,
+              "marked_uniform_overlap": 0.9935253451507999
+            },
+            {
+              "phase": 1.7150159102259637,
+              "marked_uniform_overlap": 0.06573537879748081
+            },
+            {
+              "phase": 1.7882373533722324,
+              "marked_uniform_overlap": 1.232595164407831e-32
+            },
+            {
+              "phase": 1.8429541477555276,
+              "marked_uniform_overlap": 0.9687485575809759
+            },
+            {
+              "phase": 2.1713670385119705,
+              "marked_uniform_overlap": 0.12009045922972689
+            },
+            {
+              "phase": 2.253375688494242,
+              "marked_uniform_overlap": 2.961309882489814e-30
+            },
+            {
+              "phase": 2.280889891766787,
+              "marked_uniform_overlap": 0.931004240695729
+            },
+            {
+              "phase": 2.895244382595764,
+              "marked_uniform_overlap": 0.17753469762092
+            }
+          ],
+          "first_positive_phase": 0.2463482709940289,
+          "predicted_iterations": 6,
+          "effective_lambda": 3.0895998478606708,
+          "predicted_success_probability": 0.32366650998265334,
+          "prediction_note": "Il tempo usa la prima fase positiva; la probabilita' e' l'approssimazione di primo ordine p ~= 1/Lambda."
+        },
+        "simulation": {
+          "steps_simulated": 12,
+          "best_iteration_in_window": 6,
+          "best_success_probability_in_window": 0.4754103407057413,
+          "success_probability_at_predicted_iteration": 0.4754103407057413
+        }
+      }
+    },
+    {
+      "fault_number": 13,
+      "fault": {
+        "index": 12,
+        "site": "G8->G16",
+        "stuck_at": 0,
+        "wire": "G8"
+      },
+      "status": "analyzed",
+      "miter_seconds": 0.12162469996837899,
+      "n_variables": 6,
+      "n_positions": 64,
+      "solution_count": 4,
+      "solution_assignments": [
+        "000010",
+        "010010",
+        "000011",
+        "010011"
+      ],
+      "test_cubes": [
+        {
+          "pattern": "0-001-",
+          "dimension": 2,
+          "size": 4,
+          "dont_care_inputs": [
+            "G1",
+            "G7"
+          ]
+        }
+      ],
+      "geometry": {
+        "solution_graph": {
+          "vertices": 4,
+          "undirected_edges": 4,
+          "connected_components": 1,
+          "isolated_vertices": 0,
+          "average_degree": 2.0,
+          "degree_distribution": {
+            "2": 4
+          }
+        },
+        "test_cubes": {
+          "maximal_cube_count": 1,
+          "dimension_distribution": {
+            "2": 1
+          },
+          "overlapping_cube_pairs": 0,
+          "adjacent_cube_pairs": 0
+        }
+      },
+      "skw": {
+        "secular_prediction": {
+          "status": "solved",
+          "roots": [
+            {
+              "phase": -2.872941897251204,
+              "marked_uniform_overlap": 9.321500930834222e-32
+            },
+            {
+              "phase": -2.253375688494242,
+              "marked_uniform_overlap": 3.0814879110195774e-33
+            },
+            {
+              "phase": -2.1520413760733925,
+              "marked_uniform_overlap": 7.703719777548943e-34
+            },
+            {
+              "phase": -1.8728308396124258,
+              "marked_uniform_overlap": 1.0
+            },
+            {
+              "phase": -1.7882373533722324,
+              "marked_uniform_overlap": 4.930380657631324e-32
+            },
+            {
+              "phase": -1.6886708207293775,
+              "marked_uniform_overlap": 3.0814879110195774e-33
+            },
+            {
+              "phase": -1.4529218328604157,
+              "marked_uniform_overlap": 1.0
+            },
+            {
+              "phase": -1.3533553002175611,
+              "marked_uniform_overlap": 7.703719777548943e-32
+            },
+            {
+              "phase": -1.2687618139773673,
+              "marked_uniform_overlap": 4.930380657631324e-32
+            },
+            {
+              "phase": -0.9895512775164008,
+              "marked_uniform_overlap": 1.0
+            },
+            {
+              "phase": -0.8882169650955511,
+              "marked_uniform_overlap": 3.0814879110195774e-33
+            },
+            {
+              "phase": -0.2686507563385895,
+              "marked_uniform_overlap": 1.0000000000000009
+            },
+            {
+              "phase": 0.2686507563385895,
+              "marked_uniform_overlap": 1.0000000000000004
+            },
+            {
+              "phase": 0.8882169650955511,
+              "marked_uniform_overlap": 0.0
+            },
+            {
+              "phase": 0.9895512775164008,
+              "marked_uniform_overlap": 0.9999999999999996
+            },
+            {
+              "phase": 1.2687618139773673,
+              "marked_uniform_overlap": 3.0814879110195774e-33
+            },
+            {
+              "phase": 1.3533553002175607,
+              "marked_uniform_overlap": 1.232595164407831e-32
+            },
+            {
+              "phase": 1.4529218328604157,
+              "marked_uniform_overlap": 1.0
+            },
+            {
+              "phase": 1.6886708207293775,
+              "marked_uniform_overlap": 3.774822690998982e-32
+            },
+            {
+              "phase": 1.7882373533722324,
+              "marked_uniform_overlap": 3.774822690998982e-32
+            },
+            {
+              "phase": 1.8728308396124258,
+              "marked_uniform_overlap": 1.0
+            },
+            {
+              "phase": 2.1520413760733925,
+              "marked_uniform_overlap": 2.7733391199176196e-32
+            },
+            {
+              "phase": 2.253375688494242,
+              "marked_uniform_overlap": 0.0
+            },
+            {
+              "phase": 2.872941897251204,
+              "marked_uniform_overlap": 1.232595164407831e-32
+            }
+          ],
+          "first_positive_phase": 0.2686507563385895,
+          "predicted_iterations": 6,
+          "effective_lambda": 3.463888257115069,
+          "predicted_success_probability": 0.2886929155251847,
+          "prediction_note": "Il tempo usa la prima fase positiva; la probabilita' e' l'approssimazione di primo ordine p ~= 1/Lambda."
+        },
+        "simulation": {
+          "steps_simulated": 12,
+          "best_iteration_in_window": 6,
+          "best_success_probability_in_window": 0.505770278356393,
+          "success_probability_at_predicted_iteration": 0.505770278356393
+        }
+      }
+    }
+  ]
+}
