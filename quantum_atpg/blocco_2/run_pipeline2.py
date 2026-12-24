@@ -74,6 +74,11 @@ def analyze_fault(
     max_steps: int,
 ) -> dict[str, Any]:
     n_variables = len(miter.good.inputs)
+    print(
+        f"[Blocco 2] Fault {fault_number}: enumerazione quantistica "
+        "delle soluzioni...",
+        flush=True,
+    )
     enumeration_start = perf_counter()
     quantum_enumeration = enumerate_miter_solutions_quantum(
         miter.good,
@@ -90,17 +95,41 @@ def analyze_fault(
             "valido di assegnamenti."
         )
     assignments = tuple(raw_assignments)
+    print(
+        f"[Blocco 2] Fault {fault_number}: enumerazione completata "
+        f"in {quantum_enumeration_seconds:.3f} s "
+        f"({len(assignments)} soluzioni).",
+        flush=True,
+    )
+    print(
+        f"[Blocco 2] Fault {fault_number}: analisi cubi e geometria...",
+        flush=True,
+    )
     cubes = enumerate_test_cubes(n_variables, assignments)
     geometry = analyze_solution_geometry(n_variables, assignments, cubes)
 
     if n_variables <= max_walk_inputs:
+        print(
+            f"[Blocco 2] Fault {fault_number}: simulazione SKW "
+            f"(L={n_variables}, max_steps={max_steps})...",
+            flush=True,
+        )
         walk = analyze_skw(
             n_variables,
             assignments,
             max_marked_solutions=max_secular_solutions,
             max_steps=max_steps,
         )
+        print(
+            f"[Blocco 2] Fault {fault_number}: simulazione SKW completata.",
+            flush=True,
+        )
     else:
+        print(
+            f"[Blocco 2] Fault {fault_number}: SKW saltato "
+            f"(L={n_variables} oltre il limite {max_walk_inputs}).",
+            flush=True,
+        )
         walk = {
             "status": "walk_input_limit",
             "max_walk_inputs": max_walk_inputs,
@@ -117,7 +146,7 @@ def analyze_fault(
         "n_positions": 1 << n_variables,
         "solution_count": len(assignments),
         "solution_source": (
-            "iterative_grover_with_exhaustive_oracle_query_completion"
+            "single_grover_with_exhaustive_classical_completion"
         ),
         "solution_assignments": [
             _assignment_string(assignment, n_variables)
@@ -228,10 +257,15 @@ def get_arguments(argv: list[str] | None = None) -> argparse.Namespace:
 
 def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
     benchmark = get_benchmark(args.benchmark)
+    print(f"[Blocco 2] Benchmark: {benchmark}", flush=True)
     reports: list[dict[str, Any]] = []
     total_faults: int | None = None
 
     if args.fault is not None:
+        print(
+            f"[Blocco 2] Caricamento fault {args.fault}...",
+            flush=True,
+        )
         try:
             miter, elapsed = _load_fault(benchmark, args.fault - 1)
         except RuntimeError as error:
@@ -248,6 +282,11 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
                 raise
         else:
             total_faults = miter.total_faults
+            print(
+                f"[Blocco 2] Fault {args.fault}: miter caricato "
+                f"in {elapsed:.3f} s; avvio analisi.",
+                flush=True,
+            )
             reports.append(
                 analyze_fault(
                     args.fault,
@@ -261,6 +300,11 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
     else:
         fault_index = 0
         while total_faults is None or fault_index < total_faults:
+            print(
+                f"[Blocco 2] Caricamento fault {fault_index + 1}"
+                f"{f'/{total_faults}' if total_faults is not None else ''}...",
+                flush=True,
+            )
             try:
                 miter, elapsed = _load_fault(benchmark, fault_index)
             except RuntimeError as error:
@@ -281,6 +325,11 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
                 raise
 
             total_faults = miter.total_faults
+            print(
+                f"[Blocco 2] Fault {fault_index + 1}/{total_faults}: "
+                f"miter caricato in {elapsed:.3f} s; avvio analisi.",
+                flush=True,
+            )
             reports.append(
                 analyze_fault(
                     fault_index + 1,

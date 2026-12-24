@@ -99,6 +99,15 @@ def _analyze_fault(
 
     assignments = export.solution_assignments
     n_variables = len(miter.good.inputs)
+    print(
+        f"[Blocco 4] Fault {export.fault_number}: analisi "
+        f"(L={n_variables}, K={len(assignments)}).",
+        flush=True,
+    )
+    print(
+        f"[Blocco 4] Fault {export.fault_number}: analisi cubi e geometria...",
+        flush=True,
+    )
     cubes = enumerate_test_cubes(n_variables, assignments)
     geometry = analyze_solution_geometry(n_variables, assignments, cubes)
     grover = _grover_probabilities(
@@ -115,6 +124,11 @@ def _analyze_fault(
     scoap_report: list[dict[str, Any]] | None = None
     guidance: dict[str, Any] | None = None
     if n_variables <= max(max_walk_inputs, max_compile_inputs):
+        print(
+            f"[Blocco 4] Fault {export.fault_number}: costruzione delle "
+            "monete lackadaisical, SCOAP e guidata...",
+            flush=True,
+        )
         coin_states_by_variant["lackadaisical"] = (
             lackadaisical_coin_state(n_variables, loop_weight)
         )
@@ -132,6 +146,11 @@ def _analyze_fault(
         coin_states_by_variant["guided"] = guided_coins
 
     if n_variables <= max_walk_inputs:
+        print(
+            f"[Blocco 4] Fault {export.fault_number}: simulazione SKW e "
+            "delle varianti...",
+            flush=True,
+        )
         skw = simulate_skw(n_variables, assignments, max_steps)
         curves["skw"] = skw
         baselines["skw"] = _best_result(skw)
@@ -155,11 +174,20 @@ def _analyze_fault(
             max_steps,
             coin_states_by_variant["guided"],
         )
+        print(
+            f"[Blocco 4] Fault {export.fault_number}: simulazioni completate.",
+            flush=True,
+        )
 
     if (
         n_variables <= max_compile_inputs
         and len(coin_states_by_variant) == len(VARIANTS)
     ):
+        print(
+            f"[Blocco 4] Fault {export.fault_number}: compilazione Qiskit "
+            "per stima risorse...",
+            flush=True,
+        )
         resource_report = compile_fault_resources(
             miter.good,
             miter.faulty,
@@ -175,6 +203,11 @@ def _analyze_fault(
             "resource_method": "qiskit_transpilation",
         }
     else:
+        print(
+            f"[Blocco 4] Fault {export.fault_number}: stima analitica "
+            "delle risorse...",
+            flush=True,
+        )
         resource_report = estimate_fault_resources(
             miter.good,
             miter.faulty,
@@ -183,7 +216,16 @@ def _analyze_fault(
         resource_report["common"]["resource_method"] = (
             "analytical_logical_estimate"
         )
+    print(
+        f"[Blocco 4] Fault {export.fault_number}: stima risorse completata "
+        f"({resource_report['common']['resource_method']}).",
+        flush=True,
+    )
 
+    print(
+        f"[Blocco 4] Fault {export.fault_number}: confronto a pari T-count...",
+        flush=True,
+    )
     for variant in VARIANTS:
         if variant in curves:
             baselines[variant] = _best_result(curves[variant])
@@ -203,6 +245,10 @@ def _analyze_fault(
         resource_t_counts,
         max_steps,
     )
+    print(
+        f"[Blocco 4] Fault {export.fault_number}: confronto completato.",
+        flush=True,
+    )
     return {
         "fault_number": export.fault_number,
         "fault": miter.fault,
@@ -213,7 +259,7 @@ def _analyze_fault(
         "n_positions": 1 << n_variables,
         "solution_count": len(assignments),
         "solution_source": (
-            "iterative_grover_with_exhaustive_oracle_query_completion"
+            "single_grover_with_exhaustive_classical_completion"
         ),
         "solution_assignments": [
             _assignment_string(value, n_variables)
@@ -490,19 +536,34 @@ def get_arguments(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> dict[str, Any]:
     args = get_arguments(argv)
     benchmark = get_benchmark(args.benchmark)
+    print(f"[Blocco 4] Benchmark: {benchmark}", flush=True)
+    print(
+        "[Blocco 4] Caricamento fault ed enumerazione delle soluzioni...",
+        flush=True,
+    )
     total_faults, exports = load_fault_exports(benchmark, args.fault)
 
-    faults = [
-        _analyze_fault(
-            export,
-            args.max_steps,
-            args.max_walk_inputs,
-            args.max_compile_inputs,
-            args.loop_weight,
-            args.rotation_precision,
+    print(
+        f"[Blocco 4] Analisi dettagliata di {len(exports)} fault...",
+        flush=True,
+    )
+    faults = []
+    for index, export in enumerate(exports, start=1):
+        print(
+            f"[Blocco 4] Avanzamento fault "
+            f"{export.fault_number} ({index}/{len(exports)}).",
+            flush=True,
         )
-        for export in exports
-    ]
+        faults.append(
+            _analyze_fault(
+                export,
+                args.max_steps,
+                args.max_walk_inputs,
+                args.max_compile_inputs,
+                args.loop_weight,
+                args.rotation_precision,
+            )
+        )
     analyzed = sum(fault.get("status") == "analyzed" for fault in faults)
     report: dict[str, Any] = {
         "format_version": 1,
@@ -527,6 +588,10 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     )
 
     output_path = _result_path(args, benchmark)
+    print(
+        f"[Blocco 4] Scrittura report JSON: {output_path}...",
+        flush=True,
+    )
     output_path = _write_json(report, output_path)
     print_summary(report, output_path)
     return report

@@ -76,11 +76,12 @@ class GuidedWalkTests(unittest.TestCase):
         quantum_result = {
             "solution_assignments": [1],
             "n_solutions": 1,
-            "quantum_search_calls": 2,
+            "quantum_search_calls": 1,
             "grover_solutions_found": 1,
-            "exact_completion_queries": 1,
+            "exact_completion_queries": 0,
+            "exact_completion_evaluations": 1,
             "completion_method": (
-                "iterative_grover_with_exhaustive_oracle_query_completion"
+                "single_grover_with_exhaustive_classical_completion"
             ),
         }
 
@@ -104,7 +105,7 @@ class GuidedWalkTests(unittest.TestCase):
         self.assertEqual(exports[0].solution_assignments, (1,))
         self.assertEqual(
             exports[0].quantum_enumeration["quantum_search_calls"],
-            2,
+            1,
         )
 
     def test_empty_quantum_solution_set_is_reported_as_undetectable(self):

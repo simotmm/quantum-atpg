@@ -76,11 +76,12 @@ class PipelineArgumentTests(unittest.TestCase):
         quantum_result = {
             "solution_assignments": [1, 2, 3],
             "n_solutions": 3,
-            "quantum_search_calls": 3,
-            "grover_solutions_found": 2,
-            "exact_completion_queries": 1,
+            "quantum_search_calls": 1,
+            "grover_solutions_found": 1,
+            "exact_completion_queries": 0,
+            "exact_completion_evaluations": 3,
             "completion_method": (
-                "iterative_grover_with_exhaustive_oracle_query_completion"
+                "single_grover_with_exhaustive_classical_completion"
             ),
         }
 
@@ -94,9 +95,9 @@ class PipelineArgumentTests(unittest.TestCase):
         self.assertEqual(report["detectability"], "detectable")
         self.assertEqual(
             report["solution_source"],
-            "iterative_grover_with_exhaustive_oracle_query_completion",
+            "single_grover_with_exhaustive_classical_completion",
         )
-        self.assertEqual(report["quantum_enumeration"]["quantum_search_calls"], 3)
+        self.assertEqual(report["quantum_enumeration"]["quantum_search_calls"], 1)
         self.assertEqual(report["solution_assignments"], ["10", "01", "11"])
 
     def test_empty_quantum_solution_set_is_reported_as_undetectable(self):
@@ -115,9 +116,10 @@ class PipelineArgumentTests(unittest.TestCase):
             "n_solutions": 0,
             "quantum_search_calls": 1,
             "grover_solutions_found": 0,
-            "exact_completion_queries": 4,
+            "exact_completion_queries": 0,
+            "exact_completion_evaluations": 4,
             "completion_method": (
-                "iterative_grover_with_exhaustive_oracle_query_completion"
+                "single_grover_with_exhaustive_classical_completion"
             ),
         }
 

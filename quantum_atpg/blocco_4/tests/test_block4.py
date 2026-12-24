@@ -117,8 +117,9 @@ class ResourceEstimationTests(unittest.TestCase):
             "exported",
             solution_assignments=(1, 2),
             quantum_enumeration={
-                "quantum_search_calls": 3,
-                "exact_completion_queries": 2,
+                "quantum_search_calls": 1,
+                "exact_completion_queries": 0,
+                "exact_completion_evaluations": 3,
             },
             quantum_enumeration_seconds=0.1,
         )
@@ -136,11 +137,11 @@ class ResourceEstimationTests(unittest.TestCase):
         self.assertEqual(report["solution_assignments"], ["10", "01"])
         self.assertEqual(
             report["solution_source"],
-            "iterative_grover_with_exhaustive_oracle_query_completion",
+            "single_grover_with_exhaustive_classical_completion",
         )
         self.assertEqual(
             report["quantum_enumeration"]["quantum_search_calls"],
-            3,
+            1,
         )
 
     def test_undetectable_fault_is_reported_without_t_budget_division(self):

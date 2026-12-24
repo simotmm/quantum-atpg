@@ -136,11 +136,20 @@ def load_fault_exports(
     total_faults: int | None = None
 
     if fault_number is not None:
+        print(
+            f"[Preparazione fault] Caricamento fault {fault_number}...",
+            flush=True,
+        )
         try:
             miter, elapsed = _load_one_fault(benchmark, fault_number - 1)
         except RuntimeError as error:
             if not _is_unobservable_fault(error):
                 raise
+            print(
+                f"[Preparazione fault] Fault {fault_number}: "
+                "non osservabile alle uscite primarie.",
+                flush=True,
+            )
             exports.append(
                 FaultExport(
                     fault_number,
@@ -152,8 +161,20 @@ def load_fault_exports(
             )
         else:
             total_faults = miter.total_faults
+            print(
+                f"[Preparazione fault] Fault {fault_number}: miter caricato "
+                f"in {elapsed:.3f} s; enumerazione soluzioni...",
+                flush=True,
+            )
             assignments, enumeration, enumeration_seconds = (
                 _enumerate_fault_solutions(miter)
+            )
+            print(
+                f"[Preparazione fault] Fault {fault_number}: "
+                "enumerazione completata "
+                f"in {enumeration_seconds:.3f} s "
+                f"({len(assignments)} soluzioni).",
+                flush=True,
             )
             exports.append(
                 FaultExport(
@@ -170,10 +191,20 @@ def load_fault_exports(
 
     fault_index = 0
     while total_faults is None or fault_index < total_faults:
+        print(
+            f"[Preparazione fault] Caricamento fault {fault_index + 1}"
+            f"{f'/{total_faults}' if total_faults is not None else ''}...",
+            flush=True,
+        )
         try:
             miter, elapsed = _load_one_fault(benchmark, fault_index)
         except RuntimeError as error:
             if _is_unobservable_fault(error):
+                print(
+                    f"[Preparazione fault] Fault {fault_index + 1}: "
+                    "non osservabile alle uscite primarie, salto.",
+                    flush=True,
+                )
                 exports.append(
                     FaultExport(
                         fault_index + 1,
@@ -192,8 +223,19 @@ def load_fault_exports(
             raise
 
         total_faults = miter.total_faults
+        print(
+            f"[Preparazione fault] Fault {fault_index + 1}/{total_faults}: "
+            f"miter caricato in {elapsed:.3f} s; enumerazione soluzioni...",
+            flush=True,
+        )
         assignments, enumeration, enumeration_seconds = (
             _enumerate_fault_solutions(miter)
+        )
+        print(
+            f"[Preparazione fault] Fault {fault_index + 1}/{total_faults}: "
+            f"enumerazione completata in {enumeration_seconds:.3f} s "
+            f"({len(assignments)} soluzioni).",
+            flush=True,
         )
         exports.append(
             FaultExport(
@@ -280,7 +322,7 @@ def _base_fault_report(
         "n_positions": 1 << n_variables,
         "solution_count": len(assignments),
         "solution_source": (
-            "iterative_grover_with_exhaustive_oracle_query_completion"
+            "single_grover_with_exhaustive_classical_completion"
         ),
         "solution_assignments": [
             _assignment_string(value, n_variables)
@@ -297,6 +339,11 @@ def _base_fault_report(
     grover = _best_result(
         _grover_probabilities(n_variables, len(assignments), max_steps)
     )
+    print(
+        f"[Blocco 3] Fault {export.fault_number}: avvio baseline WalkSAT "
+        f"({walksat_trials} prove)...",
+        flush=True,
+    )
     walksat = run_miter_walksat(
         miter.good,
         miter.faulty,
@@ -305,9 +352,22 @@ def _base_fault_report(
         walksat_noise,
         seed + export.fault_number,
     )
+    print(
+        f"[Blocco 3] Fault {export.fault_number}: baseline WalkSAT completata.",
+        flush=True,
+    )
     if n_variables <= max_walk_inputs:
+        print(
+            f"[Blocco 3] Fault {export.fault_number}: simulazione baseline "
+            f"SKW (L={n_variables}, max_steps={max_steps})...",
+            flush=True,
+        )
         skw: dict[str, Any] = _best_result(
             simulate_skw(n_variables, assignments, max_steps)
+        )
+        print(
+            f"[Blocco 3] Fault {export.fault_number}: baseline SKW completata.",
+            flush=True,
         )
     else:
         skw = {
@@ -345,6 +405,11 @@ def _variant_result(
     n_variables = len(miter.good.inputs)
     assignments = export.solution_assignments
 
+    print(
+        f"[Blocco 3] Fault {export.fault_number}: avvio variante {variant} "
+        f"(L={n_variables}, max_steps={args.max_steps})...",
+        flush=True,
+    )
     if variant == "lackadaisical":
         coin = lackadaisical_coin_state(n_variables, args.loop_weight)
         probabilities = simulate_coin_walk(
@@ -406,6 +471,11 @@ def _variant_result(
     report["coin"] = coin_report
     report["walk"] = _best_result(probabilities)
     report["simulation_status"] = {"status": "simulated"}
+    print(
+        f"[Blocco 3] Fault {export.fault_number}: variante {variant} "
+        "completata.",
+        flush=True,
+    )
     return report
 
 
@@ -812,19 +882,34 @@ def _comparison_report(
 def main() -> None:
     args = get_arguments()
     benchmark = get_benchmark(args.benchmark)
+    print(f"[Blocco 3] Benchmark: {benchmark}", flush=True)
+    print(
+        "[Blocco 3] Fase 1/3: caricamento miter ed enumerazione soluzioni...",
+        flush=True,
+    )
     total_faults, exports = load_fault_exports(benchmark, args.fault)
 
-    common = [
-        _base_fault_report(
-            export,
-            args.max_steps,
-            args.max_walk_inputs,
-            args.walksat_trials,
-            args.walksat_noise,
-            args.seed,
+    print(
+        f"[Blocco 3] Fase 2/3: baseline per {len(exports)} fault...",
+        flush=True,
+    )
+    common = []
+    for index, export in enumerate(exports, start=1):
+        print(
+            f"[Blocco 3] Baseline fault {export.fault_number} "
+            f"({index}/{len(exports)})...",
+            flush=True,
         )
-        for export in exports
-    ]
+        common.append(
+            _base_fault_report(
+                export,
+                args.max_steps,
+                args.max_walk_inputs,
+                args.walksat_trials,
+                args.walksat_noise,
+                args.seed,
+            )
+        )
     selected = (
         [args.variant]
         if args.variant is not None
@@ -840,6 +925,11 @@ def main() -> None:
     }
     reports: dict[str, dict[str, Any]] = {}
     for variant in selected:
+        print(
+            f"[Blocco 3] Fase 3/3: variante {variant} "
+            f"({len(exports)} fault)...",
+            flush=True,
+        )
         reports[variant] = main_functions[variant](
             args,
             benchmark,

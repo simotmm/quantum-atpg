@@ -150,6 +150,10 @@ def run_fault(
     # Caricamento del miter.
     if miter is None:
 
+        print(
+            f"[Blocco 1] Fault {fault_number}: caricamento miter Rust...",
+            flush=True,
+        )
         start = perf_counter()
 
         miter = load_miter_from_atpg_rust(
@@ -159,6 +163,11 @@ def run_fault(
         )
 
         miter_seconds = perf_counter() - start
+        print(
+            f"[Blocco 1] Fault {fault_number}: miter caricato "
+            f"in {miter_seconds:.3f} s.",
+            flush=True,
+        )
 
     # Identificativo del fault.
     fault_label = (
@@ -173,6 +182,7 @@ def run_fault(
     # GROVER
     # -------------------------
 
+    print(f"[Blocco 1] Fault {fault_number}: avvio Grover...", flush=True)
     start = perf_counter()
 
     grover_result = run_grover_miter(
@@ -185,11 +195,20 @@ def run_fault(
     )
 
     grover_seconds = perf_counter() - start
+    print(
+        f"[Blocco 1] Fault {fault_number}: Grover completato "
+        f"in {grover_seconds:.3f} s.",
+        flush=True,
+    )
 
     # -------------------------
     # Quantum Walk SKW
     # -------------------------
 
+    print(
+        f"[Blocco 1] Fault {fault_number}: avvio Quantum Walk SKW...",
+        flush=True,
+    )
     start = perf_counter()
 
     skw_result = run_skw_miter(
@@ -202,6 +221,11 @@ def run_fault(
     )
 
     skw_seconds = perf_counter() - start
+    print(
+        f"[Blocco 1] Fault {fault_number}: Quantum Walk SKW completato "
+        f"in {skw_seconds:.3f} s.",
+        flush=True,
+    )
 
     exact_assignment = None
 
@@ -699,6 +723,10 @@ def main() -> None:
     print(f"\nBenchmark selezionato: {benchmark}")
 
     # Caricamento del primo miter per conoscere il numero totale.
+    print(
+        "[Blocco 1] Caricamento del primo miter per contare i fault...",
+        flush=True,
+    )
     miter_start = perf_counter()
     first_miter = load_miter_from_atpg_rust(
         benchmark,
@@ -710,6 +738,10 @@ def main() -> None:
     total_faults = first_miter.total_faults
 
     print(f"Numero totale di fault: {total_faults}")
+    print(
+        f"[Blocco 1] Primo miter caricato in {first_miter_seconds:.3f} s.",
+        flush=True,
+    )
 
     results = []
 
@@ -754,6 +786,11 @@ def main() -> None:
         for fault_index in range(total_faults):
 
             current_fault = fault_index + 1
+            print(
+                f"\n[Blocco 1] Avanzamento fault "
+                f"{current_fault}/{total_faults}.",
+                flush=True,
+            )
 
             # Riutilizza il primo miter già caricato.
             if fault_index == 0:

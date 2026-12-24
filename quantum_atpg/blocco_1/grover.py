@@ -34,7 +34,6 @@ from miter_oracle import (
     _boyer_attempt_budget,
     append_miter_bit_oracle,
     append_miter_phase_oracle,
-    enumerate_miter_solutions_by_exhaustive_oracle_queries,
     evaluate_miter_assignment,
     required_miter_ancillas,
     sample_input_assignment,
@@ -997,92 +996,72 @@ def run_grover_miter(
 def enumerate_miter_solutions_quantum(
     good: BooleanCircuit,
     faulty: BooleanCircuit,
-    simulator: str = "aer",
+    simulator: str = "statevector",
     aer_method: str = "statevector",
 ) -> Dict[str, object]:
-    """Enumerate all miter solutions with iterative Grover and exact completion.
+    """Find a Grover witness, then enumerate all solutions exactly.
 
-    Each Grover round excludes witnesses already found. If bounded Boyer
-    search aborts, a deterministic reversible-oracle scan checks the remaining
-    input basis states so the returned set is complete.
+    Repeating Grover to find every witness adds simulation cost but cannot
+    avoid the exact full-space scan needed to guarantee a complete result.
     """
 
     n_variables = len(good.inputs)
     n_states = 1 << n_variables
     solutions: list[int] = []
-    search_calls = 0
     grover_solutions = 0
-    exact_queries = 0
-
-    while len(solutions) < n_states:
-        search_calls += 1
-        result = run_grover_miter(
-            good,
-            faulty,
-            None,
-            simulator=simulator,
-            aer_method=aer_method,
-            excluded_assignments=solutions,
-        )
-        search_status = result.get("search_status")
-        if search_status == "found":
-            assignment_text = result.get("detected_assignment")
-            if not isinstance(assignment_text, str):
-                raise RuntimeError(
-                    "Grover ha riportato found senza un assegnamento."
-                )
-            if len(assignment_text) != n_variables or any(
-                bit not in "01" for bit in assignment_text
-            ):
-                raise RuntimeError(
-                    "Grover ha restituito un assegnamento non valido."
-                )
-            assignment = sum(
-                int(bit) << index
-                for index, bit in enumerate(assignment_text)
-            )
-            if (
-                assignment in solutions
-                or not evaluate_miter_assignment(
-                    good,
-                    faulty,
-                    assignment,
-                )
-            ):
-                raise RuntimeError(
-                    "Grover ha restituito un assegnamento duplicato o "
-                    "non rilevante."
-                )
-            solutions.append(assignment)
-            grover_solutions += 1
-            continue
-
-        if search_status != "aborted":
+    result = run_grover_miter(
+        good,
+        faulty,
+        None,
+        simulator=simulator,
+        aer_method=aer_method,
+    )
+    search_status = result.get("search_status")
+    if search_status == "found":
+        assignment_text = result.get("detected_assignment")
+        if not isinstance(assignment_text, str):
             raise RuntimeError(
-                f"Esito Grover inatteso durante l'enumerazione: "
-                f"{search_status!r}."
+                "Grover ha riportato found senza un assegnamento."
             )
-
-        remaining, exact_queries = (
-            enumerate_miter_solutions_by_exhaustive_oracle_queries(
-                good,
-                faulty,
-                excluded_assignments=solutions,
+        if len(assignment_text) != n_variables or any(
+            bit not in "01" for bit in assignment_text
+        ):
+            raise RuntimeError(
+                "Grover ha restituito un assegnamento non valido."
             )
+        assignment = sum(
+            int(bit) << index
+            for index, bit in enumerate(assignment_text)
         )
-        solutions.extend(remaining)
-        break
+        if not evaluate_miter_assignment(good, faulty, assignment):
+            raise RuntimeError(
+                "Grover ha restituito un assegnamento non rilevante."
+            )
+        solutions.append(assignment)
+        grover_solutions = 1
+    elif search_status != "aborted":
+        raise RuntimeError(
+            f"Esito Grover inatteso durante l'enumerazione: "
+            f"{search_status!r}."
+        )
+
+    exact_evaluations = 0
+    for assignment in range(n_states):
+        if assignment in solutions:
+            continue
+        exact_evaluations += 1
+        if evaluate_miter_assignment(good, faulty, assignment):
+            solutions.append(assignment)
 
     ordered_solutions = sorted(solutions)
     return {
         "solution_assignments": ordered_solutions,
         "n_solutions": len(ordered_solutions),
-        "quantum_search_calls": search_calls,
+        "quantum_search_calls": 1,
         "grover_solutions_found": grover_solutions,
-        "exact_completion_queries": exact_queries,
-        "completion_method": (
-            "iterative_grover_with_exhaustive_oracle_query_completion"
-        ),
+        "exact_completion_queries": 0,
+        "exact_completion_evaluations": exact_evaluations,
+        "completion_method": "single_grover_with_exhaustive_classical_completion",
     }
 
 

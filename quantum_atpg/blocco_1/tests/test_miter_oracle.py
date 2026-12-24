@@ -144,7 +144,7 @@ class MiterOracleTests(unittest.TestCase):
         self.assertEqual(solutions, (2, 3))
         self.assertEqual(queries, 3)
 
-    def test_iterative_quantum_enumerator_returns_complete_solution_set(self):
+    def test_quantum_enumerator_returns_complete_solution_set(self):
         good = BooleanCircuit(
             ("a", "b"),
             (LogicGate("OR", ("a", "b"), "y"),),
@@ -174,9 +174,42 @@ class MiterOracleTests(unittest.TestCase):
 
         self.assertEqual(result["solution_assignments"], [1, 2, 3])
         self.assertEqual(result["n_solutions"], 3)
-        self.assertGreater(result["quantum_search_calls"], 0)
+        self.assertEqual(result["quantum_search_calls"], 1)
         self.assertEqual(empty_result["solution_assignments"], [])
-        self.assertGreater(empty_result["exact_completion_queries"], 0)
+        self.assertEqual(empty_result["exact_completion_queries"], 0)
+        self.assertEqual(empty_result["exact_completion_evaluations"], 4)
+        self.assertEqual(
+            result["completion_method"],
+            "single_grover_with_exhaustive_classical_completion",
+        )
+
+    def test_grover_enumerator_runs_one_search_then_checks_remaining_inputs(self):
+        good = BooleanCircuit(
+            ("a", "b"),
+            (LogicGate("OR", ("a", "b"), "y"),),
+            ("y",),
+        )
+        faulty = BooleanCircuit(
+            ("a", "b"),
+            (LogicGate("CONST0", (), "zero"),),
+            ("zero",),
+        )
+
+        with patch(
+            "grover.run_grover_miter",
+            return_value={
+                "search_status": "found",
+                "detected_assignment": "10",
+            },
+        ) as search:
+            result = enumerate_miter_solutions_quantum(good, faulty)
+
+        self.assertEqual(result["solution_assignments"], [1, 2, 3])
+        self.assertEqual(result["quantum_search_calls"], 1)
+        self.assertEqual(result["grover_solutions_found"], 1)
+        self.assertEqual(result["exact_completion_evaluations"], 3)
+        search.assert_called_once()
+        self.assertEqual(search.call_args.kwargs["simulator"], "statevector")
 
     def test_iterative_quantum_enumerator_handles_all_inputs_as_solutions(self):
         all_marked_good = BooleanCircuit(
